@@ -567,36 +567,118 @@
 121| ```
      0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
 122| 
-123| ## Not code
-     0-10 @markup.heading.2.markdown
-124| 
-125| ```{note}
+123| ```{math}
      0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
      3-3 @markup.raw.block.markdown(90) @label.markdown
      4-7 @markup.raw.block.markdown(90) @label.markdown @label.markdown
      8-8 @markup.raw.block.markdown(90) @label.markdown
-126| An admonition is not injected.
-     0-29 @markup.raw.block.markdown(90)
-127| ```
+124| :label: concise-label
+     0-14 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+     15-15 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+     16-20 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+125| \sqrt{\pi}
+     0-4 @markup.raw.block.markdown(90) @markup.math.markdown(95) @function.latex
+     5-5 @markup.raw.block.markdown(90) @markup.math.markdown(95) @punctuation.bracket.latex
+     6-8 @markup.raw.block.markdown(90) @markup.math.markdown(95) @function.latex
+     9-9 @markup.raw.block.markdown(90) @markup.math.markdown(95) @punctuation.bracket.latex
+126| ```
      0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
-128| 
-129| ```{code-cell}
+127| 
+128| ```{math}
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-7 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     8-8 @markup.raw.block.markdown(90) @label.markdown
+129| ---
+     0-2 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+130| label: system
+     0-12 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+131| nowrap: true
+     0-11 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+132| ---
+     0-2 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+133| $$
+     0-1 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex
+134| \begin{aligned}
+     0-5 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @module.latex
+     6-6 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     7-13 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @label.latex
+     14-14 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+135|   y &= a x + b \\
+     0-1 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex
+     2-3 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     4-4 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.delimiter.latex
+     5-5 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @operator.latex
+     6-6 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex
+     7-10 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     11-11 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @operator.latex
+     12-14 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     15-16 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @function.latex
+136|   \mathbf{A} &= \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}
+     0-1 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     2-8 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @function.latex
+     9-9 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     10-10 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @markup.strong.latex
+     11-11 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     12-12 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     13-13 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.delimiter.latex
+     14-14 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @operator.latex
+     15-15 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex
+     16-21 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @module.latex
+     22-22 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     23-29 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @label.latex
+     30-30 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     31-33 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     34-34 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.delimiter.latex
+     35-37 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     38-39 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @function.latex
+     40-42 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     43-43 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.delimiter.latex
+     44-46 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     47-50 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @module.latex
+     51-51 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     52-58 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @label.latex
+     59-59 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+137| \end{aligned}
+     0-3 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @module.latex
+     4-4 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     5-11 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @label.latex
+     12-12 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+138| $$
+     0-1 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex
+139| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+140| 
+141| ## Not code
+     0-10 @markup.heading.2.markdown
+142| 
+143| ```{note}
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-7 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     8-8 @markup.raw.block.markdown(90) @label.markdown
+144| An admonition is not injected.
+     0-29 @markup.raw.block.markdown(90)
+145| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+146| 
+147| ```{code-cell}
      0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
      3-3 @markup.raw.block.markdown(90) @label.markdown
      4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
      13-13 @markup.raw.block.markdown(90) @label.markdown
-130| no language given
+148| no language given
      0-16 @markup.raw.block.markdown(90)
-131| ```
+149| ```
      0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
-132| 
-133| ```python
+150| 
+151| ```python
      0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
      3-8 @markup.raw.block.markdown(90) @label.markdown @label.markdown
-134| print("a plain fenced block")
+152| print("a plain fenced block")
      0-4 @markup.raw.block.markdown(90) @variable.python @function.call.python @function.builtin.python
      5-5 @markup.raw.block.markdown(90) @punctuation.bracket.python
      6-27 @markup.raw.block.markdown(90) @string.python
      28-28 @markup.raw.block.markdown(90) @punctuation.bracket.python
-135| ```
+153| ```
      0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown

@@ -37,12 +37,14 @@ update-snapshots:
 	nvim --headless --noplugin -u test/minimal_init.lua \
 		-c "lua require('snapshot').update_all()"
 
-# Install the parsers the tests need (test/helpers.lua) with nvim-treesitter's
-# main branch; needs the tree-sitter CLI and a C compiler
+# Install the parsers the tests need (test/helpers.lua), at the revisions the
+# nvim-treesitter commit in test/nvim-treesitter.rev pins; needs that commit,
+# the tree-sitter CLI and a C compiler
 install-parsers:
 	nvim --headless -l test/install_parsers.lua
 
-# Fail unless every parser the tests need loads
+# Fail unless every parser the tests need loads, and nvim-treesitter and the
+# parsers are at the pinned revisions
 check-parsers:
 	nvim --headless -l test/check_parsers.lua
 
@@ -90,8 +92,8 @@ help:
 	@echo "  make test-unit         - Run unit tests only"
 	@echo "  make test-integration  - Run integration tests only"
 	@echo "  make update-snapshots  - Rewrite the highlight snapshots in test/snapshots/"
-	@echo "  make install-parsers   - Install the parsers the tests need (nvim-treesitter main)"
-	@echo "  make check-parsers     - Fail unless every parser the tests need loads"
+	@echo "  make install-parsers   - Install the parsers the tests need, at the pinned revisions"
+	@echo "  make check-parsers     - Fail unless every parser loads, at the pinned revisions"
 	@echo "  make format            - Format code with StyLua"
 	@echo "  make lint              - Lint code with Luacheck"
 	@echo "  make check-format      - Check if code is formatted"

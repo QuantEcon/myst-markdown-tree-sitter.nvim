@@ -46,6 +46,69 @@ M.code_cell_aliases = {
 --- MyST directives whose argument names the injected language.
 M.code_directives = { "code-cell", "code-block", "code", "sourcecode" }
 
+local test_dir = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
+
+---@param path string
+---@return string?
+local function read_line(path)
+  if vim.fn.filereadable(path) == 0 then
+    return nil
+  end
+  return vim.trim(vim.fn.readfile(path)[1] or "")
+end
+
+--- The nvim-treesitter commit the tests use, from test/nvim-treesitter.rev. CI
+--- checks out exactly this commit; the highlight snapshots record its queries
+--- and the parser revisions it pins.
+---@return string
+function M.nvim_treesitter_rev()
+  return assert(read_line(test_dir .. "/nvim-treesitter.rev"), "test/nvim-treesitter.rev missing")
+end
+
+--- How the nvim-treesitter on 'runtimepath' and the installed parsers differ
+--- from the pin: a different nvim-treesitter commit, or a parser in M.parsers
+--- installed at another revision than that commit pins. Empty when they match.
+---@return string[]
+function M.pin_mismatches()
+  local init = vim.api.nvim_get_runtime_file("lua/nvim-treesitter/init.lua", false)[1]
+  if not init then
+    return { "nvim-treesitter is not on 'runtimepath'" }
+  end
+  local dir = vim.fn.fnamemodify(init, ":h:h:h")
+  local pin = M.nvim_treesitter_rev()
+  local git = vim.system({ "git", "-C", dir, "rev-parse", "HEAD" }, { text = true }):wait()
+  local head = git.code == 0 and vim.trim(git.stdout) or "an unknown commit"
+  if head ~= pin then
+    return {
+      ("nvim-treesitter in %s is at %s, but test/nvim-treesitter.rev pins %s"):format(
+        dir,
+        head,
+        pin
+      ),
+    }
+  end
+
+  local mismatches = {}
+  local pinned = require("nvim-treesitter.parsers")
+  local info_dir = require("nvim-treesitter.config").get_install_dir("parser-info")
+  for _, lang in ipairs(M.parsers) do
+    local want = vim.tbl_get(pinned, lang, "install_info", "revision")
+    local have = read_line(info_dir .. "/" .. lang .. ".revision")
+    if want and have ~= want then
+      table.insert(
+        mismatches,
+        ("%s parser is at %s, but nvim-treesitter %s pins %s: run `make install-parsers`"):format(
+          lang,
+          have or "an unrecorded revision",
+          pin:sub(1, 7),
+          want
+        )
+      )
+    end
+  end
+  return mismatches
+end
+
 --- Return true if the tree-sitter parser for `lang` loads.
 ---@param lang string
 ---@return boolean
