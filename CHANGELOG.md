@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A `release-report` skill for Claude Code** in `.claude/skills/release-report/`. It makes
+  the team's page for a release, with before/after screenshots of each change in how a MyST
+  file is highlighted, rendered by Neovim at both versions.
+
 ## [0.6.0] - 2026-12-07
 
 ### Added
