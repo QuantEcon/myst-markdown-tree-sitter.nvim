@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyST Neovim v0.6.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: release notes colleagues scan in a minute, every claim tied to an issue
+   IDEA a Neovim vertical split: each change is two windows, v0.5.2 left, v0.6.0 right, each with its status line
+   PICTURE the no-setup() split, large, in the first screen; four more splits below, one per visible change
+   COLOUR white page, editor panes in retrobox #1c1c1c, Neovim green on the v0.6.0 status lines and links only
+   TYPE Hanken Grotesk for text, JetBrains Mono for status lines, commands and code
+   LAYOUT title and verdict left, at-a-glance table right; full-width split beneath; sections stack under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#16181d,#e9eaec);--muted:light-dark(#575d66,#a3a9b1);--rule:light-dark(#e2e4e7,#2b2e33);--soft:light-dark(#f4f5f6,#1a1c1f);--green:light-dark(#2f7d32,#86c97a);--ed:#1c1c1c}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--green);text-underline-offset:2px}
+code,kbd{font:0.9em "JetBrains Mono",ui-monospace,monospace;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{padding-block:clamp(28px,4vw,52px) 22px}
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1 span{display:block;font-weight:400;color:var(--muted);font-size:.5em;letter-spacing:0;margin-top:8px}
+.lede{font-size:19px;line-height:1.5;margin:0 0 14px;max-width:34em}
+.meta{color:var(--muted);font-size:15px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--rule)}
+thead th{font-weight:600;color:var(--muted);font-size:14px;border-bottom:2px solid var(--ink)}
+tbody th{font-weight:600;width:34%}
+td.new{color:var(--ink);font-weight:600}
+td.old{color:var(--muted)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;background:#3c3836;border:3px solid #3c3836;border-radius:8px;overflow:hidden;margin:18px 0 8px}
+.pane{margin:0;background:var(--ed);display:flex;flex-direction:column}
+.pane .win{flex:1;overflow:hidden}
+.pane img{display:block;max-width:100%;height:auto}
+.sl{display:flex;gap:14px;align-items:center;font:600 13px/1 "JetBrains Mono",monospace;padding:7px 12px;background:#3c3836;color:#d5c4a1}
+.sl b{padding:3px 8px;border-radius:3px;background:#665c54;color:#fbf1c7;font-weight:600}
+.sl .ft{margin-left:auto;font-weight:400}
+.after .sl b{background:#57a143;color:#0f1d0c}
+.cap{color:var(--muted);font-size:15px;margin:0 0 6px}
+nav{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--rule)}
+nav .wrap{display:flex;gap:6px 18px;overflow-x:auto;padding-block:10px;font-size:15px;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none}
+nav a:hover{color:var(--green);text-decoration:underline}
+section{padding-block:clamp(26px,3.4vw,44px);border-bottom:1px solid var(--rule)}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:19px;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.change{display:grid;grid-template-columns:minmax(0,22em) minmax(0,1fr);gap:clamp(18px,3vw,40px);padding-block:22px;border-top:1px solid var(--rule)}
+.change:first-of-type{border-top:0}
+.change .split{margin:0}
+.ref{font-size:14px;color:var(--muted)}
+ul.plain{margin:0;padding-left:1.2em;max-width:72ch}
+ul.plain li{margin-bottom:8px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.note{background:var(--soft);border-radius:8px;padding:16px 18px}
+.note p:last-child{margin-bottom:0}
+.wide{overflow-x:auto;border:3px solid #3c3836;border-radius:8px;background:var(--ed);margin-top:14px}
+.wide img{display:block;width:100%;min-width:640px;max-width:927px;height:auto}
+footer{padding-block:28px 48px;color:var(--muted);font-size:14.5px}
+footer p{max-width:90ch}
+@media(max-width:900px){.top,.change{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack th,.stack td{border:0;padding:2px 0;width:auto}.stack td{display:block}.stack td::before{content:attr(data-l);display:inline-block;min-width:4.6em;color:var(--muted);font-weight:400}.pane .win{overflow-x:auto}.pane img{max-width:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <div>
+      <h1>myst-markdown-tree-sitter.nvim v0.6.0<span>MyST files now highlight the way the docs say they do</span></h1>
+      <p class="lede">MyST buffers are highlighted whether or not <code>setup()</code> runs, in all four code directives, and in any language you have a parser for. Configs need no changes to upgrade.</p>
+      <p class="meta">Release PR <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/pull/106">#106</a> · CHANGELOG dated 7 December 2026 · tracked in <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/99">#99</a></p>
+    </div>
+    <table class="stack" aria-label="v0.5.2 and v0.6.0 at a glance">
+      <thead><tr><th scope="col">At a glance</th><th scope="col">v0.5.2</th><th scope="col">v0.6.0</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Highlighting without <code>setup()</code></th><td class="old" data-l="v0.5.2">None</td><td class="new" data-l="v0.6.0">Yes</td></tr>
+        <tr><th scope="row">Directives with language highlighting</th><td class="old" data-l="v0.5.2"><code>{code-cell}</code></td><td class="new" data-l="v0.6.0"><code>{code-cell}</code>, <code>{code-block}</code>, <code>{code}</code>, <code>{sourcecode}</code></td></tr>
+        <tr><th scope="row">Code-cell languages</th><td class="old" data-l="v0.5.2">10 fixed rules; <code>r</code>, <code>c</code>, <code>go</code> never matched</td><td class="new" data-l="v0.6.0">Any installed parser</td></tr>
+        <tr><th scope="row">Diagnosing a setup</th><td class="old" data-l="v0.5.2"><code>:MystStatus</code>, <code>:MystDebug</code>, <code>:MystInfo</code></td><td class="new" data-l="v0.6.0"><code>:checkhealth myst-markdown</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="split" aria-label="The same lecture file without setup(), in v0.5.2 and v0.6.0" style="margin-top:28px">
+    <div class="pane"><div class="win"><img src="img/no-setup-v052.png" width="692" height="303" alt="v0.5.2 without setup(): the whole MyST file is plain text, with no colour in the heading, the bold text or the Python cell"></div><div class="sl"><b>v0.5.2</b><span>lecture.md</span><span class="ft">myst · no setup()</span></div></div>
+    <div class="pane after"><div class="win"><img src="img/no-setup-v060.png" width="692" height="303" alt="v0.6.0 without setup(): the heading, bold text, inline code and the Python code cell are all highlighted"></div><div class="sl"><b>v0.6.0</b><span>lecture.md</span><span class="ft">myst · no setup()</span></div></div>
+  </figure>
+  <p class="cap">The same file, with the same Neovim, nvim-treesitter and parsers; only the plugin version differs. Neither config calls <code>setup()</code>. In v0.5.2 a MyST buffer got no tree-sitter highlighting unless <code>setup()</code> ran (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/87">#87</a>).</p>
+</header>
+
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#visible">What you'll see</a><a href="#health">:checkhealth</a><a href="#fixes">Other fixes</a><a href="#upgrade">Upgrading</a><a href="#docs">Docs</a><a href="#contributors">For contributors</a><a href="#next">Next: v0.7.0</a>
+</div></nav>
+
+<main>
+<section id="visible"><div class="wrap">
+  <h2>Four more changes you'll see in a MyST file</h2>
+  <p>Each split shows one file in v0.5.2 (left) and v0.6.0 (right), with <code>setup()</code> called in both.</p>
+
+  <div class="change">
+    <div>
+      <h3><code>{code-cell} r</code>, <code>c</code> and <code>go</code> are highlighted</h3>
+      <p>The old rules for these three used a Vim regex <code>\b</code>, which matched a backspace rather than a word boundary, so they never injected. One rule now takes the word after the directive as the language.</p>
+      <p class="ref"><a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/86">#86</a></p>
+    </div>
+    <figure class="split" aria-label="R, C and Go code cells">
+      <div class="pane"><div class="win"><img src="img/languages-v052.png" width="373" height="303" alt="v0.5.2: R, C and Go cells are plain text"></div><div class="sl"><b>v0.5.2</b><span class="ft">myst</span></div></div>
+      <div class="pane after"><div class="win"><img src="img/languages-v060.png" width="373" height="303" alt="v0.6.0: R, C and Go cells highlighted, functions, keywords and numbers in colour"></div><div class="sl"><b>v0.6.0</b><span class="ft">myst</span></div></div>
+    </figure>
+  </div>
+
+  <div class="change">
+    <div>
+      <h3><code>{code-block}</code>, <code>{code}</code> and <code>{sourcecode}</code> highlight like <code>{code-cell}</code></h3>
+      <p>The word after the directive picks the language, with the same aliases as <code>{code-cell}</code> (<code>python3</code>, <code>ipython3</code>, <code>js</code>, <code>ts</code>, <code>sh</code>). Before, only <code>{code-cell}</code> was injected.</p>
+      <p class="ref"><a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/93">#93</a></p>
+    </div>
+    <figure class="split" aria-label="code-block, code and sourcecode directives">
+      <div class="pane"><div class="win"><img src="img/directives-v052.png" width="331" height="303" alt="v0.5.2: code-block, code and sourcecode blocks are plain text"></div><div class="sl"><b>v0.5.2</b><span class="ft">myst</span></div></div>
+      <div class="pane after"><div class="win"><img src="img/directives-v060.png" width="331" height="303" alt="v0.6.0: the Python, Julia and Bash blocks are highlighted"></div><div class="sl"><b>v0.6.0</b><span class="ft">myst</span></div></div>
+    </figure>
+  </div>
+
+  <div class="change">
+    <div>
+      <h3>Any parser you have installed works</h3>
+      <p>A cell is highlighted with whatever parser its language names, not only the ten the old rules named: <code>{code-cell} lua</code> here, with the Lua parser Neovim ships, or <code>haskell</code> once that parser is installed.</p>
+      <p class="ref"><a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/86">#86</a></p>
+    </div>
+    <figure class="split" aria-label="A Lua code cell">
+      <div class="pane"><div class="win"><img src="img/any-parser-v052.png" width="247" height="135" alt="v0.5.2: the Lua cell is plain text"></div><div class="sl"><b>v0.5.2</b><span class="ft">myst</span></div></div>
+      <div class="pane after"><div class="win"><img src="img/any-parser-v060.png" width="247" height="135" alt="v0.6.0: the Lua cell is highlighted"></div><div class="sl"><b>v0.6.0</b><span class="ft">myst</span></div></div>
+    </figure>
+  </div>
+
+  <div class="change">
+    <div>
+      <h3><code>json</code> cells are no longer read as JavaScript</h3>
+      <p>The old JavaScript and TypeScript rules weren't anchored, so <code>json</code> matched <code>js</code> and <code>tsx</code> matched <code>ts</code>. The change is small to the eye: look at the keys, which now take JSON's property colour. A <code>tsx</code> cell uses the tsx parser when it's installed.</p>
+      <p class="ref"><a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/86">#86</a></p>
+    </div>
+    <figure class="split" aria-label="A JSON code cell">
+      <div class="pane"><div class="win"><img src="img/json-v052.png" width="549" height="114" alt="v0.5.2: the JSON cell is parsed as JavaScript, its keys coloured as strings"></div><div class="sl"><b>v0.5.2</b><span class="ft">myst</span></div></div>
+      <div class="pane after"><div class="win"><img src="img/json-v060.png" width="549" height="114" alt="v0.6.0: the JSON cell is parsed as JSON, its keys coloured as properties"></div><div class="sl"><b>v0.6.0</b><span class="ft">myst</span></div></div>
+    </figure>
+  </div>
+</div></section>
+
+<section id="health"><div class="wrap">
+  <h2>New: <code>:checkhealth myst-markdown</code> says what's missing</h2>
+  <p>It reports the Neovim version, the markdown and markdown_inline parsers, the <code>myst</code> → <code>markdown</code> parser mapping, whether this plugin's query files are among those Neovim combines, which code-cell languages have parsers, and other plugins' files for the <code>myst</code> filetype. <code>:MystStatus</code>, <code>:MystDebug</code> and <code>:MystInfo</code> now run it and print a deprecation note; they will be removed in v0.7.0 (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/92">#92</a>, <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/98">#98</a>).</p>
+  <div class="wide"><img src="img/health-v060.png" width="927" height="400" alt="Output of :checkhealth myst-markdown in v0.6.0: OK for Neovim 0.12.7, the markdown parsers, the myst filetype mapping, both query files, ten code-cell parsers and LaTeX, and no conflicting plugin files"></div>
+  <p class="cap" style="margin-top:8px">New in v0.6.0, so there is no before. The paths are those of the machine that made these screenshots.</p>
+</div></section>
+
+<section id="fixes"><div class="wrap cols">
+  <div>
+    <h2>Other fixes</h2>
+    <ul class="plain">
+      <li><strong>MyST buffers edit like markdown:</strong> <code>ftplugin/myst.lua</code> runs markdown's filetype plugins (<code>comments</code>, <code>formatoptions</code>, <code>gO</code>, <code>]]</code>/<code>[[</code>, and your own <code>after/ftplugin/markdown.lua</code>) instead of setting its own (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/87">#87</a>).</li>
+      <li><strong><code>vim.filetype.match({ filename = "x.md" })</code></strong> returns <code>markdown</code> again; detection no longer throws when there is no buffer (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/87">#87</a>).</li>
+      <li><strong>Each paragraph and fenced block is injected once:</strong> the query repeated markdown's own injection rules, so every region was injected twice (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/86">#86</a>).</li>
+      <li><strong>Aliases resolve without nvim-treesitter:</strong> <code>python3</code>, <code>ipython</code>, <code>ipython3</code>, <code>js</code>, <code>ts</code> and <code>sh</code> are registered with <code>vim.treesitter.language.register()</code> at startup (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/86">#86</a>).</li>
+    </ul>
+  </div>
+  <div id="upgrade">
+    <h2>Upgrading needs no config changes</h2>
+    <div class="note">
+      <p>With lazy.nvim's <code>version = "*"</code>, <code>:Lazy update</code> picks up v0.6.0 once it is tagged. Options, filetypes and highlight groups are unchanged.</p>
+      <p><strong>Requirements, as the code has them:</strong> Neovim 0.9 or later, 0.10 or later recommended; nvim-treesitter is optional on 0.10 and later; the markdown and markdown_inline parsers (Neovim 0.10+ ships them).</p>
+      <p><strong>If you call the old commands:</strong> switch to <code>:checkhealth myst-markdown</code>. They still work in v0.6.0 and go in v0.7.0.</p>
+      <p><strong>Removed from the help file:</strong> the <code>c++</code> alias, which no rule ever matched; use <code>cpp</code>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="docs"><div class="wrap">
+  <h2>The docs and website describe the plugin as it is</h2>
+  <p>The README, <code>:help myst-markdown</code> and the website changed in text only; the website's design is the same.</p>
+  <ul class="plain">
+    <li>They no longer document the unused <code>highlighting.enabled</code> option, the <code>MystDirective</code>/<code>MystCodeCell</code> highlight groups, role support, a pre-installed Python parser, or <code>:TSInstallInfo</code>, which nvim-treesitter's <code>main</code> branch lacks (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/88">#88</a>).</li>
+    <li>They state the real requirements, what <code>scan_lines</code> and the detection cache change, all four directives, and that any installed parser works (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/115">#115</a>).</li>
+    <li>The website shows the version from <code>lua/myst-markdown/version.lua</code>, filled in when it is deployed, and the install snippets use <code>version = "*"</code>.</li>
+  </ul>
+</div></section>
+
+<section id="contributors"><div class="wrap">
+  <h2>For contributors: CI now catches a change in how a MyST file looks</h2>
+  <ul class="plain">
+    <li><strong>Highlight snapshots:</strong> CI compares the highlight group at every position of the MyST fixtures with committed snapshots, so a change to how a file looks fails a test even when the injected language stays the same. <code>make update-snapshots</code> regenerates them (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/108">#108</a>).</li>
+    <li><strong>Every parser, pinned:</strong> CI installs every parser the tests use, at the revisions of the nvim-treesitter commit in <code>test/nvim-treesitter.rev</code>, and fails when a test can't run instead of skipping it; <code>make check-parsers</code> checks the same locally (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/85">#85</a>, <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/pull/111">#111</a>).</li>
+    <li><strong>Agent and contributor guides:</strong> <code>AGENTS.md</code> holds the rules for coding agents; <code>CONTRIBUTING.md</code> describes the architecture, test layout, the pin and the release steps.</li>
+    <li><strong>Removed:</strong> <code>test/legacy/</code>, 47 ad-hoc scripts that no test target ran.</li>
+  </ul>
+</div></section>
+
+<section id="next"><div class="wrap">
+  <h2>Next: v0.7.0 raises the floor to Neovim 0.11</h2>
+  <p>Two pull requests are ready and wait for this release to ship first:</p>
+  <ul class="plain">
+    <li><strong>Neovim 0.11 minimum, nvim-treesitter optional,</strong> with a CI job on 0.11 that runs without nvim-treesitter (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/pull/114">#114</a>, for <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/90">#90</a>).</li>
+    <li><strong>One detection path:</strong> <code>detection.scan_lines</code> and <code>detection.patterns</code> decide which files are MyST when they open, with or without <code>setup()</code>; a <code>:set filetype=markdown</code> stays; the detection cache goes (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/pull/113">#113</a>, for <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/91">#91</a>).</li>
+    <li><strong>The deprecated commands are removed</strong> (<a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/98">#98</a>).</li>
+  </ul>
+</div></section>
+</main>
+
+<footer class="wrap">
+  <p><strong>How the screenshots were made.</strong> Each image is Neovim's own rendering of its window (<code>:TOhtml</code>), drawn in a browser: Neovim 0.12.7 with its built-in <code>retrobox</code> colour scheme, nvim-treesitter at the pinned commit <code>5cd21b8</code>, and the same parsers for both versions. The left panes load the <code>v0.5.2</code> tag, the right panes the v0.6.0 release branch; nothing else differs. Ligatures are off so <code>&lt;-</code> reads as typed.</p>
+  <p><a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/blob/main/CHANGELOG.md">Full CHANGELOG</a> · <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim">Repository</a></p>
+</footer>
+</body>
+</html>

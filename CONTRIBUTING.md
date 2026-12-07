@@ -281,3 +281,6 @@ make lint
    `website/index.html` with the new version.
 6. Tag the merge commit `vX.Y.Z` and publish a GitHub release. The README's
    `version = "*"` snippets then install it.
+7. Optionally, ask Claude Code for a release report: the `release-report` skill
+   (`.claude/skills/release-report/`) makes a page for the team of what changed, with
+   before/after screenshots of each change in how a MyST file is highlighted.

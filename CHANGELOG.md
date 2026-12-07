@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which filetype MyST files get (#91).
 - **A markdown file that isn't MyST gets `g:filetype_md` when it is set**, as in Neovim's own
   detection, for every markdown extension (#91).
+- **A `release-report` skill for Claude Code** in `.claude/skills/release-report/`. It makes
+  the team's page for a release, with before/after screenshots of each change in how a MyST
+  file is highlighted, rendered by Neovim at both versions.
 
 ### Changed
 - **Breaking: Neovim 0.11 or later is required.** On older versions `setup()` stops with an
