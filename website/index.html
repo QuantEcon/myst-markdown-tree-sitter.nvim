@@ -331,14 +331,10 @@
       <h2 class="section-title">Commands</h2>
       <p class="section-subtitle">Built-in commands for debugging and diagnostics</p>
 
-      <div class="commands-grid">
+      <div class="commands-grid commands-grid-single">
         <div class="command-card">
           <div class="command-name"><code>:checkhealth myst-markdown</code></div>
           <p>Checks the Neovim version (an error below 0.11), the markdown parsers, the <code>myst</code> → <code>markdown</code> mapping, this plugin's query files, the code-cell parsers and other plugins' <code>myst</code> files.</p>
-        </div>
-        <div class="command-card">
-          <div class="command-name"><code>:MystStatus</code> <code>:MystDebug</code> <code>:MystInfo</code></div>
-          <p>Deprecated, and will be removed in v0.7.0: each runs <code>:checkhealth myst-markdown</code> and prints a deprecation note. <code>setup()</code> defines them.</p>
         </div>
       </div>
     </div>

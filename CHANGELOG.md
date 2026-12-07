@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (#90).
 
 ### Removed
+- **`:MystDebug`, `:MystStatus` and `:MystInfo`** — deprecated in v0.6.0; use
+  `:checkhealth myst-markdown`. The report functions they called (`debug_myst()`, `status_myst()`
+  and `info()`) go with them, and so does their module: `require("myst-markdown.commands")` and
+  `require("myst-markdown").commands` (#98).
 - **`performance.cache_enabled` and the detection cache** — detection reads a few lines when a
   file opens, so there is nothing worth caching; `setup()` warns once if the option is set.
   `filetype.clear_cache()`, `filetype.clear_all_caches()` and `filetype.setup()` (in

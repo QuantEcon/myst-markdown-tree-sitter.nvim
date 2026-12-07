@@ -186,21 +186,6 @@ Minimal configuration (uses all defaults): ~
 
     Use this command when troubleshooting highlighting issues.
 
-|myst-markdown.setup()| defines the three commands below. They are
-deprecated and will be removed in v0.7.0.
-
-                                                    *:MystInfo*
-:MystInfo
-    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
-
-                                                    *:MystStatus*
-:MystStatus
-    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
-
-                                                    *:MystDebug*
-:MystDebug
-    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
-
 ==============================================================================
 6. USAGE                                               *myst-markdown-usage*
 
