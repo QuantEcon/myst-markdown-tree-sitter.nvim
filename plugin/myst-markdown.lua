@@ -1,12 +1,17 @@
 -- myst-markdown-tree-sitter.nvim
 -- MyST Markdown plugin for Neovim with Tree-sitter support
 --
--- This file is sourced automatically by Neovim. It only sets the load guard.
--- Users must call require("myst-markdown").setup() in their config to
--- initialise the plugin. This allows configuration to be passed before any
--- autocmds or commands are created.
+-- This file is sourced automatically by Neovim. It maps the myst filetype to
+-- the markdown parser, so MyST buffers get tree-sitter highlighting (started
+-- by ftplugin/myst.lua) whether or not setup() is called. setup() adds the
+-- configurable parts: the filetype autocmds and the user commands.
 
 if vim.g.loaded_myst_markdown then
   return
 end
 vim.g.loaded_myst_markdown = 1
+
+-- Neovim >= 0.9. On 0.8, setup() maps the filetype through nvim-treesitter.
+if vim.treesitter.language and vim.treesitter.language.register then
+  pcall(vim.treesitter.language.register, "markdown", "myst")
+end

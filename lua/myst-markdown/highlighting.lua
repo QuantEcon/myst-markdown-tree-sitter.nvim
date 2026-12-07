@@ -57,6 +57,13 @@ function M.setup_treesitter(buf)
   -- Ensure parser mapping is registered
   register_parser_mapping()
 
+  -- ftplugin/myst.lua (through markdown.lua on newer Neovim) usually starts
+  -- highlighting first. Starting again is at best a no-op; some Neovim
+  -- versions attach a second highlighter whose callbacks are never removed.
+  if utils.ts_highlighter(buf) then
+    return true
+  end
+
   -- Start tree-sitter highlighting with the markdown parser
   if vim.treesitter.start then
     local start_ok = pcall(vim.treesitter.start, buf, "markdown")
