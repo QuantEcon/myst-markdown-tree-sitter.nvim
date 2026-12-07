@@ -3,10 +3,10 @@
 --- parsers, the myst -> markdown parser mapping, this plugin's query files, the
 --- code-cell language parsers, and other plugins' runtime files for `myst`.
 ---
---- Every check reads Neovim's state directly, without utils.has_parser() or
---- utils.has_treesitter(), and works with the vim.health and vim.treesitter
---- names of Neovim 0.8 and 0.9 as well as later ones.
+--- Works with the vim.health names of Neovim 0.8 and 0.9 as well as later ones;
+--- the utils helpers it uses do the same for vim.treesitter.
 local M = {}
+local utils = require("myst-markdown.utils")
 
 --- Parsers for the documented languages of `{code-cell}` and the other code
 --- directives (`{code-block}`, `{code}`, `{sourcecode}`), aliases included, in
@@ -90,12 +90,6 @@ local function path_list(heading, paths)
   return table.concat(lines, "\n")
 end
 
-local source = debug.getinfo(1, "S").source:gsub("^@", "")
-
---- This plugin's root directory, found from this file's own path:
---- <root>/lua/myst-markdown/health.lua. Tests may point it elsewhere.
-M.root = normalize(vim.fn.fnamemodify(source, ":p:h:h:h"))
-
 --- Call vim.health.<kind>, or vim.health.report_<kind> before Neovim 0.10.
 ---@param kind "start"|"ok"|"info"|"warn"|"error"
 ---@param msg string
@@ -106,34 +100,6 @@ local function report(kind, msg, advice)
   fn(msg, advice)
 end
 
---- Load the parser for `lang`. language.inspect() throws for a missing parser
---- in every Neovim version (inspect_language() before 0.9).
----@param lang string
----@return boolean ok, string|nil err
-local function load_parser(lang)
-  local language = vim.treesitter.language
-  local ok, err = pcall(language.inspect or language.inspect_language, lang)
-  if ok then
-    return true, nil
-  end
-  return false, tostring(err)
-end
-
---- The parser registered for the `myst` filetype.
----@return string|nil
-local function myst_parser()
-  local language = vim.treesitter.language
-  if language.get_lang then
-    return language.get_lang("myst")
-  end
-  -- Neovim 0.8 has no registry of its own; the plugin fills nvim-treesitter's.
-  local ok, parsers = pcall(require, "nvim-treesitter.parsers")
-  if ok and type(parsers.filetype_to_parsername) == "table" then
-    return parsers.filetype_to_parsername.myst
-  end
-  return nil
-end
-
 --- The markdown query files Neovim combines for `kind`, in order.
 ---@param kind string
 ---@return string[]
@@ -141,6 +107,15 @@ local function query_files(kind)
   local query = vim.treesitter.query
   local get_files = query.get_files or query.get_query_files
   return get_files("markdown", kind)
+end
+
+--- The error from building the combined markdown query for `kind`, if any.
+---@param kind string
+---@return string
+local function query_error(kind)
+  local query = vim.treesitter.query
+  local ok, err = pcall(query.get or query.get_query, "markdown", kind)
+  return ok and "unknown error" or tostring(err)
 end
 
 --- Return true if the query file's leading comment lines include `;; extends`.
@@ -181,18 +156,19 @@ end
 local function check_versions()
   report("start", "Versions")
   report("info", "myst-markdown-tree-sitter.nvim " .. require("myst-markdown.version"))
+  local branch = utils.treesitter_branch()
+  report("info", "nvim-treesitter: " .. (branch and (branch .. " branch") or "not installed"))
 
   local v = vim.version()
   local name =
     string.format("Neovim %d.%d.%d%s", v.major, v.minor, v.patch, v.prerelease and "-dev" or "")
-  local minor = v.major > 0 and math.huge or v.minor
-  if minor < 9 then
+  if not utils.check_version(0, 9, 0) then
     report(
       "error",
       name .. ": the injection queries need Neovim 0.9 or later",
       "Upgrade Neovim to 0.10 or later"
     )
-  elseif minor < 10 then
+  elseif not utils.check_version(0, 10, 0) then
     report(
       "warn",
       name
@@ -209,24 +185,24 @@ end
 local function check_parsers()
   report("start", "Parsers")
   for _, lang in ipairs({ "markdown", "markdown_inline" }) do
-    local ok, err = load_parser(lang)
-    if ok then
+    if utils.has_parser(lang) then
       report("ok", lang .. " parser")
     else
-      report("error", lang .. " parser does not load: " .. err, {
+      report("error", lang .. " parser does not load", {
         "Neovim 0.10 and later ship the markdown and markdown_inline parsers",
         "Otherwise install them, e.g. with nvim-treesitter: `:TSInstall markdown markdown_inline`",
       })
     end
   end
 
-  local lang = myst_parser()
+  local lang = utils.ts_lang_for_filetype("myst")
   if lang == "markdown" then
     report("ok", "`myst` filetype uses the markdown parser")
   else
     local uses = lang and ("the `" .. lang .. "` parser") or "no parser"
     report("error", "`myst` filetype uses " .. uses .. ", not markdown", {
-      'Call `require("myst-markdown").setup()` in your config: it registers the mapping',
+      "This plugin registers the mapping when Neovim starts (plugin/myst-markdown.lua) and in"
+        .. " setup(); on Neovim 0.8, only setup() does, through nvim-treesitter",
       "Check that nothing registers another parser for `myst` afterwards",
     })
   end
@@ -234,17 +210,29 @@ end
 
 local function check_queries()
   report("start", "Query files")
+  local root = normalize(utils.plugin_root())
   for _, q in ipairs(QUERY_FILES) do
     local rel = "queries/markdown/" .. q.kind .. ".scm"
-    local ours = M.root .. "/" .. rel
+    local ours = root .. "/" .. rel
     local loaded = query_files(q.kind)
 
-    if contains(loaded, ours) then
+    if utils.myst_query_loaded(q.kind) then
       report("ok", "This plugin's " .. rel .. " is loaded")
       report("info", path_list("Files Neovim combines for markdown " .. q.kind .. ":", loaded))
+    elseif contains(loaded, ours) then
+      report(
+        "error",
+        string.format(
+          "The markdown %s query does not parse (%s): %s",
+          q.kind,
+          query_error(q.kind),
+          q.without
+        ),
+        path_list("Check these files against the installed markdown parser:", loaded)
+      )
     elseif not contains(vim.api.nvim_get_runtime_file(rel, true), ours) then
       report("error", "This plugin's " .. rel .. " is not on 'runtimepath': " .. q.without, {
-        "Add " .. vim.fn.fnamemodify(M.root, ":~") .. " to 'runtimepath'",
+        "Add " .. vim.fn.fnamemodify(root, ":~") .. " to 'runtimepath'",
       })
     else
       -- On 'runtimepath' but left out: the file has no `;; extends`, so Neovim
@@ -274,7 +262,7 @@ local function check_code_cells()
   report("start", "Code-cell languages")
   local found, missing = {}, {}
   for _, lang in ipairs(M.code_cell_parsers) do
-    if load_parser(lang) then
+    if utils.has_parser(lang) then
       table.insert(found, lang)
     else
       table.insert(missing, lang)
@@ -297,7 +285,7 @@ local function check_code_cells()
     )
   end
 
-  if load_parser("latex") then
+  if utils.has_parser("latex") then
     report("ok", "latex parser found (`{math}` blocks)")
   else
     local cli = vim.fn.executable("tree-sitter") == 1 and "is" or "is not"
@@ -312,12 +300,13 @@ end
 
 local function check_filetype()
   report("start", "Filetype")
+  local root = normalize(utils.plugin_root())
   local config_dir = normalize(vim.fn.stdpath("config"))
   local others, own, seen = {}, {}, {}
 
   local function add(path)
     path = normalize(path)
-    if seen[path] or is_inside(path, M.root) then
+    if seen[path] or is_inside(path, root) then
       return
     end
     seen[path] = true

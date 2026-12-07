@@ -3,6 +3,14 @@
 -- Neovim's state for one test; after_each restores it.
 
 local health = require("myst-markdown.health")
+local utils = require("myst-markdown.utils")
+local helpers = require("helpers")
+
+--- This plugin's root as the health check shows it: resolved, with forward
+--- slashes, and ~ for the home directory (CI's checkout is under it).
+local function shown_root()
+  return vim.fn.fnamemodify(vim.fs.normalize(vim.fn.resolve(utils.plugin_root())), ":~")
+end
 
 --- Undo functions for the running test, run in reverse by after_each.
 local undo = {}
@@ -63,8 +71,24 @@ local function with_all_parsers()
   end)
 end
 
---- Make vim.version() return `major.minor.patch`, until the test ends.
+--- Make vim.version() and has("nvim-x.y.z") answer as Neovim
+--- `major.minor.patch` would, until the test ends.
 local function with_version(major, minor, patch)
+  local has = vim.fn.has
+  set(vim.fn, "has", function(feature)
+    local a, b, c = feature:match("^nvim%-(%d+)%.(%d+)%.(%d+)$")
+    if not a then
+      return has(feature)
+    end
+    local want = { tonumber(a), tonumber(b), tonumber(c) }
+    local have = { major, minor, patch }
+    for i = 1, 3 do
+      if have[i] ~= want[i] then
+        return have[i] > want[i] and 1 or 0
+      end
+    end
+    return 1
+  end)
   set(
     vim,
     "version",
@@ -174,6 +198,18 @@ describe("health check", function()
       assert.equals(0, count(r, "Versions", "warn") + count(r, "Versions", "error"))
     end)
 
+    for _, case in ipairs({
+      { branch = "main", text = "nvim-treesitter: main branch" },
+      { branch = "master", text = "nvim-treesitter: master branch" },
+      { branch = nil, text = "nvim-treesitter: not installed" },
+    }) do
+      it("reports " .. case.text, function()
+        helpers.with_treesitter_branch(case.branch, function()
+          expect(run_check(), "Versions", "info", case.text)
+        end)
+      end)
+    end
+
     it("warns on 0.9, where code-cell aliases and {math} styling need 0.10", function()
       with_version(0, 9, 5)
       local r = run_check()
@@ -200,8 +236,7 @@ describe("health check", function()
     it("are errors when they do not load", function()
       without_parsers({ "markdown", "markdown_inline" })
       local r = run_check()
-      local md = expect(r, "Parsers", "error", "markdown parser does not load")
-      assert.is_truthy(md.msg:find("no such language: markdown", 1, true))
+      expect(r, "Parsers", "error", "markdown parser does not load")
       expect(r, "Parsers", "error", "markdown_inline parser does not load")
       -- Only the myst -> markdown mapping is still ok
       assert.equals(1, count(r, "Parsers", "ok"))
@@ -221,7 +256,7 @@ describe("health check", function()
       end)
       local r = run_check()
       local e = expect(r, "Parsers", "error", "uses the `myst_test_other` parser, not markdown")
-      assert.is_truthy(advice_text(e):find("setup()", 1, true))
+      assert.is_truthy(advice_text(e):find("plugin/myst-markdown.lua", 1, true))
     end)
   end)
 
@@ -232,15 +267,16 @@ describe("health check", function()
         local rel = "queries/markdown/" .. kind .. ".scm"
         expect(r, "Query files", "ok", "This plugin's " .. rel .. " is loaded")
         local list = expect(r, "Query files", "info", "markdown " .. kind .. ":")
-        -- Listed paths use ~ for the home directory, as CI's checkout is under it
-        local ours = vim.fn.fnamemodify(health.root .. "/" .. rel, ":~")
-        assert.is_truthy(list.msg:find(ours, 1, true), list.msg)
+        assert.is_truthy(list.msg:find(shown_root() .. "/" .. rel, 1, true), list.msg)
       end
       assert.equals(0, count(r, "Query files", "error"))
     end)
 
     it("are errors when this plugin is not on 'runtimepath'", function()
-      set(health, "root", make_dir({ ["README"] = "not on the runtimepath" }))
+      local root = make_dir({ ["README"] = "not on the runtimepath" })
+      set(utils, "plugin_root", function()
+        return root
+      end)
       local r = run_check()
       expect(r, "Query files", "error", "injections.scm is not on 'runtimepath'")
       expect(r, "Query files", "error", "highlights.scm is not on 'runtimepath'")
@@ -252,7 +288,9 @@ describe("health check", function()
         ["queries/markdown/highlights.scm"] = "; no extends here\n(fenced_code_block) @x",
       })
       append_rtp(root)
-      set(health, "root", root)
+      set(utils, "plugin_root", function()
+        return root
+      end)
       local r = run_check()
       for _, kind in ipairs({ "injections", "highlights" }) do
         local rel = "queries/markdown/" .. kind .. ".scm"
@@ -261,6 +299,20 @@ describe("health check", function()
         assert.is_truthy(base, e.msg)
         assert.is_truthy(vim.endswith(base, rel), base)
         assert.is_falsy(base:find(root, 1, true), base)
+      end
+    end)
+
+    it("are errors when the combined query does not parse", function()
+      set(vim.treesitter.query, "get", function()
+        error('Query error at 1:2. Invalid node type "no_such_node"')
+      end)
+      local r = run_check()
+      for _, kind in ipairs({ "injections", "highlights" }) do
+        local e =
+          expect(r, "Query files", "error", "The markdown " .. kind .. " query does not parse")
+        assert.is_truthy(e.msg:find("Invalid node type", 1, true), e.msg)
+        local rel = "queries/markdown/" .. kind .. ".scm"
+        assert.is_truthy(advice_text(e):find(shown_root() .. "/" .. rel, 1, true), advice_text(e))
       end
     end)
   end)
@@ -326,7 +378,7 @@ describe("health check", function()
       assert.is_truthy(w.msg:find(dir .. "/ftplugin/myst.vim", 1, true), w.msg)
       assert.is_truthy(w.msg:find(dir .. "/ftdetect/mystmd.vim", 1, true), w.msg)
       assert.is_falsy(w.msg:find("other.vim", 1, true), w.msg)
-      assert.is_falsy(w.msg:find(vim.fn.fnamemodify(health.root, ":~"), 1, true), w.msg)
+      assert.is_falsy(w.msg:find(shown_root(), 1, true), w.msg)
     end)
 
     it("are info, not warnings, when they are in the user's config", function()
@@ -363,7 +415,11 @@ describe("health check", function()
 
     it("uses the 0.8 names of the tree-sitter functions", function()
       local language, query = vim.treesitter.language, vim.treesitter.query
-      set(language, "inspect_language", language.inspect)
+      local inspect = language.inspect
+      set(language, "require_language", function(lang)
+        inspect(lang)
+        return true
+      end)
       set(language, "inspect", nil)
       set(language, "get_lang", nil)
       set(query, "get_query_files", query.get_files)
