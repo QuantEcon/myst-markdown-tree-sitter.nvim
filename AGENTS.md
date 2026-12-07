@@ -12,10 +12,11 @@ how the plugin works, the test layout and the release steps; read it once before
   checked out at the commit in `test/nvim-treesitter.rev`, the tree-sitter CLI and a C compiler,
   because the tests use exactly the parsers in `test/helpers.lua`, at the revisions that commit
   pins.
-- Change `test/nvim-treesitter.rev` only on purpose, in a pull request of its own that also runs
-  `make install-parsers` and `make update-snapshots` and says what changed in the snapshots and
-  why (CONTRIBUTING.md, "Bumping nvim-treesitter"), because CI checks out exactly that commit and
-  the snapshots record its queries and parser revisions.
+- Change `test/nvim-treesitter.rev` only before a release or when a task needs a newer query or
+  parser, in a pull request of its own that also runs `make install-parsers` and
+  `make update-snapshots` and says what changed in the snapshots and why (CONTRIBUTING.md,
+  "Bumping nvim-treesitter"), because CI checks out exactly that commit and the snapshots record
+  its queries and parser revisions.
 - Format with StyLua 2.6.0 (`make format`, `make check-format`) and lint with `make lint`, because
   CI pins that StyLua version and fails on either check.
 - Treat a change in `queries/markdown/` as a change to every markdown buffer, MyST or not, because
