@@ -21,10 +21,8 @@ require('myst-markdown').setup({
   },
 })
 
--- Optional: Add custom keymaps for MyST commands
-vim.keymap.set('n', '<leader>mi', ':MystInfo<CR>', { desc = 'MyST: Show info' })
-vim.keymap.set('n', '<leader>ms', ':MystStatus<CR>', { desc = 'MyST: Check status' })
-vim.keymap.set('n', '<leader>md', ':MystDebug<CR>', { desc = 'MyST: Debug info' })
+-- Optional: Add a keymap for the health check
+vim.keymap.set('n', '<leader>mh', ':checkhealth myst-markdown<CR>', { desc = 'MyST: Health check' })
 
 -- Optional: Restyle math. {math}, $$ and ```latex blocks share @markup.math,
 -- so one highlight group changes all three

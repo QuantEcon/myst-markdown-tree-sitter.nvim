@@ -186,17 +186,31 @@ end
 --- Safe to call multiple times — nvim_create_user_command overwrites existing
 --- commands with the same name.
 function M.setup()
-  vim.api.nvim_create_user_command("MystDebug", function()
-    M.debug_myst()
-  end, { desc = "Show MyST debugging information" })
+  -- :MystDebug, :MystStatus and :MystInfo are deprecated in favour of
+  -- :checkhealth myst-markdown: each runs it and prints a deprecation note.
+  local function deprecated(name)
+    vim.api.nvim_create_user_command(name, function()
+      local ok, err = pcall(vim.cmd, "checkhealth myst-markdown")
+      if ok then
+        -- From Neovim 0.13 (nightly), :checkhealth fills its buffer on later event-loop
+        -- turns and sets filetype=checkhealth when it is done. Wait for that.
+        local buf = vim.api.nvim_get_current_buf()
+        vim.wait(2000, function()
+          return not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].filetype == "checkhealth"
+        end)
+      end
+      -- The note follows the report because :checkhealth's progress messages
+      -- would replace a note printed before it. Short enough for one line.
+      utils.warn(":" .. name .. " is deprecated: use :checkhealth myst-markdown")
+      if not ok then
+        error(err, 0)
+      end
+    end, { desc = "Deprecated: runs :checkhealth myst-markdown" })
+  end
 
-  vim.api.nvim_create_user_command("MystStatus", function()
-    M.status_myst()
-  end, { desc = "Show quick MyST status check" })
-
-  vim.api.nvim_create_user_command("MystInfo", function()
-    M.info()
-  end, { desc = "Show MyST plugin information" })
+  deprecated("MystDebug")
+  deprecated("MystStatus")
+  deprecated("MystInfo")
 
   utils.debug("User commands registered")
 end

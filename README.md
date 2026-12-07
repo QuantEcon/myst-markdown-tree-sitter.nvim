@@ -105,13 +105,11 @@ See `:help myst-markdown-configuration` for details.
 
 ## Commands
 
-For debugging and information, the plugin provides these commands:
+Run `:checkhealth myst-markdown` to check what MyST highlighting depends on: the Neovim version, the markdown and markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's `injections.scm` and `highlights.scm` are among the query files Neovim loads, which code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime files for the `myst` filetype.
 
-- `:MystStatus` - Quick health check of MyST highlighting for the current buffer
-- `:MystDebug` - Debugging information for the current buffer: its parser, the markdown queries, directive lines and detection settings
-- `:MystInfo` - Show the plugin and Neovim versions and whether the markdown parser loads
+`:MystDebug`, `:MystStatus` and `:MystInfo` are deprecated: each now runs `:checkhealth myst-markdown` and prints a deprecation note.
 
-See `:help myst-markdown-commands` for what each one prints.
+See `:help myst-markdown-commands` for details.
 
 ## Usage
 
@@ -192,10 +190,9 @@ The query files live in `queries/markdown/`, so Neovim loads them for every buff
 
 If MyST highlighting is not working:
 
-1. **Run `:MystStatus`** for a quick health check
-2. **For detailed diagnosis, run `:MystDebug`**
-3. Ensure the file contains MyST directives like `{code-cell}` or `{math}`, so that `:set filetype?` shows `myst`
-4. Run `:checkhealth vim.treesitter` and check that the `markdown` and `markdown_inline` parsers are listed
+1. **Run `:checkhealth myst-markdown`** and follow its advice
+2. Ensure the file contains MyST directives like `{code-cell}` or `{math}`, so that `:set filetype?` shows `myst`
+3. Run `:checkhealth vim.treesitter` and check that the `markdown` and `markdown_inline` parsers are listed
 
 **Code-cell highlighting not working?**
 - Install the language's parser: `:TSInstall <language>`, for example `:TSInstall python`
@@ -211,7 +208,7 @@ If MyST highlighting is not working:
 - On Neovim older than 0.12, use nvim-treesitter's `master` branch
 
 **Conflicts with other MyST plugins?**
-- If you have another MyST plugin installed (e.g. `myst-markdown.nvim` without `tree-sitter` in the name), remove it — it can conflict with `myst-markdown-tree-sitter.nvim`'s filetype detection and query injection. Check via `:scriptnames` or `:echo &runtimepath`
+- If you have another MyST plugin installed (e.g. `myst-markdown.nvim` without `tree-sitter` in the name), remove it — it can conflict with `myst-markdown-tree-sitter.nvim`'s filetype detection and query injection. `:checkhealth myst-markdown` lists other plugins' runtime files for the `myst` filetype; `:scriptnames` and `:echo &runtimepath` show what is loaded
 
 ## Known Limitations
 

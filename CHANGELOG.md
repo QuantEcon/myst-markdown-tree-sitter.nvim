@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`:checkhealth myst-markdown`** — reports the Neovim version, the markdown and
+  markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's
+  `injections.scm` and `highlights.scm` are among the query files Neovim combines, which
+  code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime
+  files for the `myst` filetype.
+
 ### Changed
 - **Docs, examples and website describe the plugin as it is** — they no longer document the
   unused `highlighting.enabled` option or the `MystDirective`/`MystCodeCell` highlight groups,
@@ -19,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deployed, and has no `og:image` tag pointing to a missing file.
 - **Agent instructions** live in `AGENTS.md`; `CONTRIBUTING.md` describes the current
   architecture and test layout.
+
+### Deprecated
+- **`:MystDebug`, `:MystStatus` and `:MystInfo`** — each now runs `:checkhealth myst-markdown`
+  and prints a deprecation note. They will be removed in a later release.
 
 ### Removed
 - **`test/legacy/`** — 47 ad-hoc scripts that no test target ran. `VISUAL_TEST.md` moved to

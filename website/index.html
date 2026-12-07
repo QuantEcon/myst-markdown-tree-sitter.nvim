@@ -333,16 +333,12 @@
 
       <div class="commands-grid">
         <div class="command-card">
-          <div class="command-name"><code>:MystStatus</code></div>
-          <p>Quick health check of MyST highlighting status for the current buffer.</p>
+          <div class="command-name"><code>:checkhealth myst-markdown</code></div>
+          <p>Checks the Neovim version, the markdown parsers, the <code>myst</code> → <code>markdown</code> mapping, this plugin's query files, the code-cell parsers and other plugins' <code>myst</code> files.</p>
         </div>
         <div class="command-card">
-          <div class="command-name"><code>:MystDebug</code></div>
-          <p>Debugging info for the current buffer — parser, markdown queries, directive lines, detection settings.</p>
-        </div>
-        <div class="command-card">
-          <div class="command-name"><code>:MystInfo</code></div>
-          <p>Show the plugin and Neovim versions and whether the markdown parser loads.</p>
+          <div class="command-name"><code>:MystStatus</code> <code>:MystDebug</code> <code>:MystInfo</code></div>
+          <p>Deprecated: each runs <code>:checkhealth myst-markdown</code> and prints a deprecation note.</p>
         </div>
       </div>
     </div>
@@ -359,10 +355,9 @@
           <summary>Highlighting not working at all</summary>
           <div class="faq-answer">
             <ol>
-              <li>Run <code>:MystStatus</code> for a quick health check</li>
+              <li>Run <code>:checkhealth myst-markdown</code> and follow its advice</li>
               <li>Ensure the file contains MyST directives like <code>{code-cell}</code> or <code>{math}</code></li>
               <li>Run <code>:checkhealth vim.treesitter</code> and check the <code>markdown</code> and <code>markdown_inline</code> parsers are listed</li>
-              <li>Run <code>:MystDebug</code> for detailed diagnostics</li>
             </ol>
           </div>
         </details>
