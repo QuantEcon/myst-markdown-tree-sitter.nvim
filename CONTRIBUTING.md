@@ -35,6 +35,10 @@ website/                          GitHub Pages site
 
 Some details that matter when you change things:
 
+- **Neovim 0.11 or later.** On older versions `ftdetect/`, `ftplugin/` and `plugin/`
+  return at once and `setup()` only reports the error, so the code below them needs no
+  fallbacks for older APIs. Nothing under `lua/` requires an nvim-treesitter module
+  (`setup_spec.lua` checks): `utils.treesitter_branch()` finds it from its files.
 - **Two detection paths.** `ftdetect/myst.lua` decides the filetype when a `.md` file
   opens, with its own patterns and a fixed 50-line scan. After `setup()`,
   `filetype.lua` re-checks every buffer that becomes `markdown` using the
@@ -42,7 +46,8 @@ Some details that matter when you change things:
   a match.
 - **Highlighting.** `plugin/myst-markdown.lua` maps the `myst` filetype to the markdown
   parser at startup, and `ftplugin/myst.lua` runs markdown's ftplugins, which start
-  tree-sitter; it starts it itself where they don't. So a MyST buffer is highlighted
+  tree-sitter from Neovim 0.12; on 0.11 it starts it itself, and stops it when the filetype
+  changes, as markdown's ftplugin does from 0.12. So a MyST buffer is highlighted
   without `setup()`. `setup()`'s `FileType myst` autocmd skips a buffer that already has
   a highlighter.
 - **Code-cell injection.** `injections.scm` has one rule: the word after `{code-cell}`,
@@ -57,7 +62,8 @@ Some details that matter when you change things:
 
 ## Setting up
 
-You need Neovim, [plenary.nvim](https://github.com/nvim-lua/plenary.nvim) and
+You need Neovim 0.12 or later (for 0.11, see "On Neovim 0.11" below),
+[plenary.nvim](https://github.com/nvim-lua/plenary.nvim) and
 [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) at the commit in
 `test/nvim-treesitter.rev` (on its `main` branch). The tests pin that commit because the
 highlight snapshots record its highlight queries and the parser revisions it pins; CI checks
@@ -87,6 +93,24 @@ make check-parsers     # fails unless every parser in test/helpers.lua loads, an
 If lazy.nvim manages your nvim-treesitter, the tests use that copy: `make check-parsers` says
 when it is at another commit than the pin.
 
+### On Neovim 0.11
+
+nvim-treesitter's `main` branch needs Neovim 0.12, so on 0.11, as in CI's 0.11 job, the
+tests run without nvim-treesitter: keep it out of the directories `test/minimal_init.lua`
+searches, and put a checkout at the pinned commit anywhere else, read as data only.
+`make build-parsers` builds the parsers Neovim doesn't ship from it, as `make install-parsers`
+would (the same grammar revisions, built with the tree-sitter CLI, and nvim-treesitter's
+queries); Neovim's own markdown, markdown_inline and C parsers and queries are used as they
+are. `make check-parsers` reads the same checkout:
+
+```bash
+git clone https://github.com/nvim-treesitter/nvim-treesitter.git ~/src/nvim-treesitter
+git -C ~/src/nvim-treesitter checkout "$(cat test/nvim-treesitter.rev)"
+export NVIM_TREESITTER=~/src/nvim-treesitter
+make build-parsers     # needs git, the tree-sitter CLI and a C compiler
+make check-parsers
+```
+
 ## Tests
 
 ```bash
@@ -109,6 +133,7 @@ test/
 ├── nvim-treesitter.rev   the nvim-treesitter commit the tests and CI use
 ├── snapshot.lua          the highlight snapshot dump; make update-snapshots
 ├── install_parsers.lua   make install-parsers
+├── build_parsers.lua     make build-parsers: the same on Neovim 0.11, without nvim-treesitter
 ├── check_parsers.lua     make check-parsers: parsers load, at the pinned revisions
 ├── unit/                 functions and queries in isolation (detection, config, utils, injections)
 ├── integration/          setup, filetype, commands, health check, version, highlighting, code-cell languages
@@ -133,8 +158,10 @@ installs and checks exactly that list. To test highlighting, assert on
 `test/integration/highlight_positions_spec.lua` and
 `test/integration/code_cell_languages_spec.lua` do.
 
-CI (`.github/workflows/tests.yml`) runs the tests on Neovim stable and nightly, and a
-lint job.
+CI (`.github/workflows/tests.yml`) runs the tests on Neovim stable and nightly with
+nvim-treesitter, on Neovim 0.11 without it (parsers from `make build-parsers`), and a lint
+job. `without_nvim_treesitter_spec.lua` checks, in every job, that a `{code-cell} c` block is
+highlighted as C in a Neovim with only this plugin.
 
 ### Highlight snapshots
 
@@ -144,7 +171,8 @@ byte with `test/snapshots/<fixture>.txt`. A snapshot lists, under each line of t
 byte ranges and their highlight groups (`@<capture>.<lang>`, with the query's priority in
 brackets when it sets one). Any change in how a fixture is highlighted fails the test, even
 when the injected language stays the same. One snapshot set serves every Neovim version CI
-tests.
+tests. Neovim 0.11 starts no tree-sitter highlighter in a plain markdown buffer, so there the
+test starts one in `markdown.md`, as 0.12 does.
 
 Run `make update-snapshots` when a change to how MyST files are highlighted is intended:
 
@@ -180,7 +208,8 @@ use. Change it on purpose, in a pull request of its own:
 3. Run `make update-snapshots` and review `git diff test/snapshots/`. Every change comes from
    upstream queries or parsers; say in the pull request which. A lost injection or a lost
    `@markup.math` is a regression in this plugin to fix or report, not a snapshot to accept.
-4. Run `CI=true make test`.
+4. Run `CI=true make test`, and on Neovim 0.11 `make build-parsers`, `make check-parsers` and
+   `CI=true make test` (see "On Neovim 0.11"), or let CI's 0.11 job run them.
 
 ## Code style
 

@@ -1,4 +1,4 @@
-.PHONY: test test-unit test-integration update-snapshots install-parsers check-parsers format lint check-format clean install-dev-tools help
+.PHONY: test test-unit test-integration update-snapshots install-parsers build-parsers check-parsers format lint check-format clean install-dev-tools help
 
 # Development tools installation
 install-dev-tools:
@@ -42,6 +42,13 @@ update-snapshots:
 # the tree-sitter CLI and a C compiler
 install-parsers:
 	nvim --headless -l test/install_parsers.lua
+
+# The same on Neovim 0.11, without nvim-treesitter on 'runtimepath': build the
+# parsers Neovim doesn't ship at the revisions the checkout in $NVIM_TREESITTER
+# pins; needs that checkout at the pinned commit, git, the tree-sitter CLI and
+# a C compiler
+build-parsers:
+	nvim --clean --headless -l test/build_parsers.lua
 
 # Fail unless every parser the tests need loads, and nvim-treesitter and the
 # parsers are at the pinned revisions
@@ -93,6 +100,7 @@ help:
 	@echo "  make test-integration  - Run integration tests only"
 	@echo "  make update-snapshots  - Rewrite the highlight snapshots in test/snapshots/"
 	@echo "  make install-parsers   - Install the parsers the tests need, at the pinned revisions"
+	@echo "  make build-parsers     - The same on Neovim 0.11, from the checkout in \$$NVIM_TREESITTER"
 	@echo "  make check-parsers     - Fail unless every parser loads, at the pinned revisions"
 	@echo "  make format            - Format code with StyLua"
 	@echo "  make lint              - Lint code with Luacheck"

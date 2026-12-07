@@ -65,43 +65,97 @@ function M.nvim_treesitter_rev()
   return assert(read_line(test_dir .. "/nvim-treesitter.rev"), "test/nvim-treesitter.rev missing")
 end
 
---- How the nvim-treesitter on 'runtimepath' and the installed parsers differ
---- from the pin: a different nvim-treesitter commit, or a parser in M.parsers
---- installed at another revision than that commit pins. Empty when they match.
----@return string[]
-function M.pin_mismatches()
+--- The nvim-treesitter checkout the tests use: the one on 'runtimepath', or
+--- else the one $NVIM_TREESITTER names. On Neovim 0.11, which nvim-treesitter's
+--- main branch doesn't support, test/build_parsers.lua builds the parsers from
+--- that checkout, which stays off 'runtimepath'.
+---@return string? dir
+---@return boolean on_rtp
+function M.nvim_treesitter_dir()
   local init = vim.api.nvim_get_runtime_file("lua/nvim-treesitter/init.lua", false)[1]
-  if not init then
-    return { "nvim-treesitter is not on 'runtimepath'" }
+  if init then
+    return vim.fn.fnamemodify(init, ":h:h:h"), true
   end
-  local dir = vim.fn.fnamemodify(init, ":h:h:h")
+  local dir = vim.env.NVIM_TREESITTER
+  if dir and dir ~= "" and vim.fn.filereadable(dir .. "/lua/nvim-treesitter/parsers.lua") == 1 then
+    return (vim.fs.normalize(vim.fn.fnamemodify(dir, ":p")):gsub("/$", "")), false
+  end
+  return nil, false
+end
+
+--- How the nvim-treesitter checkout at `dir` differs from the pin, or nil.
+---@param dir string
+---@return string?
+function M.checkout_mismatch(dir)
   local pin = M.nvim_treesitter_rev()
   local git = vim.system({ "git", "-C", dir, "rev-parse", "HEAD" }, { text = true }):wait()
   local head = git.code == 0 and vim.trim(git.stdout) or "an unknown commit"
   if head ~= pin then
+    return ("nvim-treesitter in %s is at %s, but test/nvim-treesitter.rev pins %s"):format(
+      dir,
+      head,
+      pin
+    )
+  end
+  return nil
+end
+
+--- Whether the parser Neovim loads for `lang` is the one Neovim itself ships,
+--- found under its installation prefix rather than the data directory.
+---@param lang string
+---@return boolean
+local function neovim_ships(lang)
+  local path = vim.api.nvim_get_runtime_file("parser/" .. lang .. ".so", false)[1]
+  local prefix = vim.fn.fnamemodify(vim.v.progpath, ":p:h:h")
+  return path ~= nil
+    and vim.startswith(vim.fs.normalize(path), vim.fs.normalize(prefix) .. "/")
+    and not vim.startswith(vim.fs.normalize(path), vim.fs.normalize(vim.fn.stdpath("data")))
+end
+
+--- How nvim-treesitter (M.nvim_treesitter_dir()) and the installed parsers
+--- differ from the pin: a different nvim-treesitter commit, or a parser in
+--- M.parsers installed at another revision than that commit pins. Empty when
+--- they match. With nvim-treesitter off 'runtimepath' (Neovim 0.11), a parser
+--- Neovim ships is used as it is, and the others must be the ones
+--- test/build_parsers.lua built.
+---@return string[]
+function M.pin_mismatches()
+  local dir, on_rtp = M.nvim_treesitter_dir()
+  if not dir then
     return {
-      ("nvim-treesitter in %s is at %s, but test/nvim-treesitter.rev pins %s"):format(
-        dir,
-        head,
-        pin
-      ),
+      "nvim-treesitter is not on 'runtimepath', and $NVIM_TREESITTER names no checkout of it",
     }
   end
+  local mismatch = M.checkout_mismatch(dir)
+  if mismatch then
+    return { mismatch }
+  end
+  local pin = M.nvim_treesitter_rev()
 
   local mismatches = {}
-  local pinned = require("nvim-treesitter.parsers")
-  local info_dir = require("nvim-treesitter.config").get_install_dir("parser-info")
+  local pinned, info_dir
+  if on_rtp then
+    pinned = require("nvim-treesitter.parsers")
+    info_dir = require("nvim-treesitter.config").get_install_dir("parser-info")
+  else
+    pinned = dofile(dir .. "/lua/nvim-treesitter/parsers.lua")
+    info_dir = vim.fn.stdpath("data") .. "/site/parser-info"
+  end
   for _, lang in ipairs(M.parsers) do
     local want = vim.tbl_get(pinned, lang, "install_info", "revision")
     local have = read_line(info_dir .. "/" .. lang .. ".revision")
+    if not on_rtp and neovim_ships(lang) then
+      want = nil
+    end
     if want and have ~= want then
       table.insert(
         mismatches,
-        ("%s parser is at %s, but nvim-treesitter %s pins %s: run `make install-parsers`"):format(
+        ("%s parser is at %s, but nvim-treesitter %s pins %s: run `make %s`"):format(
           lang,
           have or "an unrecorded revision",
           pin:sub(1, 7),
-          want
+          want,
+          on_rtp and "install-parsers" or "build-parsers"
         )
       )
     end
