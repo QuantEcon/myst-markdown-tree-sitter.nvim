@@ -54,10 +54,17 @@ describe("highlight snapshots", function()
       )
       local actual = snapshot.dump(name)
       if actual ~= expected then
+        -- Other queries or parsers change the dump without any change here.
+        local mismatches = helpers.pin_mismatches()
+        local cause = #mismatches == 0 and ""
+          or ("\nNot at the pinned revisions, which may explain the difference:\n%s\n"):format(
+            table.concat(mismatches, "\n")
+          )
         error(
-          ("highlighting of %s differs from %s. If the change is intended, run `make update-snapshots` and review the diff.\n%s"):format(
+          ("highlighting of %s differs from %s. If the change is intended, run `make update-snapshots` and review the diff.\n%s%s"):format(
             snapshot.fixture_path(name),
             snapshot.snapshot_path(name),
+            cause,
             vim.diff(expected, actual, { ctxlen = 3 })
           ),
           0
