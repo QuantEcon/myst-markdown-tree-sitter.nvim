@@ -1,0 +1,74 @@
+# test/fixtures/highlight/markdown.md (filetype markdown): tree-sitter captures per line, as byte ranges.
+# Regenerate with `make update-snapshots` after an intended change, and review the diff.
+  1| # Plain markdown fixture
+     0-23 @markup.heading.1.markdown
+  2| 
+  3| A markdown file without MyST directives. The plugin's queries apply to every
+  4| markdown buffer, so its math styling shows here too.
+  5| 
+  6| *emphasis*, **strong**, `code`, [link](https://example.org) and $a^2$.
+     0-0 @markup.italic.markdown_inline @conceal.markdown_inline
+     1-8 @markup.italic.markdown_inline
+     9-9 @markup.italic.markdown_inline @conceal.markdown_inline
+     12-13 @markup.strong.markdown_inline @conceal.markdown_inline
+     14-19 @markup.strong.markdown_inline
+     20-21 @markup.strong.markdown_inline @conceal.markdown_inline
+     24-24 @markup.raw.markdown_inline @conceal.markdown_inline
+     25-28 @markup.raw.markdown_inline
+     29-29 @markup.raw.markdown_inline @conceal.markdown_inline
+     32-32 @markup.link.markdown_inline
+     33-36 @markup.link.label.markdown_inline
+     37-38 @markup.link.markdown_inline
+     39-57 @markup.link.markdown_inline @markup.link.url.markdown_inline
+     58-58 @markup.link.markdown_inline
+     64-65 @markup.math.latex
+     66-66 @markup.math.latex @operator.latex
+     67-68 @markup.math.latex
+  7| 
+  8| | a | b |
+     0-0 @punctuation.special.markdown
+     2-3 @markup.heading.markdown
+     4-4 @punctuation.special.markdown
+     6-7 @markup.heading.markdown
+     8-8 @punctuation.special.markdown
+  9| |---|---|
+     0-8 @punctuation.special.markdown
+ 10| | 1 | 2 |
+     0-0 @punctuation.special.markdown
+     4-4 @punctuation.special.markdown
+     8-8 @punctuation.special.markdown
+ 11| 
+ 12| ```python
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-8 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+ 13| import os
+     0-5 @markup.raw.block.markdown(90) @keyword.import.python
+     6-6 @markup.raw.block.markdown(90)
+     7-8 @markup.raw.block.markdown(90) @variable.python @module.python
+ 14| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 15| 
+ 16| ```latex
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-7 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+ 17| \sum_{i=1}^n i
+     0-3 @markup.raw.block.markdown(90) @markup.math.markdown(95) @function.latex
+     4-4 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+     5-5 @markup.raw.block.markdown(90) @markup.math.markdown(95) @punctuation.bracket.latex
+     6-6 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+     7-7 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+     8-8 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+     9-9 @markup.raw.block.markdown(90) @markup.math.markdown(95) @punctuation.bracket.latex
+     10-10 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+     11-13 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+ 18| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 19| 
+ 20| $$
+     0-1 @markup.math.latex
+ 21| x = 1
+     0-1 @markup.math.latex
+     2-2 @markup.math.latex @operator.latex
+     3-4 @markup.math.latex
+ 22| $$
+     0-1 @markup.math.latex
