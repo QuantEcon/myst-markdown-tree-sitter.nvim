@@ -11,6 +11,11 @@ M.defaults = {
   -- Enable debug logging (shows verbose initialisation messages)
   debug = false,
 
+  -- The filetype MyST files get: "myst", or "markdown" to keep markdown's for
+  -- tools that look for it, with vim.b.myst set. Read each time a markdown file
+  -- opens, like `detection` (lua/myst-markdown/filetype.lua).
+  filetype = "myst",
+
   -- Filetype detection settings, read each time a markdown file opens
   -- (lua/myst-markdown/filetype.lua)
   detection = {
@@ -262,6 +267,15 @@ function M.validate(user_config)
   -- Validate debug flag
   if user_config.debug ~= nil and type(user_config.debug) ~= "boolean" then
     return false, "debug must be a boolean"
+  end
+
+  -- Validate filetype
+  if
+    user_config.filetype ~= nil
+    and user_config.filetype ~= "myst"
+    and user_config.filetype ~= "markdown"
+  then
+    return false, 'filetype must be "myst" or "markdown"'
   end
 
   -- Validate detection. `~= nil` rather than a truthiness test, so that `false`

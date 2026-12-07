@@ -107,6 +107,11 @@ setup({config})
         {debug} (boolean) Enable debug logging. Shows verbose
                 initialization messages. Default: false
 
+        {filetype} (string) The filetype MyST files get: `"myst"`, or
+                   `"markdown"` to keep markdown's, for tools that only
+                   know markdown (|myst-markdown-filetype|). Read each
+                   time a markdown file opens. Default: `"myst"`
+
         {detection} (table) Filetype detection settings, read each
                     time a markdown file opens
                     (|myst-markdown-detection|)
@@ -139,6 +144,7 @@ Example configuration with defaults: ~
 >lua
     require('myst-markdown').setup({
       debug = false,
+      filetype = "myst",
       detection = {
         scan_lines = 50,
         patterns = {
@@ -236,7 +242,8 @@ Filetype Detection ~
 When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd`
 or `.mkdn`), the plugin scans its first `detection.scan_lines` lines. If
 a line matches one of the `detection.patterns`, the file gets
-`filetype=myst`; otherwise it stays `filetype=markdown`.
+`filetype=myst`; otherwise it gets `filetype=markdown`, or |g:filetype_md|
+if it is set, as in Neovim's own detection.
 
 The default patterns match:
 - a directive in a fence of three or more backticks, tildes or colons,
@@ -259,6 +266,22 @@ run, so they apply to files opened after setup() changes them. Lowering
 The filetype is decided once, when the file opens. A filetype set
 afterwards, with `:set filetype=markdown`, a modeline or another plugin,
 stays.
+
+                                                    *myst-markdown-filetype*
+With `filetype = "markdown"`, MyST files keep `filetype=markdown`, for LSP
+servers, linters and other tools that only know markdown. With either
+value, detection sets `vim.b.myst` to true on a MyST buffer, so your config
+can still tell it apart, and removes it when the buffer is detected again
+and isn't MyST:
+>lua
+    if vim.b.myst then
+      -- a MyST buffer, whatever its filetype
+    end
+<
+Code cells stay highlighted wherever tree-sitter highlights markdown:
+Neovim 0.12 starts it in markdown buffers; on 0.11, turn it on for
+markdown yourself, e.g. with nvim-treesitter's highlight module.
+|g:filetype_md| applies only to files that aren't MyST.
 
 Which buffers are affected ~
                                                     *myst-markdown-scope*

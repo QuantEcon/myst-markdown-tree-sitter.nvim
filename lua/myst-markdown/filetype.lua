@@ -4,6 +4,11 @@
 --- reads the `detection` options at that moment, so they apply whether or not
 --- setup() has run and whenever it runs. Nothing re-checks a buffer later: a
 --- filetype set by hand, a modeline or another plugin stays as it was set.
+---
+--- A MyST file gets the `myst` filetype, or with `filetype = "markdown"` keeps
+--- `markdown`. Either way, detection sets vim.b.myst on a MyST buffer and
+--- clears it on one that isn't. A file that isn't MyST gets g:filetype_md if
+--- it is set, as Neovim's own detection gives every markdown extension.
 local M = {}
 local utils = require("myst-markdown.utils")
 local config = require("myst-markdown.config")
@@ -47,20 +52,37 @@ function M.detect_myst(buf)
   return false
 end
 
---- The filetype of a markdown file: "myst" if it is MyST, else "markdown".
---- ftdetect/myst.lua registers this for markdown file extensions with
---- vim.filetype.add().
+--- The filetype Neovim gives a markdown file: g:filetype_md if it is set,
+--- else "markdown" (vim.filetype.detect.markdown() in Neovim 0.11 and 0.12).
+---@return string
+function M.markdown_filetype()
+  return vim.g.filetype_md or "markdown"
+end
+
+--- The filetype of a markdown file. A MyST file gets "myst", or "markdown"
+--- with the `filetype = "markdown"` option; detection sets vim.b.myst on it,
+--- and clears vim.b.myst on a file that isn't MyST, which gets
+--- markdown_filetype(). ftdetect/myst.lua registers this for markdown file
+--- extensions with vim.filetype.add().
 ---@param path string|nil File path (unused)
 ---@param bufnr number|nil Buffer being detected
 ---@return string
 function M.match(path, bufnr)
   -- vim.filetype.match() without a buffer (a filename alone, or a filename
   -- with contents) passes bufnr -1 and drops the result if this function
-  -- errors. With no lines to read, a markdown file is markdown.
+  -- errors. With no lines to read, a markdown file is not MyST.
   if not bufnr or bufnr < 0 or not vim.api.nvim_buf_is_valid(bufnr) then
-    return "markdown"
+    return M.markdown_filetype()
   end
-  return M.detect_myst(bufnr) and "myst" or "markdown"
+  local myst = M.detect_myst(bufnr)
+  -- Set or cleared on every detection, so a buffer re-detected with other
+  -- contents doesn't keep a stale value
+  if not myst then
+    pcall(vim.api.nvim_buf_del_var, bufnr, "myst")
+    return M.markdown_filetype()
+  end
+  vim.api.nvim_buf_set_var(bufnr, "myst", true)
+  return config.get_value("filetype") == "markdown" and "markdown" or "myst"
 end
 
 return M
