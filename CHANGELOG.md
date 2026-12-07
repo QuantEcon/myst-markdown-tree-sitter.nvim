@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.3] - 2026-12-07
+## [0.6.0] - 2026-12-07
 
 ### Added
 - **`{code-block}`, `{code}` and `{sourcecode}` blocks highlight like `{code-cell}`** — the word
@@ -353,8 +353,8 @@ This release represents a complete overhaul of the plugin architecture, testing 
 - MystRefresh activation enhancement (Issue #54)
 - Various highlighting and injection query fixes
 
-[Unreleased]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.3...HEAD
-[0.5.3]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.2...v0.5.3
+[Unreleased]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.4...v0.5.0
