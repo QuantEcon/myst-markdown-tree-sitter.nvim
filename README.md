@@ -85,15 +85,21 @@ require('myst-markdown').setup({
   -- Show verbose debug messages
   debug = false,
 
+  -- The filetype MyST files get: "myst", or "markdown" for tools that only know markdown
+  filetype = "myst",
+
   -- Filetype detection settings
   detection = {
     -- Number of lines, from the top of a markdown file, to scan for MyST patterns
     scan_lines = 50,
     -- Lua patterns matched against each scanned line; a match under any key makes the file MyST
     patterns = {
-      code_cell = "^```{code%-cell}",
-      myst_directive = "^```{[%w%-_:]+}",
-      standalone_directive = "^{[%w%-_:]+}",
+      code_cell = "^ ? ? ?```+{code%-cell}",
+      myst_directive = "^ ? ? ?```+{[%w%-_:]+}",
+      tilde_directive = "^ ? ? ?~~~+{[%w%-_:]+}",
+      colon_directive = "^ ? ? ?:::+{[%w%-_:]+}",
+      standalone_directive = "^{[%w%-_:]+}`",
+      jupytext = "^%s*format_name:%s*myst%s*$",
     },
   },
 })
@@ -101,10 +107,11 @@ require('myst-markdown').setup({
 
 ### Filetype detection
 
-When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd` or `.mkdn`), the plugin scans its first `detection.scan_lines` lines. If a line matches one of the `detection.patterns`, the file gets the `myst` filetype; otherwise it stays `markdown`. The options are read each time a file opens, so they apply to files opened after `setup()` changes them.
+When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd` or `.mkdn`), the plugin scans its first `detection.scan_lines` lines. If a line matches one of the `detection.patterns`, the file gets the `myst` filetype; otherwise it gets `markdown`, or `g:filetype_md` if you set it, as in Neovim's own detection. The options are read each time a file opens, so they apply to files opened after `setup()` changes them.
 
+- The default patterns match a directive in a fence of three or more backticks (`` ```{note} ``, `` ````{figure} ``), tildes (`~~~{note}`) or colons (`:::{note}`), indented by up to three spaces; a role at the start of a line, followed by its backtick (`` {math}`x^2` ``); and jupytext's `format_name: myst` in the front matter. A line such as `{foo} bar`, with no backtick after the braces, doesn't count.
 - Lowering `scan_lines` makes fewer files MyST, and raising it makes more.
-- `patterns` are [Lua patterns](https://www.lua.org/manual/5.1/manual.html#5.4.1). A key you set replaces that default pattern, so a narrower pattern detects fewer files, and a key of your own adds a pattern:
+- `patterns` are [Lua patterns](https://www.lua.org/manual/5.1/manual.html#5.4.1). A key you set replaces that default pattern, so a narrower pattern detects fewer files; a key set to `false` turns that default off; and a key of your own adds a pattern:
 
   ```lua
   require('myst-markdown').setup({
@@ -112,6 +119,8 @@ When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd` or `.m
       patterns = {
         -- Of the backtick fences other than {code-cell}, only {math} counts
         myst_directive = "^```{math}",
+        -- Colon fences don't count
+        colon_directive = false,
         -- A `kernelspec:` key in the front matter counts too
         kernelspec = "^kernelspec:",
       },
@@ -121,16 +130,15 @@ When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd` or `.m
 
 - A pattern that is empty, malformed, or matches an empty line (such as `"^"`, `".*"` or `"^%s*$"`, which would make nearly every markdown file MyST) is an error: `setup()` reports it, naming the pattern, and applies none of the options.
 - The filetype is decided once, when the file opens. A filetype you set yourself, for example with `:set filetype=markdown`, stays.
+- `filetype = "markdown"` keeps the `markdown` filetype on MyST files, for LSP servers, linters and other tools that only know markdown. Either way, detection sets `vim.b.myst = true` on a MyST buffer, so your config can still tell them apart, and clears it when the buffer is detected again and isn't MyST. Code cells stay highlighted wherever tree-sitter highlights markdown: Neovim 0.12 starts it in markdown buffers; on 0.11, turn it on for markdown yourself, for example with nvim-treesitter's highlight module. `g:filetype_md` applies only to files that aren't MyST.
 
-`performance.cache_enabled` has been removed, because detection no longer caches its results; `setup()` warns once if it is set.
+`performance.cache_enabled` and `highlighting.enabled` have been removed: detection no longer caches its results, and `highlighting.enabled` never turned highlighting off. `setup()` warns once for each that is set.
 
 See `:help myst-markdown-configuration` for details.
 
 ## Commands
 
-Run `:checkhealth myst-markdown` to check what MyST highlighting depends on: the Neovim version (an error below 0.11), the markdown and markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's `injections.scm` and `highlights.scm` are among the query files Neovim loads, which code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime files for the `myst` filetype.
-
-`:MystDebug`, `:MystStatus` and `:MystInfo`, which `setup()` defines, are deprecated and will be removed in v0.7.0: each now runs `:checkhealth myst-markdown` and prints a deprecation note.
+Run `:checkhealth myst-markdown` to check what MyST highlighting depends on: the plugin, nvim-treesitter (optional) and Neovim versions (an error below 0.11), the markdown and markdown_inline parsers, the `myst` → `markdown` parser mapping, which filetype MyST files get (the `filetype` option), whether this plugin's `injections.scm` and `highlights.scm` are among the query files Neovim loads, which code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime files for the `myst` filetype.
 
 See `:help myst-markdown-commands` for details.
 
@@ -212,7 +220,7 @@ The query files live in `queries/markdown/`, so Neovim loads them for every buff
 If MyST highlighting is not working:
 
 1. **Run `:checkhealth myst-markdown`** and follow its advice
-2. Ensure the file contains MyST directives like `{code-cell}` or `{math}`, so that `:set filetype?` shows `myst`
+2. Ensure the file contains MyST directives like `{code-cell}` or `{math}`, so that `:set filetype?` shows `myst` (with `filetype = "markdown"`, check that `:echo b:myst` shows `v:true` instead)
 3. Run `:checkhealth vim.treesitter` and check that the `markdown` and `markdown_inline` parsers are listed
 
 **Code-cell highlighting not working?**
@@ -233,21 +241,21 @@ If MyST highlighting is not working:
 
 ## Known Limitations
 
-- **Colon fence notation not supported** - MyST supports both backtick fences (`` ``` ``) and colon fences (`:::`) for directives. This plugin only supports backtick fences because the underlying markdown tree-sitter parser doesn't recognize colon fence syntax. See [#71](https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/71) for tracking a dedicated MyST parser.
+- **Colon fences are detected but not highlighted** - MyST writes directives in backtick (`` ``` ``), tilde (`~~~`) or colon (`:::`) fences. A colon fence makes a file MyST (the `colon_directive` pattern), but its contents aren't highlighted, because the underlying markdown tree-sitter parser doesn't recognize colon fences. Backtick and tilde fences are highlighted. See [#71](https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/71) for tracking a dedicated MyST parser.
 
   ````markdown
-  <!-- ✅ Supported -->
+  <!-- ✅ Highlighted -->
   ```{code-cell} python
   print("hello")
   ```
 
-  <!-- ❌ Not supported -->
+  <!-- ❌ Detected as MyST, but not highlighted -->
   :::{code-cell} python
   print("hello")
   :::
   ````
 
-- **Inline roles** (e.g., `` {math}`a^2 + b^2` ``) are not currently supported. Only block directives like ` ```{math} ` have syntax highlighting.
+- **Inline roles** (e.g., `` {math}`a^2 + b^2` ``) are not highlighted; only block directives like ` ```{math} ` are. A role at the start of a line does make a file MyST (the `standalone_directive` pattern).
 
 - **Option lines are highlighted as code** - option lines at the top of a directive (`:tags:` lines or a `---` YAML block in a code cell, `:label:` in a `{math}` block) go to the block's language parser along with the code.
 

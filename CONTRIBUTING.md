@@ -21,7 +21,6 @@ lua/myst-markdown/
 ├── filetype.lua                  match() and detect_myst(): the detection options against the first lines
 ├── highlighting.lua              registers the markdown parser for ft=myst; starts tree-sitter
 ├── languages.lua                 code-cell aliases (python3, ipython, js, sh, ...) -> parser names
-├── commands.lua                  deprecated :MystDebug, :MystStatus, :MystInfo -> :checkhealth
 ├── health.lua                    :checkhealth myst-markdown
 ├── utils.lua                     logging, buffer helpers, version and parser checks
 └── version.lua                   the version string, written nowhere else
@@ -154,7 +153,7 @@ test/
 ├── build_parsers.lua     make build-parsers: the same on Neovim 0.11, without nvim-treesitter
 ├── check_parsers.lua     make check-parsers: parsers load, at the pinned revisions
 ├── unit/                 functions and queries in isolation (detection, config, utils, injections)
-├── integration/          setup, filetype and detection options, commands, health check, version, highlighting, code-cell languages
+├── integration/          setup, filetype and detection options, health check, version, highlighting, code-cell languages
 ├── fixtures/             markdown files the specs open
 │   └── highlight/        the fixtures the highlight snapshots record
 ├── snapshots/            one highlight snapshot per fixture in fixtures/highlight/

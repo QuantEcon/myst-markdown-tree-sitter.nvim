@@ -11,6 +11,11 @@ M.defaults = {
   -- Enable debug logging (shows verbose initialisation messages)
   debug = false,
 
+  -- The filetype MyST files get: "myst", or "markdown" to keep markdown's for
+  -- tools that look for it, with vim.b.myst set. Read each time a markdown file
+  -- opens, like `detection` (lua/myst-markdown/filetype.lua).
+  filetype = "myst",
+
   -- Filetype detection settings, read each time a markdown file opens
   -- (lua/myst-markdown/filetype.lua)
   detection = {
@@ -18,23 +23,30 @@ M.defaults = {
     -- whether it is MyST.
     scan_lines = 50,
     -- Lua patterns matched against each scanned line; a match under any key
-    -- makes the file MyST. Keys you add are used too.
+    -- makes the file MyST. Keys you add are used too, and a key set to false
+    -- turns that pattern off. " ? ? ?" allows the up to three spaces of
+    -- indentation a fence may have.
     patterns = {
-      code_cell = "^```{code%-cell}", -- Code-cell directive
-      myst_directive = "^```{[%w%-_:]+}", -- Other MyST directives
-      standalone_directive = "^{[%w%-_:]+}", -- Standalone directives
+      -- {code-cell} in a fence of three or more backticks
+      code_cell = "^ ? ? ?```+{code%-cell}",
+      -- Any directive in a fence of three or more backticks: ```{note}, ````{figure}
+      myst_directive = "^ ? ? ?```+{[%w%-_:]+}",
+      -- Any directive in a fence of three or more tildes: ~~~{note}
+      tilde_directive = "^ ? ? ?~~~+{[%w%-_:]+}",
+      -- Any directive in a fence of three or more colons: :::{note}
+      colon_directive = "^ ? ? ?:::+{[%w%-_:]+}",
+      -- A role at the start of a line, followed by its backtick: {math}`x^2`
+      standalone_directive = "^{[%w%-_:]+}`",
+      -- Jupytext's MyST format, in the front matter: format_name: myst
+      jupytext = "^%s*format_name:%s*myst%s*$",
     },
-  },
-
-  -- Highlighting settings
-  highlighting = {
-    enabled = true,
   },
 }
 
 --- Options that no longer do anything, with why. setup() warns once per
 --- session when one is set.
 M.removed = {
+  ["highlighting.enabled"] = "it never turned highlighting off",
   ["performance.cache_enabled"] = "detection no longer caches its results",
 }
 
@@ -216,6 +228,34 @@ function M.removed_options(user_config)
   return found
 end
 
+--- Why `val` cannot be the detection pattern `name`, or nil if it can.
+---@param name string The option's name, such as "detection.patterns.own"
+---@param val any
+---@return string|nil
+local function check_pattern(name, val)
+  if type(val) ~= "string" then
+    return name .. " must be a string, or false to turn the pattern off"
+  end
+  -- An empty pattern matches every line, so every markdown file would be MyST
+  if val == "" then
+    return name .. " must not be empty"
+  end
+  -- A malformed pattern would raise an error each time a markdown file opens
+  local err = M.pattern_error(val)
+  if err then
+    return string.format("%s is not a valid Lua pattern (%s): %s", name, err, val)
+  end
+  -- Checked after the pattern is known to be valid, so this cannot raise
+  if (""):find(val) then
+    return string.format(
+      "%s matches an empty line, which would make nearly every markdown file MyST: %s",
+      name,
+      val
+    )
+  end
+  return nil
+end
+
 --- Validate user-supplied configuration before merging
 ---@param user_config table Configuration to validate
 ---@return boolean, string|nil Valid, error message
@@ -227,6 +267,15 @@ function M.validate(user_config)
   -- Validate debug flag
   if user_config.debug ~= nil and type(user_config.debug) ~= "boolean" then
     return false, "debug must be a boolean"
+  end
+
+  -- Validate filetype
+  if
+    user_config.filetype ~= nil
+    and user_config.filetype ~= "myst"
+    and user_config.filetype ~= "markdown"
+  then
+    return false, 'filetype must be "myst" or "markdown"'
   end
 
   -- Validate detection. `~= nil` rather than a truthiness test, so that `false`
@@ -251,34 +300,13 @@ function M.validate(user_config)
     end
     for key, val in pairs(p) do
       local name = "detection.patterns." .. tostring(key)
-      if type(val) ~= "string" then
-        return false, name .. " must be a string"
+      -- false turns that pattern off
+      if val ~= false then
+        local err = check_pattern(name, val)
+        if err then
+          return false, err
+        end
       end
-      -- An empty pattern matches every line, so every markdown file would be MyST
-      if val == "" then
-        return false, name .. " must not be empty"
-      end
-      -- A malformed pattern would raise an error each time a markdown file opens
-      local err = M.pattern_error(val)
-      if err then
-        return false, string.format("%s is not a valid Lua pattern (%s): %s", name, err, val)
-      end
-      -- Checked after the pattern is known to be valid, so this cannot raise
-      if (""):find(val) then
-        return false,
-          string.format(
-            "%s matches an empty line, which would make nearly every markdown file MyST: %s",
-            name,
-            val
-          )
-      end
-    end
-  end
-
-  -- Validate highlighting.enabled
-  if user_config.highlighting and user_config.highlighting.enabled ~= nil then
-    if type(user_config.highlighting.enabled) ~= "boolean" then
-      return false, "highlighting.enabled must be a boolean"
     end
   end
 

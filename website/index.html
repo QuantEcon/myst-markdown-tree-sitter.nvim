@@ -226,12 +226,16 @@
             </div>
             <pre class="code-block"><code><span class="c-func">require</span>(<span class="c-string">'myst-markdown'</span>).<span class="c-func">setup</span>({
   <span class="c-var">debug</span> = <span class="c-keyword">false</span>,
+  <span class="c-var">filetype</span> = <span class="c-string">"myst"</span>,
   <span class="c-var">detection</span> = {
     <span class="c-var">scan_lines</span> = <span class="c-number">50</span>,
     <span class="c-var">patterns</span> = {
-      <span class="c-var">code_cell</span> = <span class="c-string">"^```{code%-cell}"</span>,
-      <span class="c-var">myst_directive</span> = <span class="c-string">"^```{[%w%-_:]+}"</span>,
-      <span class="c-var">standalone_directive</span> = <span class="c-string">"^{[%w%-_:]+}"</span>,
+      <span class="c-var">code_cell</span> = <span class="c-string">"^ ? ? ?```+{code%-cell}"</span>,
+      <span class="c-var">myst_directive</span> = <span class="c-string">"^ ? ? ?```+{[%w%-_:]+}"</span>,
+      <span class="c-var">tilde_directive</span> = <span class="c-string">"^ ? ? ?~~~+{[%w%-_:]+}"</span>,
+      <span class="c-var">colon_directive</span> = <span class="c-string">"^ ? ? ?:::+{[%w%-_:]+}"</span>,
+      <span class="c-var">standalone_directive</span> = <span class="c-string">"^{[%w%-_:]+}`"</span>,
+      <span class="c-var">jupytext</span> = <span class="c-string">"^%s*format_name:%s*myst%s*$"</span>,
     },
   },
 })</code></pre>
@@ -255,14 +259,24 @@
               <td>Enable verbose debug logging</td>
             </tr>
             <tr>
+              <td><code>filetype</code></td>
+              <td><code>"myst"</code></td>
+              <td>The filetype MyST files get. <code>"markdown"</code> keeps markdown's, for LSP servers and tools that only know markdown; <code>vim.b.myst</code> is set on MyST buffers either way. A file that isn't MyST gets <code>g:filetype_md</code> if it is set, as in Neovim's own detection.</td>
+            </tr>
+            <tr>
               <td><code>detection.scan_lines</code></td>
               <td><code>50</code></td>
               <td>Lines to scan, from the top of a markdown file, for MyST patterns</td>
             </tr>
             <tr>
               <td><code>detection.patterns</code></td>
-              <td>three patterns</td>
-              <td>Lua patterns matched against each scanned line; a match under any key makes the file MyST. A key you set replaces that default; a key of your own adds a pattern. A pattern that is empty, malformed, or matches an empty line is an error.</td>
+              <td>six patterns</td>
+              <td>Lua patterns matched against each scanned line; a match under any key makes the file MyST. The defaults match a directive in a fence of backticks, tildes or colons, indented by up to three spaces; a role at the start of a line followed by its backtick; and jupytext's <code>format_name: myst</code>. A key you set replaces that default, a key set to <code>false</code> turns it off, and a key of your own adds a pattern. A pattern that is empty, malformed, or matches an empty line is an error.</td>
+            </tr>
+            <tr>
+              <td><code>highlighting.enabled</code>, <code>performance.cache_enabled</code></td>
+              <td>removed</td>
+              <td>Do nothing: <code>highlighting.enabled</code> never turned highlighting off, and detection no longer caches its results. <code>setup()</code> warns once for each that is set.</td>
             </tr>
           </tbody>
         </table>
@@ -329,16 +343,12 @@
   <section class="section" id="commands">
     <div class="container">
       <h2 class="section-title">Commands</h2>
-      <p class="section-subtitle">Built-in commands for debugging and diagnostics</p>
+      <p class="section-subtitle">Check your setup with Neovim's health check</p>
 
-      <div class="commands-grid">
+      <div class="commands-grid commands-grid-single">
         <div class="command-card">
           <div class="command-name"><code>:checkhealth myst-markdown</code></div>
-          <p>Checks the Neovim version (an error below 0.11), the markdown parsers, the <code>myst</code> → <code>markdown</code> mapping, this plugin's query files, the code-cell parsers and other plugins' <code>myst</code> files.</p>
-        </div>
-        <div class="command-card">
-          <div class="command-name"><code>:MystStatus</code> <code>:MystDebug</code> <code>:MystInfo</code></div>
-          <p>Deprecated, and will be removed in v0.7.0: each runs <code>:checkhealth myst-markdown</code> and prints a deprecation note. <code>setup()</code> defines them.</p>
+          <p>Checks the Neovim version (an error below 0.11), the markdown parsers, the <code>myst</code> → <code>markdown</code> mapping, which filetype MyST files get, this plugin's query files, the code-cell parsers and other plugins' <code>myst</code> files.</p>
         </div>
       </div>
     </div>
@@ -386,7 +396,7 @@
         <details class="faq-item">
           <summary>Colon-fence directives not highlighted</summary>
           <div class="faq-answer">
-            <p>MyST supports both backtick fences (<code>```</code>) and colon fences (<code>:::</code>), but this plugin only supports backtick fences because the underlying markdown tree-sitter parser doesn't recognize colon fences.</p>
+            <p>MyST writes directives in backtick (<code>```</code>), tilde (<code>~~~</code>) or colon (<code>:::</code>) fences. A colon fence makes a file MyST, but its contents aren't highlighted, because the underlying markdown tree-sitter parser doesn't recognize colon fences. Backtick and tilde fences are highlighted.</p>
             <p>See <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/71" target="_blank" rel="noopener">issue #71</a> for tracking a dedicated MyST parser.</p>
           </div>
         </details>

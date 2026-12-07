@@ -2,10 +2,19 @@
 -- Configuration for working with LSP servers, linters, and formatters
 
 require('myst-markdown').setup({
+  -- Servers and tools that only know the markdown filetype work on MyST files
+  -- too if those keep it. Detection still sets vim.b.myst = true on them, and
+  -- code cells stay highlighted (on Neovim 0.11, with tree-sitter turned on for
+  -- markdown). Leave this out to give MyST files the myst filetype, and add
+  -- "myst" to each tool's filetypes, as below.
+  filetype = "markdown",
   detection = {
     scan_lines = 50,
   },
 })
+
+-- With the default filetype = "myst", list "myst" next to "markdown" in each
+-- tool's filetypes:
 
 -- Optional: Configure marksman LSP for MyST markdown
 -- Marksman provides completion, diagnostics, and navigation

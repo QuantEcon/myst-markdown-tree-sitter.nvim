@@ -22,11 +22,12 @@ describe("config module", function()
       assert.is_false(d.debug)
       assert.is_number(d.detection.scan_lines)
       assert.are.equal(50, d.detection.scan_lines)
-      assert.is_true(d.highlighting.enabled)
+      assert.are.equal("myst", d.filetype)
     end)
 
-    it("has no performance options", function()
+    it("has no performance or highlighting options", function()
       assert.is_nil(config.defaults.performance)
+      assert.is_nil(config.defaults.highlighting)
     end)
   end)
 
@@ -109,6 +110,21 @@ describe("config module", function()
       assert.truthy(err:match("debug"))
     end)
 
+    it('accepts filetype "myst" and "markdown"', function()
+      for _, value in ipairs({ "myst", "markdown" }) do
+        local ok, err = config.validate({ filetype = value })
+        assert.is_true(ok, err)
+      end
+    end)
+
+    for _, bad in ipairs({ "rst", "Markdown", "", true, false, 1, {} }) do
+      it("rejects filetype = " .. vim.inspect(bad), function()
+        local ok, err = config.validate({ filetype = bad })
+        assert.is_false(ok)
+        assert.are.equal('filetype must be "myst" or "markdown"', err)
+      end)
+    end
+
     it("should reject non-positive scan_lines", function()
       local ok, err = config.validate({ detection = { scan_lines = 0 } })
       assert.is_false(ok)
@@ -146,10 +162,21 @@ describe("config module", function()
       assert.same({}, config.removed_options({ performance = true }))
     end)
 
-    it("should reject non-boolean highlighting.enabled", function()
-      local ok, err = config.validate({ highlighting = { enabled = "true" } })
-      assert.is_false(ok)
-      assert.truthy(err:match("enabled"))
+    it("accepts the removed highlighting.enabled, which setup() warns about", function()
+      assert.is_true((config.validate({ highlighting = { enabled = "true" } })))
+      assert.same(
+        { "highlighting.enabled" },
+        config.removed_options({ highlighting = { enabled = false } })
+      )
+      assert.same(
+        { "highlighting.enabled", "performance.cache_enabled" },
+        config.removed_options({
+          highlighting = { enabled = true },
+          performance = { cache_enabled = true },
+        })
+      )
+      assert.same({}, config.removed_options({ highlighting = {} }))
+      assert.same({}, config.removed_options({ highlighting = false }))
     end)
 
     it("should reject non-table detection.patterns", function()
@@ -158,10 +185,22 @@ describe("config module", function()
       assert.truthy(err:match("patterns"))
     end)
 
-    it("should reject non-string pattern values", function()
-      local ok, err = config.validate({ detection = { patterns = { code_cell = 42 } } })
-      assert.is_false(ok)
-      assert.truthy(err:match("patterns"))
+    it("should reject non-string pattern values other than false", function()
+      for _, value in ipairs({ 42, true, {} }) do
+        local ok, err = config.validate({ detection = { patterns = { code_cell = value } } })
+        assert.is_false(ok)
+        assert.equals(
+          "detection.patterns.code_cell must be a string, or false to turn the pattern off",
+          err
+        )
+      end
+    end)
+
+    it("should accept false for a pattern, which turns it off", function()
+      local ok, err = config.validate({
+        detection = { patterns = { colon_directive = false, own = false } },
+      })
+      assert.is_true(ok, err)
     end)
 
     it("should accept valid full configuration", function()
@@ -171,7 +210,6 @@ describe("config module", function()
           scan_lines = 100,
           patterns = { code_cell = "^```{code%-cell}" },
         },
-        highlighting = { enabled = true },
       })
       assert.is_true(ok)
       assert.is_nil(err)

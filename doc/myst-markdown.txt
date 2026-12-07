@@ -24,7 +24,9 @@ markdown files.
 MyST is an extended markdown syntax that adds directives and roles. This
 plugin extends standard markdown highlighting to the MyST code directives
 `{code-cell}`, `{code-block}`, `{code}` and `{sourcecode}`, and to `{math}`,
-written with backtick fences.
+written with backtick or tilde fences. Colon fences (`:::{note}`) and roles
+make a file MyST (|myst-markdown-detection|), but aren't highlighted: the
+markdown parser doesn't recognize colon fences.
 
 Features:
   • Automatic filetype detection for MyST markdown files
@@ -107,6 +109,11 @@ setup({config})
         {debug} (boolean) Enable debug logging. Shows verbose
                 initialization messages. Default: false
 
+        {filetype} (string) The filetype MyST files get: `"myst"`, or
+                   `"markdown"` to keep markdown's, for tools that only
+                   know markdown (|myst-markdown-filetype|). Read each
+                   time a markdown file opens. Default: `"myst"`
+
         {detection} (table) Filetype detection settings, read each
                     time a markdown file opens
                     (|myst-markdown-detection|)
@@ -116,43 +123,53 @@ setup({config})
             {patterns}   (table) Lua patterns (|lua-pattern|)
                          matched against each scanned line; a match
                          under any key makes the file MyST. A key
-                         you set replaces that default pattern; a
-                         key of your own adds one. Each pattern must
+                         you set replaces that default pattern, a
+                         key set to `false` turns it off, and a key
+                         of your own adds one. Each pattern must
                          be a non-empty, valid Lua pattern that does
                          not match an empty line (`"^"`, `".*"` and
                          `"^%s*$"` would make nearly every markdown
                          file MyST).
-                         Default: the three patterns in the example
-                         below.
+                         Default: the six patterns in the example
+                         below (|myst-markdown-detection| says what
+                         they match).
 
     An invalid option is an error: setup() reports it and applies none
     of the options.
 
-    `performance.cache_enabled` has been removed, because detection no
-    longer caches its results; setup() warns once if it is set.
+    `performance.cache_enabled` and `highlighting.enabled` have been
+    removed: detection no longer caches its results, and
+    `highlighting.enabled` never turned highlighting off. setup() warns
+    once for each that is set.
 
 Example configuration with defaults: ~
 >lua
     require('myst-markdown').setup({
       debug = false,
+      filetype = "myst",
       detection = {
         scan_lines = 50,
         patterns = {
-          code_cell = "^```{code%-cell}",
-          myst_directive = "^```{[%w%-_:]+}",
-          standalone_directive = "^{[%w%-_:]+}",
+          code_cell = "^ ? ? ?```+{code%-cell}",
+          myst_directive = "^ ? ? ?```+{[%w%-_:]+}",
+          tilde_directive = "^ ? ? ?~~~+{[%w%-_:]+}",
+          colon_directive = "^ ? ? ?:::+{[%w%-_:]+}",
+          standalone_directive = "^{[%w%-_:]+}`",
+          jupytext = "^%s*format_name:%s*myst%s*$",
         },
       },
     })
 <
 
-Narrower and extra patterns: ~
+Narrower, turned-off and extra patterns: ~
 >lua
     require('myst-markdown').setup({
       detection = {
         patterns = {
           -- Of the backtick fences other than {code-cell}, only {math}
           myst_directive = "^```{math}",
+          -- Colon fences don't count
+          colon_directive = false,
           -- A `kernelspec:` key in the front matter counts too
           kernelspec = "^kernelspec:",
         },
@@ -171,33 +188,20 @@ Minimal configuration (uses all defaults): ~
                                                     *myst-markdown-health*
 :checkhealth myst-markdown
     Check what MyST highlighting depends on (see |:checkhealth|). Reports:
-    - the Neovim version (an error below 0.11) and the plugin version
+    - the plugin version, whether nvim-treesitter is installed and which
+      branch, and the Neovim version (an error below 0.11)
     - the markdown and markdown_inline parsers
-    - the `myst` -> `markdown` parser mapping
+    - the `myst` -> `markdown` parser mapping, and which filetype MyST
+      files get (|myst-markdown-filetype|)
     - whether this plugin's queries/markdown/injections.scm and
       highlights.scm are among the query files Neovim loads
     - which code-cell languages have parsers, and the latex parser for
       `{math}` blocks, which nvim-treesitter generates with the tree-sitter
       CLI
     - other plugins' ftdetect, ftplugin, syntax or indent files for the
-      `myst` filetype
+      `myst` filetype, and your config's
 
     Use this command when troubleshooting highlighting issues.
-
-|myst-markdown.setup()| defines the three commands below. They are
-deprecated and will be removed in v0.7.0.
-
-                                                    *:MystInfo*
-:MystInfo
-    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
-
-                                                    *:MystStatus*
-:MystStatus
-    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
-
-                                                    *:MystDebug*
-:MystDebug
-    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
 
 ==============================================================================
 6. USAGE                                               *myst-markdown-usage*
@@ -242,7 +246,21 @@ Filetype Detection ~
 When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd`
 or `.mkdn`), the plugin scans its first `detection.scan_lines` lines. If
 a line matches one of the `detection.patterns`, the file gets
-`filetype=myst`; otherwise it stays `filetype=markdown`.
+`filetype=myst`; otherwise it gets `filetype=markdown`, or |g:filetype_md|
+if it is set, as in Neovim's own detection.
+
+The default patterns match:
+- a directive in a fence of three or more backticks, tildes or colons,
+  indented by up to three spaces, such as these lines:
+>
+    ```{note}
+    ````{figure} plot.png
+    ~~~{note}
+    :::{note}
+<
+- a role at the start of a line, followed by its backtick, such as
+  "{math}`x^2`"; a line such as "{foo} bar" doesn't count
+- jupytext's "format_name: myst" in the front matter
 
 The options are read each time a file opens, whether or not setup() has
 run, so they apply to files opened after setup() changes them. Lowering
@@ -252,6 +270,22 @@ run, so they apply to files opened after setup() changes them. Lowering
 The filetype is decided once, when the file opens. A filetype set
 afterwards, with `:set filetype=markdown`, a modeline or another plugin,
 stays.
+
+                                                    *myst-markdown-filetype*
+With `filetype = "markdown"`, MyST files keep `filetype=markdown`, for LSP
+servers, linters and other tools that only know markdown. With either
+value, detection sets `vim.b.myst` to true on a MyST buffer, so your config
+can still tell it apart, and removes it when the buffer is detected again
+and isn't MyST:
+>lua
+    if vim.b.myst then
+      -- a MyST buffer, whatever its filetype
+    end
+<
+Code cells stay highlighted wherever tree-sitter highlights markdown:
+Neovim 0.12 starts it in markdown buffers; on 0.11, turn it on for
+markdown yourself, e.g. with nvim-treesitter's highlight module.
+|g:filetype_md| applies only to files that aren't MyST.
 
 Which buffers are affected ~
                                                     *myst-markdown-scope*

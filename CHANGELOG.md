@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **A `detection.patterns` key set to `false` turns that default pattern off**, for example
+  `colon_directive = false`. `true` or another value that isn't a string is still an error
+  (#91).
+- **`filetype` option: `"markdown"` keeps the markdown filetype on MyST files**, for LSP servers,
+  linters and other tools that only know markdown; the default, `"myst"`, gives them the `myst`
+  filetype as before. With either value, detection sets `vim.b.myst = true` on a MyST buffer and
+  removes it when the buffer is detected again and isn't MyST. `:checkhealth myst-markdown` says
+  which filetype MyST files get (#91).
+- **A markdown file that isn't MyST gets `g:filetype_md` when it is set**, as in Neovim's own
+  detection, for every markdown extension (#91).
 - **A `release-report` skill for Claude Code** in `.claude/skills/release-report/`. It makes
   the team's page for a release, with before/after screenshots of each change in how a MyST
   file is highlighted, rendered by Neovim at both versions.
@@ -40,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reports an error naming the pattern or option and applies none of the options. Before, an
   empty pattern, or one such as `"^"` or `".*"`, made nearly every markdown file MyST, a
   malformed one raised an error each time a markdown file opened, and `false` was skipped (#91).
+- **Wider MyST detection** — a directive in a fence of four or more backticks, in a `~~~` or
+  `:::` fence, or in a fence indented by up to three spaces now makes a file MyST, and so does
+  jupytext's `format_name: myst` in the front matter. The new defaults are `tilde_directive`,
+  `colon_directive` and `jupytext` under `detection.patterns`. A role at the start of a line
+  counts only when a backtick follows it (`` {math}`x^2` ``), so a line such as `{foo} bar` no
+  longer makes a file MyST (#91).
 
 ### Fixed
 - **On Neovim 0.11, changing a MyST buffer's filetype stops its tree-sitter highlighting**, as
@@ -47,10 +63,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (#90).
 
 ### Removed
+- **`:MystDebug`, `:MystStatus` and `:MystInfo`** — deprecated in v0.6.0; use
+  `:checkhealth myst-markdown`. The report functions they called (`debug_myst()`, `status_myst()`
+  and `info()`) go with them, and so does their module: `require("myst-markdown.commands")` and
+  `require("myst-markdown").commands` (#98).
 - **`performance.cache_enabled` and the detection cache** — detection reads a few lines when a
   file opens, so there is nothing worth caching; `setup()` warns once if the option is set.
   `filetype.clear_cache()`, `filetype.clear_all_caches()` and `filetype.setup()` (in
   `require("myst-markdown.filetype")`) are removed (#91).
+- **`highlighting.enabled`** — it never turned highlighting off: MyST buffers are highlighted
+  whatever its value. `setup()` warns once if it is set and applies the other options; before, a
+  value that wasn't a boolean was an error (#90).
+- **The `@myst.code_cell.directive` and `@myst.directive` highlight groups** — no query captures
+  them, so they never coloured anything. `require("myst-markdown.highlighting")` no longer has
+  `setup_highlight_groups()` (#90).
+- **The `g:loaded_myst_markdown` guard in `plugin/myst-markdown.lua`** — what that file does can
+  run again without harm, and setting the variable never turned the plugin off: ftdetect,
+  ftplugin and `setup()` still ran (#90).
 - **The fallbacks for Neovim 0.8–0.10**: the parser registration through nvim-treesitter's
   `filetype_to_parsername`, the `syntax` highlighting fallback, the health check's
   `vim.health.report_*` and `get_query_files` fallbacks, and `utils.ts_get_query()` and

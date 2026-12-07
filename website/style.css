@@ -832,6 +832,12 @@ ul {
   gap: var(--space-lg);
 }
 
+/* One command: a single centred column instead of a third of the row */
+.commands-grid-single {
+  grid-template-columns: minmax(0, 40rem);
+  justify-content: center;
+}
+
 .command-card {
   background: var(--bg-primary);
   border: 1px solid var(--border-default);
