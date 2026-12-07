@@ -11,12 +11,14 @@ M.defaults = {
   -- Enable debug logging (shows verbose initialisation messages)
   debug = false,
 
-  -- Filetype detection settings
+  -- Filetype detection settings, read each time a markdown file opens
+  -- (lua/myst-markdown/filetype.lua)
   detection = {
-    -- Number of lines to scan from the top of a buffer when deciding
-    -- whether a .md file is MyST.
+    -- Number of lines to scan from the top of a markdown file when deciding
+    -- whether it is MyST.
     scan_lines = 50,
-    -- Lua patterns matched against each scanned line.
+    -- Lua patterns matched against each scanned line; a match under any key
+    -- makes the file MyST. Keys you add are used too.
     patterns = {
       code_cell = "^```{code%-cell}", -- Code-cell directive
       myst_directive = "^```{[%w%-_:]+}", -- Other MyST directives
@@ -24,15 +26,16 @@ M.defaults = {
     },
   },
 
-  -- Performance settings
-  performance = {
-    cache_enabled = true, -- Enable detection caching
-  },
-
   -- Highlighting settings
   highlighting = {
     enabled = true,
   },
+}
+
+--- Options that no longer do anything, with why. setup() warns once per
+--- session when one is set.
+M.removed = {
+  ["performance.cache_enabled"] = "detection no longer caches its results",
 }
 
 --- Current configuration (merged with user options)
@@ -75,6 +78,144 @@ function M.get_value(path)
   return value
 end
 
+--- Index just past the set whose "[" is at `i` in `pattern`, as Lua's
+--- matcher reads it, or nil if the set has no "]".
+---@param pattern string
+---@param i integer
+---@return integer|nil
+local function set_end(pattern, i)
+  i = i + 1
+  if pattern:sub(i, i) == "^" then
+    i = i + 1
+  end
+  -- The first character belongs to the set even when it is "]"
+  repeat
+    if i > #pattern then
+      return nil
+    end
+    local c = pattern:sub(i, i)
+    i = i + 1
+    if c == "%" and i <= #pattern then
+      i = i + 1
+    end
+  until pattern:sub(i, i) == "]"
+  return i + 1
+end
+
+--- Index just past the single-character class at `i` in `pattern` and its
+--- optional quantifier, or nil and the error Lua raises for it.
+---@param pattern string
+---@param i integer
+---@return integer|nil, string|nil
+local function class_end(pattern, i)
+  local c = pattern:sub(i, i)
+  if c == "%" then
+    if i == #pattern then
+      return nil, "malformed pattern (ends with '%')"
+    end
+    i = i + 2
+  elseif c == "[" then
+    i = set_end(pattern, i)
+    if not i then
+      return nil, "malformed pattern (missing ']')"
+    end
+  else
+    i = i + 1
+  end
+  if pattern:sub(i, i):match("^[%*%+%?%-]$") then
+    i = i + 1
+  end
+  return i
+end
+
+--- Why `pattern` is not a valid Lua pattern, or nil if it is.
+--- Lua reports a malformed pattern only when matching reaches the bad part, so
+--- "a[" raises no error until a line starts with "a". This walks the whole
+--- pattern as Lua's matcher does and returns the error it would raise.
+---@param pattern string
+---@return string|nil
+function M.pattern_error(pattern)
+  local n = #pattern
+  local i = pattern:sub(1, 1) == "^" and 2 or 1
+  local captures = 0 -- captures started
+  local open = {} -- unfinished captures, innermost last
+  local closed = {} -- closed captures, by number
+  local err
+  while i <= n do
+    local c, d = pattern:sub(i, i), pattern:sub(i + 1, i + 1)
+    if c == "(" then
+      if captures == 32 then
+        return "too many captures"
+      end
+      captures = captures + 1
+      if d == ")" then -- position capture
+        closed[captures] = true
+        i = i + 2
+      else
+        table.insert(open, captures)
+        i = i + 1
+      end
+    elseif c == ")" then
+      if #open == 0 then
+        return "invalid pattern capture"
+      end
+      closed[table.remove(open)] = true
+      i = i + 1
+    elseif c == "$" and i == n then
+      i = i + 1
+    elseif c == "%" and d == "b" then
+      if i + 3 > n then
+        return "unbalanced pattern"
+      end
+      i = i + 4
+    elseif c == "%" and d == "f" then
+      if pattern:sub(i + 2, i + 2) ~= "[" then
+        return "missing '[' after '%f' in pattern"
+      end
+      i = set_end(pattern, i + 2)
+      if not i then
+        return "malformed pattern (missing ']')"
+      end
+    elseif c == "%" and d:match("^%d$") then
+      if not closed[tonumber(d)] then
+        return "invalid capture index"
+      end
+      i = i + 2
+    else
+      i, err = class_end(pattern, i)
+      if not i then
+        return err
+      end
+    end
+  end
+  if #open > 0 then
+    return "unfinished capture"
+  end
+  return nil
+end
+
+--- The removed options (keys of M.removed) that `user_config` sets, sorted.
+---@param user_config table
+---@return string[]
+function M.removed_options(user_config)
+  local found = {}
+  for path in pairs(M.removed) do
+    local value = user_config
+    for _, key in ipairs(vim.split(path, ".", { plain = true })) do
+      if type(value) == "table" then
+        value = value[key]
+      else
+        value = nil
+      end
+    end
+    if value ~= nil then
+      table.insert(found, path)
+    end
+  end
+  table.sort(found)
+  return found
+end
+
 --- Validate user-supplied configuration before merging
 ---@param user_config table Configuration to validate
 ---@return boolean, string|nil Valid, error message
@@ -103,16 +244,19 @@ function M.validate(user_config)
       return false, "detection.patterns must be a table"
     end
     for key, val in pairs(p) do
+      local name = "detection.patterns." .. tostring(key)
       if type(val) ~= "string" then
-        return false, "detection.patterns." .. key .. " must be a string"
+        return false, name .. " must be a string"
       end
-    end
-  end
-
-  -- Validate performance.cache_enabled
-  if user_config.performance and user_config.performance.cache_enabled ~= nil then
-    if type(user_config.performance.cache_enabled) ~= "boolean" then
-      return false, "performance.cache_enabled must be a boolean"
+      -- An empty pattern matches every line, so every markdown file would be MyST
+      if val == "" then
+        return false, name .. " must not be empty"
+      end
+      -- A malformed pattern would raise an error each time a markdown file opens
+      local err = M.pattern_error(val)
+      if err then
+        return false, string.format("%s is not a valid Lua pattern (%s): %s", name, err, val)
+      end
     end
   end
 

@@ -13,7 +13,6 @@ describe("performance tests", function()
 
   before_each(function()
     config.merge({})
-    filetype.clear_all_caches()
   end)
 
   after_each(function()
@@ -56,56 +55,6 @@ describe("performance tests", function()
     end)
   end)
 
-  describe("cache performance", function()
-    it("should return cached result on second call", function()
-      config.merge({ performance = { cache_enabled = true } })
-      local buf = make_buf({ "```{code-cell} python", "x = 1", "```" })
-
-      -- First call: populates cache
-      local t1 = os.clock()
-      assert.is_true(filetype.detect_myst(buf))
-      local first = os.clock() - t1
-
-      -- Second call: should use cache (and be at least as fast)
-      local t2 = os.clock()
-      assert.is_true(filetype.detect_myst(buf))
-      local second = os.clock() - t2
-
-      -- Both should be very fast
-      assert.is_true(first < 0.05, "First call should be < 50ms")
-      assert.is_true(second < 0.05, "Cached call should be < 50ms")
-    end)
-
-    it("should invalidate cache with clear_cache", function()
-      config.merge({ performance = { cache_enabled = true } })
-      local buf = make_buf({ "```{code-cell} python" })
-
-      assert.is_true(filetype.detect_myst(buf))
-
-      -- Replace content, clear cache, re-detect
-      vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "plain text" })
-      filetype.clear_cache(buf)
-      assert.is_false(filetype.detect_myst(buf))
-    end)
-
-    it("should invalidate all caches with clear_all_caches", function()
-      config.merge({ performance = { cache_enabled = true } })
-      local buf1 = make_buf({ "```{code-cell} python" })
-      local buf2 = make_buf({ "```{note}" })
-
-      assert.is_true(filetype.detect_myst(buf1))
-      assert.is_true(filetype.detect_myst(buf2))
-
-      -- Replace both, clear all caches
-      vim.api.nvim_buf_set_lines(buf1, 0, -1, false, { "plain" })
-      vim.api.nvim_buf_set_lines(buf2, 0, -1, false, { "plain" })
-      filetype.clear_all_caches()
-
-      assert.is_false(filetype.detect_myst(buf1))
-      assert.is_false(filetype.detect_myst(buf2))
-    end)
-  end)
-
   describe("scan_lines configuration", function()
     it("should scan only the configured number of lines", function()
       local lines = {}
@@ -121,7 +70,6 @@ describe("performance tests", function()
 
       -- Set scan_lines = 5, so line 10 is out of range
       config.merge({ detection = { scan_lines = 5 } })
-      filetype.clear_all_caches()
       assert.is_false(filetype.detect_myst(buf))
     end)
   end)

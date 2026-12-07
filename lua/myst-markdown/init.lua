@@ -15,6 +15,9 @@ M.version = require("myst-markdown.version")
 --- Whether setup() has already been called at least once.
 local _setup_done = false
 
+--- Removed options setup() has already warned about this session.
+local _warned_removed = {}
+
 --- Setup function for the MyST markdown plugin.
 --- Can be called multiple times safely; autocmds are recreated via augroups.
 ---@param opts table|nil User configuration options
@@ -32,6 +35,18 @@ function M.setup(opts)
     return
   end
 
+  for _, path in ipairs(config.removed_options(opts or {})) do
+    if not _warned_removed[path] then
+      _warned_removed[path] = true
+      utils.warn(
+        path
+          .. " has been removed and does nothing ("
+          .. config.removed[path]
+          .. "): remove it from your setup() options"
+      )
+    end
+  end
+
   config.merge(opts)
 
   -- Propagate the debug flag to utils so we avoid pcall(require) on every
@@ -39,9 +54,6 @@ function M.setup(opts)
   utils._debug_enabled = config.get_value("debug") or false
 
   utils.debug("Configuration loaded")
-
-  -- Setup filetype detection (idempotent via augroup)
-  filetype.setup()
 
   -- Setup highlighting autocmd for myst filetype (idempotent via augroup)
   highlighting.setup_filetype_autocmd()

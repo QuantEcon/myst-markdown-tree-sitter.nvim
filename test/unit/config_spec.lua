@@ -22,8 +22,11 @@ describe("config module", function()
       assert.is_false(d.debug)
       assert.is_number(d.detection.scan_lines)
       assert.are.equal(50, d.detection.scan_lines)
-      assert.is_true(d.performance.cache_enabled)
       assert.is_true(d.highlighting.enabled)
+    end)
+
+    it("has no performance options", function()
+      assert.is_nil(config.defaults.performance)
     end)
   end)
 
@@ -118,10 +121,16 @@ describe("config module", function()
       assert.truthy(err:match("scan_lines"))
     end)
 
-    it("should reject non-boolean cache_enabled", function()
-      local ok, err = config.validate({ performance = { cache_enabled = 1 } })
-      assert.is_false(ok)
-      assert.truthy(err:match("cache_enabled"))
+    it("accepts the removed performance.cache_enabled, which setup() warns about", function()
+      assert.is_true((config.validate({ performance = { cache_enabled = 1 } })))
+      assert.same(
+        { "performance.cache_enabled" },
+        config.removed_options({
+          performance = { cache_enabled = false },
+        })
+      )
+      assert.same({}, config.removed_options({ performance = {} }))
+      assert.same({}, config.removed_options({ performance = true }))
     end)
 
     it("should reject non-boolean highlighting.enabled", function()
@@ -149,11 +158,87 @@ describe("config module", function()
           scan_lines = 100,
           patterns = { code_cell = "^```{code%-cell}" },
         },
-        performance = { cache_enabled = false },
         highlighting = { enabled = true },
       })
       assert.is_true(ok)
       assert.is_nil(err)
+    end)
+
+    it("rejects an empty pattern", function()
+      local ok, err = config.validate({ detection = { patterns = { code_cell = "" } } })
+      assert.is_false(ok)
+      assert.equals("detection.patterns.code_cell must not be empty", err)
+    end)
+
+    -- Each malformed pattern and the error Lua raises for it, some only once
+    -- matching reaches the bad part (after "a" in "a[")
+    local malformed = {
+      { "[", "malformed pattern (missing ']')" },
+      { "a[", "malformed pattern (missing ']')" },
+      { "^```{[%w", "malformed pattern (missing ']')" },
+      { "[]", "malformed pattern (missing ']')" },
+      { "%", "malformed pattern (ends with '%')" },
+      { "^```{%", "malformed pattern (ends with '%')" },
+      { "(", "unfinished capture" },
+      { "^(```{", "unfinished capture" },
+      { ")", "invalid pattern capture" },
+      { "a)", "invalid pattern capture" },
+      { "%b", "unbalanced pattern" },
+      { "%b{", "unbalanced pattern" },
+      { "%f", "missing '[' after '%f' in pattern" },
+      { "%fa", "missing '[' after '%f' in pattern" },
+      { "%f[a", "malformed pattern (missing ']')" },
+      { "%0", "invalid capture index" },
+      { "%1", "invalid capture index" },
+      { "(a%1)", "invalid capture index" },
+      { "(a)%2", "invalid capture index" },
+      { string.rep("()", 33), "too many captures" },
+    }
+    for _, case in ipairs(malformed) do
+      local pattern, reason = case[1], case[2]
+      it("rejects the malformed pattern " .. pattern:sub(1, 12), function()
+        -- The case is right about Lua: it raises this error for the pattern
+        local subject = pattern:gsub("[%%%[%]%(%)]", ""):gsub("^%^", "")
+        local lua_ok, lua_err = pcall(string.match, subject .. "a{", pattern)
+        if lua_ok then
+          lua_ok, lua_err = pcall(string.match, "a", pattern)
+        end
+        assert.is_false(lua_ok, "Lua accepts " .. pattern)
+        assert.equals(reason, lua_err)
+
+        local ok, err = config.validate({ detection = { patterns = { own = pattern } } })
+        assert.is_false(ok)
+        assert.equals(
+          ("detection.patterns.own is not a valid Lua pattern (%s): %s"):format(reason, pattern),
+          err
+        )
+      end)
+    end
+
+    it("accepts valid patterns, including the defaults", function()
+      local valid = {
+        "^:::{",
+        "[%]]",
+        "[]]",
+        "[^]]",
+        "%%",
+        "a$",
+        "$a",
+        "()x",
+        "(a)%1",
+        "%b{}",
+        "%f[%w]x",
+        "^%s*```+{",
+        string.rep("()", 32),
+      }
+      for _, pattern in pairs(config.defaults.detection.patterns) do
+        table.insert(valid, pattern)
+      end
+      for _, pattern in ipairs(valid) do
+        assert.is_true(pcall(string.match, "x", pattern), "Lua rejects " .. pattern)
+        local ok, err = config.validate({ detection = { patterns = { own = pattern } } })
+        assert.is_true(ok, pattern .. ": " .. tostring(err))
+      end
     end)
   end)
 end)
