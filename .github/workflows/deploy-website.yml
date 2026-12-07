@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      # The site shows the version from this file, so a release redeploys it
+      - 'lua/myst-markdown/version.lua'
+      - '.github/workflows/deploy-website.yml'
   workflow_dispatch:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
@@ -28,6 +31,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # website/*.html carry a {{VERSION}} placeholder, so the version is
+      # written only in lua/myst-markdown/version.lua.
+      - name: Insert the plugin version
+        shell: bash
+        run: |
+          version=$(sed -nE 's/^return "([^"]+)"$/\1/p' lua/myst-markdown/version.lua)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::No X.Y.Z version in lua/myst-markdown/version.lua (got '$version')"
+            exit 1
+          fi
+          sed -i "s/{{VERSION}}/${version}/g" website/*.html
+          if grep -rn -F '{{VERSION}}' website; then
+            echo "::error::A {{VERSION}} placeholder is left in website/"
+            exit 1
+          fi
+          grep -n -F "v${version}" website/index.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

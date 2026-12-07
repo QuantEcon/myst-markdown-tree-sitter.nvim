@@ -12,7 +12,6 @@
   <meta property="og:title" content="MyST for Neovim">
   <meta property="og:description" content="Tree-sitter powered syntax highlighting for MyST Markdown in Neovim. Code-cell directives, math blocks, and 10+ languages.">
   <meta property="og:url" content="https://quantecon.github.io/myst-markdown-tree-sitter.nvim/">
-  <meta property="og:image" content="https://quantecon.github.io/myst-markdown-tree-sitter.nvim/og-image.png">
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="MyST for Neovim">
@@ -53,7 +52,7 @@
   <header class="hero">
     <div class="hero-bg-glow"></div>
     <div class="container">
-      <div class="hero-badge">v0.5.1 · Neovim Plugin</div>
+      <div class="hero-badge">v{{VERSION}} · Neovim Plugin</div>
       <h1 class="hero-title">
         <span class="hero-title-myst">myst-markdown</span><br>
         <span class="hero-title-ts">tree-sitter</span><span class="hero-title-nvim">.nvim</span>
@@ -161,7 +160,7 @@
           </div>
           <pre class="code-block"><code>{
   <span class="c-string">"QuantEcon/myst-markdown-tree-sitter.nvim"</span>,
-  <span class="c-var">version</span> = <span class="c-string">"0.5.1"</span>,
+  <span class="c-var">version</span> = <span class="c-string">"*"</span>,
   <span class="c-var">dependencies</span> = { <span class="c-string">"nvim-treesitter/nvim-treesitter"</span> },
   <span class="c-var">ft</span> = { <span class="c-string">"markdown"</span>, <span class="c-string">"myst"</span> },
   <span class="c-var">config</span> = <span class="c-keyword">function</span>()
@@ -235,9 +234,6 @@
   <span class="c-var">performance</span> = {
     <span class="c-var">cache_enabled</span> = <span class="c-keyword">true</span>,
   },
-  <span class="c-var">highlighting</span> = {
-    <span class="c-var">enabled</span> = <span class="c-keyword">true</span>,
-  },
 })</code></pre>
           </div>
         </div>
@@ -268,11 +264,6 @@
               <td><code>true</code></td>
               <td>Cache filetype detection results</td>
             </tr>
-            <tr>
-              <td><code>highlighting.enabled</code></td>
-              <td><code>true</code></td>
-              <td>Enable tree-sitter highlighting</td>
-            </tr>
           </tbody>
         </table>
       </div>
@@ -289,7 +280,7 @@
         <div class="lang-card lang-featured">
           <div class="lang-name">Python</div>
           <div class="lang-aliases">python, python3, ipython, ipython3</div>
-          <div class="lang-badge">Built-in</div>
+          <div class="lang-badge">Recommended</div>
         </div>
         <div class="lang-card lang-featured">
           <div class="lang-name">LaTeX</div>
@@ -347,11 +338,11 @@
         </div>
         <div class="command-card">
           <div class="command-name"><code>:MystDebug</code></div>
-          <p>Comprehensive debugging info — tree-sitter state, queries, injections, diagnostics.</p>
+          <p>Debugging info for the current buffer — parser, markdown queries, directive lines, detection settings.</p>
         </div>
         <div class="command-card">
           <div class="command-name"><code>:MystInfo</code></div>
-          <p>Show plugin version, configuration, and environment details.</p>
+          <p>Show the plugin and Neovim versions and whether the markdown parser loads.</p>
         </div>
       </div>
     </div>
@@ -370,7 +361,7 @@
             <ol>
               <li>Run <code>:MystStatus</code> for a quick health check</li>
               <li>Ensure the file contains MyST directives like <code>{code-cell}</code> or <code>{math}</code></li>
-              <li>Verify nvim-treesitter is installed and the markdown parser is available</li>
+              <li>Run <code>:checkhealth vim.treesitter</code> and check the <code>markdown</code> and <code>markdown_inline</code> parsers are listed</li>
               <li>Run <code>:MystDebug</code> for detailed diagnostics</li>
             </ol>
           </div>
@@ -380,7 +371,7 @@
           <div class="faq-answer">
             <p>The tree-sitter parser for that language may not be installed.</p>
             <pre class="code-inline">:TSInstall python    <span class="c-comment">-- or javascript, bash, etc.</span></pre>
-            <p>Verify with <code>:TSInstallInfo</code> to see installed parsers.</p>
+            <p><code>:checkhealth vim.treesitter</code> lists every parser Neovim can load. With the cursor in a code cell, <code>:Inspect</code> shows which language highlights it.</p>
           </div>
         </details>
         <details class="faq-item">
@@ -393,7 +384,7 @@
         <details class="faq-item">
           <summary>Math directive highlighting not working</summary>
           <div class="faq-answer">
-            <p>Install the LaTeX tree-sitter parser:</p>
+            <p>Install the LaTeX tree-sitter parser (nvim-treesitter builds it with the tree-sitter CLI):</p>
             <pre class="code-inline">:TSInstall latex</pre>
           </div>
         </details>
@@ -401,7 +392,7 @@
           <summary>Colon-fence directives not highlighted</summary>
           <div class="faq-answer">
             <p>MyST supports both backtick fences (<code>```</code>) and colon fences (<code>:::</code>), but this plugin only supports backtick fences because the underlying markdown tree-sitter parser doesn't recognize colon fences.</p>
-            <p>See <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/51" target="_blank" rel="noopener">issue #51</a> for tracking a dedicated MyST parser.</p>
+            <p>See <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/71" target="_blank" rel="noopener">issue #71</a> for tracking a dedicated MyST parser.</p>
           </div>
         </details>
       </div>
