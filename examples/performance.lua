@@ -7,11 +7,6 @@ require('myst-markdown').setup({
     -- Only the first 25 lines will be checked for MyST patterns
     scan_lines = 25,
   },
-
-  performance = {
-    -- Keep caching enabled (critical for performance)
-    cache_enabled = true,
-  },
 })
 
 -- Optional: Lazy load the plugin only for markdown files

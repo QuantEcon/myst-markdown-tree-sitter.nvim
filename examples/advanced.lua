@@ -9,15 +9,17 @@ require('myst-markdown').setup({
   detection = {
     -- Number of lines from the beginning of file to scan for MyST patterns
     -- Increase if MyST directives appear later in your files
-    -- Decrease for faster detection on large files
+    -- Decrease to treat fewer files as MyST
     scan_lines = 50,  -- Default: 50
-  },
 
-  -- Performance tuning
-  performance = {
-    -- Enable caching of filetype detection results
-    -- Prevents re-scanning files unnecessarily
-    cache_enabled = true,  -- Default: true
+    -- Lua patterns matched against each scanned line; a match under any key
+    -- makes the file MyST. A key set here replaces that default pattern, and
+    -- a key of your own adds one. Empty or malformed patterns are an error.
+    patterns = {
+      code_cell = "^```{code%-cell}",          -- Default
+      myst_directive = "^```{[%w%-_:]+}",      -- Default
+      standalone_directive = "^{[%w%-_:]+}",   -- Default
+    },
   },
 })
 

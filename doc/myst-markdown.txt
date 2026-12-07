@@ -31,7 +31,7 @@ Features:
   • Math directive highlighting with LaTeX syntax for `{math}` blocks
   • Tree-sitter integration for robust parsing
   • Markdown compatibility - works alongside existing markdown features
-  • Configurable detection and performance settings
+  • Configurable detection settings
 
 Repository: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim
 MyST Documentation: https://mystmd.org/
@@ -100,13 +100,26 @@ setup({config})
         {debug} (boolean) Enable debug logging. Shows verbose
                 initialization messages. Default: false
 
-        {detection} (table) Filetype detection settings
-            {scan_lines} (number) Number of lines to scan for MyST
-                         patterns. Default: 50
+        {detection} (table) Filetype detection settings, read each
+                    time a markdown file opens
+                    (|myst-markdown-detection|)
+            {scan_lines} (number) Number of lines, from the top of
+                         the file, to scan for MyST patterns. A
+                         positive integer. Default: 50
+            {patterns}   (table) Lua patterns (|lua-pattern|)
+                         matched against each scanned line; a match
+                         under any key makes the file MyST. A key
+                         you set replaces that default pattern; a
+                         key of your own adds one. Each pattern must
+                         be a non-empty, valid Lua pattern.
+                         Default: the three patterns in the example
+                         below.
 
-        {performance} (table) Performance settings
-            {cache_enabled} (boolean) Enable detection caching.
-                            Default: true
+    An invalid option is an error: setup() reports it and applies none
+    of the options.
+
+    `performance.cache_enabled` has been removed, because detection no
+    longer caches its results; setup() warns once if it is set.
 
 Example configuration with defaults: ~
 >lua
@@ -114,9 +127,25 @@ Example configuration with defaults: ~
       debug = false,
       detection = {
         scan_lines = 50,
+        patterns = {
+          code_cell = "^```{code%-cell}",
+          myst_directive = "^```{[%w%-_:]+}",
+          standalone_directive = "^{[%w%-_:]+}",
+        },
       },
-      performance = {
-        cache_enabled = true,
+    })
+<
+
+Narrower and extra patterns: ~
+>lua
+    require('myst-markdown').setup({
+      detection = {
+        patterns = {
+          -- Of the backtick fences other than {code-cell}, only {math}
+          myst_directive = "^```{math}",
+          -- A `kernelspec:` key in the front matter counts too
+          kernelspec = "^kernelspec:",
+        },
       },
     })
 <
@@ -188,13 +217,20 @@ The plugin detects various MyST directives:
 - And other MyST-specific syntax
 
 Filetype Detection ~
+                                                *myst-markdown-detection*
+When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd`
+or `.mkdn`), the plugin scans its first `detection.scan_lines` lines. If
+a line matches one of the `detection.patterns`, the file gets
+`filetype=myst`; otherwise it stays `filetype=markdown`.
 
-Files are automatically detected as MyST (`filetype=myst`) when they
-contain MyST-specific syntax. Regular markdown files remain as
-`filetype=markdown`.
+The options are read each time a file opens, whether or not setup() has
+run, so they apply to files opened after setup() changes them. Lowering
+`scan_lines` or narrowing a pattern makes fewer files MyST; raising
+`scan_lines` or adding a pattern makes more.
 
-The detection scans the first N lines (configurable via `scan_lines`)
-looking for MyST patterns. Detection results are cached for performance.
+The filetype is decided once, when the file opens. A filetype set
+afterwards, with `:set filetype=markdown`, a modeline or another plugin,
+stays.
 
 Which buffers are affected ~
                                                     *myst-markdown-scope*
@@ -256,8 +292,7 @@ If experiencing slow file opening or editing:
     })
 <
 
-2. Ensure `cache_enabled = true` (default)
-3. Run `:checkhealth myst-markdown` to check for issues
+2. Run `:checkhealth myst-markdown` to check for issues
 
 No syntax highlighting in code cells ~
 

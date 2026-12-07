@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **One detection path decides which files are MyST** — `ftdetect/myst.lua` calls
+  `lua/myst-markdown/filetype.lua`, which reads `detection.scan_lines` and every key of
+  `detection.patterns` each time a markdown file opens. Lowering `scan_lines` or narrowing a
+  pattern now makes fewer files MyST (before, ftdetect's own 50-line scan and patterns still
+  applied), a pattern under a key of your own is used, and the options apply whether or not
+  `setup()` has run. Detection covers every extension Neovim gives the markdown filetype (`.md`,
+  `.markdown`, `.mdown`, `.mdwn`, `.mkd`, `.mkdn`) (#91).
+- **A filetype set after a file opens stays** — `:set filetype=markdown`, a modeline or another
+  plugin setting `markdown` on a MyST buffer is no longer switched back to `myst`: the
+  `FileType markdown` autocmd that re-checked every markdown buffer is gone (#91).
+- **`setup()` rejects empty and malformed detection patterns** — it reports an error naming the
+  pattern and applies none of the options. Before, an empty pattern made every markdown file
+  MyST, and a malformed one raised an error each time a markdown file opened (#91).
+
+### Removed
+- **`performance.cache_enabled` and the detection cache** — detection reads a few lines when a
+  file opens, so there is nothing worth caching; `setup()` warns once if the option is set.
+  `require("myst-markdown.filetype")` no longer has `clear_cache()`, `clear_all_caches()` or
+  `setup()` (#91).
+
 ### Added
 - **`:checkhealth myst-markdown`** — reports the Neovim version, the markdown and
   markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's

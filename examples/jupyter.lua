@@ -7,10 +7,6 @@ require('myst-markdown').setup({
     -- frontmatter or metadata at the top
     scan_lines = 100,
   },
-
-  performance = {
-    cache_enabled = true,
-  },
 })
 
 -- Recommended: Install additional parsers for common notebook languages
