@@ -10,6 +10,12 @@
 ---@param bufnr integer
 ---@return string
 local function myst_or_markdown(path, bufnr)
+  -- A lookup without a buffer, such as vim.filetype.match({ filename = "x.md" }),
+  -- has no lines to read, so it is markdown. Answer it before the require: with a
+  -- module loader such as lazy.nvim's, requiring the module loads the plugin.
+  if not bufnr or bufnr < 0 or not vim.api.nvim_buf_is_valid(bufnr) then
+    return "markdown"
+  end
   -- Without the module (a plugin manager that sources ftdetect/ before putting
   -- the plugin on 'runtimepath'), a markdown file is markdown.
   local ok, filetype = pcall(require, "myst-markdown.filetype")

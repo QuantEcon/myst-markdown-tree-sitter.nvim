@@ -164,6 +164,30 @@ return { filetype = vim.bo.filetype, errmsg = vim.v.errmsg }
       assert.same({ filetype = "markdown", errmsg = "" }, state)
     end)
 
+    it("answers a lookup without a buffer without loading the plugin's modules", function()
+      -- With lazy.nvim's module loader, requiring a module loads the whole plugin, so
+      -- vim.filetype.match({ filename = "x.md" }) must not require the detection module.
+      local name = "myst-markdown.filetype"
+      local module = package.loaded[name]
+      local required = 0
+      package.loaded[name] = nil
+      package.preload[name] = function()
+        required = required + 1
+        return module
+      end
+      local ok, err = pcall(function()
+        assert.equals("markdown", vim.filetype.match({ filename = "x.md" }))
+        assert.equals("markdown", vim.filetype.match({ filename = "x.markdown" }))
+        assert.equals(0, required)
+        -- A buffer still goes to the module, so the hook above does see requires
+        assert.equals("myst", detected({ "```{code-cell} python" }))
+        assert.equals(1, required)
+      end)
+      package.preload[name] = nil
+      package.loaded[name] = module
+      assert(ok, err)
+    end)
+
     it("detects MyST in every markdown file extension", function()
       for _, ext in ipairs({ "md", "markdown", "mdown", "mdwn", "mkd", "mkdn" }) do
         assert.equals("myst", detected({ "```{code-cell} python" }, "file." .. ext), ext)
@@ -173,6 +197,21 @@ return { filetype = vim.bo.filetype, errmsg = vim.v.errmsg }
   end)
 
   describe("validation", function()
+    it("rejects scan_lines = false, and MyST files are still detected", function()
+      -- Validation skipped false, which then reached nvim_buf_get_lines, so every
+      -- file opened as markdown
+      local notes = notifications(function()
+        myst.setup({ detection = { scan_lines = false } })
+      end)
+      assert.equals(1, #notes)
+      assert.equals(vim.log.levels.ERROR, notes[1].level)
+      assert.is_truthy(notes[1].msg:find("detection.scan_lines must be", 1, true), notes[1].msg)
+      assert.equals(50, config.get_value("detection.scan_lines"))
+      local path = temp_file({ "```{code-cell} python", "x = 1", "```" })
+      assert.equals("myst", filetype_on_edit(path))
+      vim.fn.delete(path)
+    end)
+
     for _, case in ipairs({
       { pattern = "", reason = "must not be empty" },
       { pattern = "^```{[%w", reason = "is not a valid Lua pattern" },

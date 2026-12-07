@@ -229,8 +229,14 @@ function M.validate(user_config)
     return false, "debug must be a boolean"
   end
 
+  -- Validate detection. `~= nil` rather than a truthiness test, so that `false`
+  -- is rejected instead of skipped.
+  if user_config.detection ~= nil and type(user_config.detection) ~= "table" then
+    return false, "detection must be a table"
+  end
+
   -- Validate detection.scan_lines
-  if user_config.detection and user_config.detection.scan_lines then
+  if user_config.detection and user_config.detection.scan_lines ~= nil then
     local sl = user_config.detection.scan_lines
     if type(sl) ~= "number" or sl <= 0 or sl ~= math.floor(sl) then
       return false, "detection.scan_lines must be a positive integer"
@@ -238,7 +244,7 @@ function M.validate(user_config)
   end
 
   -- Validate detection.patterns
-  if user_config.detection and user_config.detection.patterns then
+  if user_config.detection and user_config.detection.patterns ~= nil then
     local p = user_config.detection.patterns
     if type(p) ~= "table" then
       return false, "detection.patterns must be a table"

@@ -18,10 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A filetype set after a file opens stays** — `:set filetype=markdown`, a modeline or another
   plugin setting `markdown` on a MyST buffer is no longer switched back to `myst`: the
   `FileType markdown` autocmd that re-checked every markdown buffer is gone (#91).
-- **`setup()` rejects empty and malformed detection patterns, and patterns that match an empty
-  line** — it reports an error naming the pattern and applies none of the options. Before, an
-  empty pattern, or one such as `"^"` or `".*"`, made nearly every markdown file MyST, and a
-  malformed one raised an error each time a markdown file opened (#91).
+- **`setup()` rejects empty and malformed detection patterns, patterns that match an empty
+  line, and `false` for `detection`, `detection.scan_lines` or `detection.patterns`** — it
+  reports an error naming the pattern or option and applies none of the options. Before, an
+  empty pattern, or one such as `"^"` or `".*"`, made nearly every markdown file MyST, a
+  malformed one raised an error each time a markdown file opened, and `false` was skipped (#91).
 
 ### Removed
 - **`performance.cache_enabled` and the detection cache** — detection reads a few lines when a

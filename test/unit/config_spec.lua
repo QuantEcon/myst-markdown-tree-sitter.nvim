@@ -115,6 +115,19 @@ describe("config module", function()
       assert.truthy(err:match("scan_lines"))
     end)
 
+    for _, case in ipairs({
+      { config = { detection = { scan_lines = false } }, key = "detection.scan_lines" },
+      { config = { detection = { patterns = false } }, key = "detection.patterns" },
+      { config = { detection = false }, key = "detection" },
+    }) do
+      it("rejects " .. vim.inspect(case.config, { newline = " ", indent = "" }), function()
+        -- A truthiness test skipped false, which then reached the detection code
+        local ok, err = config.validate(case.config)
+        assert.is_false(ok)
+        assert.truthy(err:find(case.key .. " must be", 1, true), err)
+      end)
+    end
+
     it("should reject non-integer scan_lines", function()
       local ok, err = config.validate({ detection = { scan_lines = 3.5 } })
       assert.is_false(ok)
