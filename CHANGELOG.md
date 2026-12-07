@@ -53,7 +53,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Agent instructions** live in `AGENTS.md`; `CONTRIBUTING.md` describes the current
   architecture and test layout.
 - **CI installs every parser the tests use and fails when a test cannot run**, on Neovim
-  stable and nightly with nvim-treesitter's `main` branch (#85).
+  stable and nightly, with nvim-treesitter pinned to the commit in `test/nvim-treesitter.rev`
+  (#85, #111).
+- **Highlight snapshot tests** — CI compares the highlight groups of every position in MyST
+  fixtures with committed snapshots, so a change to how a MyST file looks fails a test even when
+  the injected language stays the same; `make update-snapshots` regenerates them (#108).
 
 ### Deprecated
 - **`:MystDebug`, `:MystStatus` and `:MystInfo`** — each now runs `:checkhealth myst-markdown`
