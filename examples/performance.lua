@@ -1,15 +1,13 @@
--- Performance-Optimized MyST Markdown Configuration
--- Recommended for large files or slower systems
+-- MyST Markdown detection and performance settings
+--
+-- Detection reads only the first lines of a file. When a .md file opens, the
+-- plugin reads its first 50 lines, whatever the options below say. These
+-- options apply only to the re-check that setup() adds for buffers whose
+-- filetype becomes markdown (see :help myst-markdown-detection).
 
 require('myst-markdown').setup({
-  detection = {
-    -- Scan fewer lines for better performance
-    -- Only the first 25 lines will be checked for MyST patterns
-    scan_lines = 25,
-  },
-
   performance = {
-    -- Keep caching enabled (critical for performance)
+    -- Cache the re-check's result per buffer (the default)
     cache_enabled = true,
   },
 })
