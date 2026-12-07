@@ -1,0 +1,684 @@
+# test/fixtures/highlight/myst.md (filetype myst): tree-sitter captures per line, as byte ranges.
+# Regenerate with `make update-snapshots` after an intended change, and review the diff.
+  1| # MyST highlighting fixture
+     0-26 @markup.heading.1.markdown
+  2| 
+  3| The snapshot test (test/integration/highlight_snapshot_spec.lua) records how
+  4| every line below is highlighted. Plain *markdown* with **bold**, `code` and a
+     39-39 @markup.italic.markdown_inline @conceal.markdown_inline
+     40-47 @markup.italic.markdown_inline
+     48-48 @markup.italic.markdown_inline @conceal.markdown_inline
+     55-56 @markup.strong.markdown_inline @conceal.markdown_inline
+     57-60 @markup.strong.markdown_inline
+     61-62 @markup.strong.markdown_inline @conceal.markdown_inline
+     65-65 @markup.raw.markdown_inline @conceal.markdown_inline
+     66-69 @markup.raw.markdown_inline
+     70-70 @markup.raw.markdown_inline @conceal.markdown_inline
+  5| [link](https://example.org).
+     0-0 @markup.link.markdown_inline
+     1-4 @markup.link.label.markdown_inline
+     5-6 @markup.link.markdown_inline
+     7-25 @markup.link.markdown_inline @markup.link.url.markdown_inline
+     26-26 @markup.link.markdown_inline
+  6| 
+  7| - a list item
+     0-1 @markup.list.markdown
+  8| - [ ] a task
+     0-1 @markup.list.markdown
+     2-4 @markup.list.unchecked.markdown
+  9| 
+ 10| > A block quote.
+     0-1 @markup.quote.markdown(90) @punctuation.special.markdown
+     2-15 @markup.quote.markdown(90)
+ 11| 
+ 12| ## Code cells, one per documented alias
+     0-38 @markup.heading.2.markdown
+ 13| 
+ 14| ```{code-cell} python
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-20 @markup.raw.block.markdown(90) @label.markdown
+ 15| import numpy as np
+     0-5 @markup.raw.block.markdown(90) @keyword.import.python
+     6-6 @markup.raw.block.markdown(90)
+     7-11 @markup.raw.block.markdown(90) @variable.python @module.python
+     12-12 @markup.raw.block.markdown(90)
+     13-14 @markup.raw.block.markdown(90) @keyword.python @keyword.import.python
+     15-15 @markup.raw.block.markdown(90)
+     16-17 @markup.raw.block.markdown(90) @variable.python @module.python
+ 16| x = np.sum([1, 2])  # total
+     0-0 @markup.raw.block.markdown(90) @variable.python
+     1-1 @markup.raw.block.markdown(90)
+     2-2 @markup.raw.block.markdown(90) @operator.python
+     3-3 @markup.raw.block.markdown(90)
+     4-5 @markup.raw.block.markdown(90) @variable.python
+     6-6 @markup.raw.block.markdown(90) @punctuation.delimiter.python
+     7-9 @markup.raw.block.markdown(90) @variable.python @variable.member.python @function.method.call.python
+     10-11 @markup.raw.block.markdown(90) @punctuation.bracket.python
+     12-12 @markup.raw.block.markdown(90) @number.python
+     13-13 @markup.raw.block.markdown(90) @punctuation.delimiter.python
+     14-14 @markup.raw.block.markdown(90)
+     15-15 @markup.raw.block.markdown(90) @number.python
+     16-17 @markup.raw.block.markdown(90) @punctuation.bracket.python
+     18-19 @markup.raw.block.markdown(90)
+     20-26 @markup.raw.block.markdown(90) @comment.python
+ 17| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 18| 
+ 19| ```{code-cell} python3
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-21 @markup.raw.block.markdown(90) @label.markdown
+ 20| def f(n):
+     0-2 @markup.raw.block.markdown(90) @keyword.function.python
+     3-3 @markup.raw.block.markdown(90)
+     4-4 @markup.raw.block.markdown(90) @variable.python @function.python
+     5-5 @markup.raw.block.markdown(90) @punctuation.bracket.python
+     6-6 @markup.raw.block.markdown(90) @variable.python @variable.parameter.python
+     7-7 @markup.raw.block.markdown(90) @punctuation.bracket.python
+     8-8 @markup.raw.block.markdown(90) @punctuation.delimiter.python
+ 21|     return n + 1
+     0-3 @markup.raw.block.markdown(90)
+     4-9 @markup.raw.block.markdown(90) @keyword.return.python
+     10-10 @markup.raw.block.markdown(90)
+     11-11 @markup.raw.block.markdown(90) @variable.python
+     12-12 @markup.raw.block.markdown(90)
+     13-13 @markup.raw.block.markdown(90) @operator.python
+     14-14 @markup.raw.block.markdown(90)
+     15-15 @markup.raw.block.markdown(90) @number.python
+ 22| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 23| 
+ 24| ```{code-cell} ipython
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-21 @markup.raw.block.markdown(90) @label.markdown
+ 25| print(f"{x}")
+     0-4 @markup.raw.block.markdown(90) @variable.python @function.call.python @function.builtin.python
+     5-5 @markup.raw.block.markdown(90) @punctuation.bracket.python
+     6-7 @markup.raw.block.markdown(90) @string.python
+     8-8 @markup.raw.block.markdown(90) @string.python @none.python @punctuation.bracket.python @punctuation.special.python
+     9-9 @markup.raw.block.markdown(90) @string.python @none.python @variable.python
+     10-10 @markup.raw.block.markdown(90) @string.python @none.python @punctuation.bracket.python @punctuation.special.python
+     11-11 @markup.raw.block.markdown(90) @string.python
+     12-12 @markup.raw.block.markdown(90) @punctuation.bracket.python
+ 26| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 27| 
+ 28| ```{code-cell} ipython3
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-22 @markup.raw.block.markdown(90) @label.markdown
+ 29| for i in range(3):
+     0-2 @markup.raw.block.markdown(90) @keyword.repeat.python
+     3-3 @markup.raw.block.markdown(90)
+     4-4 @markup.raw.block.markdown(90) @variable.python
+     5-5 @markup.raw.block.markdown(90)
+     6-7 @markup.raw.block.markdown(90) @keyword.operator.python
+     8-8 @markup.raw.block.markdown(90)
+     9-13 @markup.raw.block.markdown(90) @variable.python @type.builtin.python @function.call.python @function.builtin.python
+     14-14 @markup.raw.block.markdown(90) @punctuation.bracket.python
+     15-15 @markup.raw.block.markdown(90) @number.python
+     16-16 @markup.raw.block.markdown(90) @punctuation.bracket.python
+     17-17 @markup.raw.block.markdown(90) @punctuation.delimiter.python
+ 30|     pass
+     0-3 @markup.raw.block.markdown(90)
+     4-7 @markup.raw.block.markdown(90) @keyword.python
+ 31| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 32| 
+ 33| ```{code-cell} javascript
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-24 @markup.raw.block.markdown(90) @label.markdown
+ 34| const xs = [1, 2].map((x) => x * 2);
+     0-4 @markup.raw.block.markdown(90) @keyword.javascript
+     5-5 @markup.raw.block.markdown(90)
+     6-7 @markup.raw.block.markdown(90) @variable.javascript
+     8-8 @markup.raw.block.markdown(90)
+     9-9 @markup.raw.block.markdown(90) @operator.javascript
+     10-10 @markup.raw.block.markdown(90)
+     11-11 @markup.raw.block.markdown(90) @punctuation.bracket.javascript
+     12-12 @markup.raw.block.markdown(90) @number.javascript
+     13-13 @markup.raw.block.markdown(90) @punctuation.delimiter.javascript
+     14-14 @markup.raw.block.markdown(90)
+     15-15 @markup.raw.block.markdown(90) @number.javascript
+     16-16 @markup.raw.block.markdown(90) @punctuation.bracket.javascript
+     17-17 @markup.raw.block.markdown(90) @punctuation.delimiter.javascript
+     18-20 @markup.raw.block.markdown(90) @variable.member.javascript @function.method.call.javascript
+     21-22 @markup.raw.block.markdown(90) @punctuation.bracket.javascript
+     23-23 @markup.raw.block.markdown(90) @variable.javascript @variable.parameter.javascript
+     24-24 @markup.raw.block.markdown(90) @punctuation.bracket.javascript
+     25-25 @markup.raw.block.markdown(90)
+     26-27 @markup.raw.block.markdown(90) @operator.javascript
+     28-28 @markup.raw.block.markdown(90)
+     29-29 @markup.raw.block.markdown(90) @variable.javascript
+     30-30 @markup.raw.block.markdown(90)
+     31-31 @markup.raw.block.markdown(90) @operator.javascript
+     32-32 @markup.raw.block.markdown(90)
+     33-33 @markup.raw.block.markdown(90) @number.javascript
+     34-34 @markup.raw.block.markdown(90) @punctuation.bracket.javascript
+     35-35 @markup.raw.block.markdown(90) @punctuation.delimiter.javascript
+ 35| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 36| 
+ 37| ```{code-cell} js
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-16 @markup.raw.block.markdown(90) @label.markdown
+ 38| function f(a) { return a; }
+     0-7 @markup.raw.block.markdown(90) @keyword.function.javascript
+     8-8 @markup.raw.block.markdown(90)
+     9-9 @markup.raw.block.markdown(90) @variable.javascript @function.javascript
+     10-10 @markup.raw.block.markdown(90) @punctuation.bracket.javascript
+     11-11 @markup.raw.block.markdown(90) @variable.javascript @variable.parameter.javascript
+     12-12 @markup.raw.block.markdown(90) @punctuation.bracket.javascript
+     13-13 @markup.raw.block.markdown(90)
+     14-14 @markup.raw.block.markdown(90) @punctuation.bracket.javascript
+     15-15 @markup.raw.block.markdown(90)
+     16-21 @markup.raw.block.markdown(90) @keyword.return.javascript
+     22-22 @markup.raw.block.markdown(90)
+     23-23 @markup.raw.block.markdown(90) @variable.javascript
+     24-24 @markup.raw.block.markdown(90) @punctuation.delimiter.javascript
+     25-25 @markup.raw.block.markdown(90)
+     26-26 @markup.raw.block.markdown(90) @punctuation.bracket.javascript
+ 39| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 40| 
+ 41| ```{code-cell} typescript
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-24 @markup.raw.block.markdown(90) @label.markdown
+ 42| let n: number = 1;
+     0-2 @markup.raw.block.markdown(90) @keyword.typescript
+     3-3 @markup.raw.block.markdown(90)
+     4-4 @markup.raw.block.markdown(90) @variable.typescript
+     5-5 @markup.raw.block.markdown(90) @punctuation.delimiter.typescript @punctuation.delimiter.typescript
+     6-6 @markup.raw.block.markdown(90)
+     7-12 @markup.raw.block.markdown(90) @type.builtin.typescript
+     13-13 @markup.raw.block.markdown(90)
+     14-14 @markup.raw.block.markdown(90) @operator.typescript
+     15-15 @markup.raw.block.markdown(90)
+     16-16 @markup.raw.block.markdown(90) @number.typescript
+     17-17 @markup.raw.block.markdown(90) @punctuation.delimiter.typescript
+ 43| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 44| 
+ 45| ```{code-cell} ts
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-16 @markup.raw.block.markdown(90) @label.markdown
+ 46| interface P { name: string }
+     0-8 @markup.raw.block.markdown(90) @keyword.type.typescript
+     9-9 @markup.raw.block.markdown(90)
+     10-10 @markup.raw.block.markdown(90) @type.typescript
+     11-11 @markup.raw.block.markdown(90)
+     12-12 @markup.raw.block.markdown(90) @punctuation.bracket.typescript
+     13-13 @markup.raw.block.markdown(90)
+     14-17 @markup.raw.block.markdown(90) @variable.member.typescript
+     18-18 @markup.raw.block.markdown(90) @punctuation.delimiter.typescript @punctuation.delimiter.typescript
+     19-19 @markup.raw.block.markdown(90)
+     20-25 @markup.raw.block.markdown(90) @type.builtin.typescript
+     26-26 @markup.raw.block.markdown(90)
+     27-27 @markup.raw.block.markdown(90) @punctuation.bracket.typescript
+ 47| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 48| 
+ 49| ```{code-cell} bash
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-18 @markup.raw.block.markdown(90) @label.markdown
+ 50| echo "$HOME" | wc -c
+     0-3 @markup.raw.block.markdown(90) @function.call.bash @function.builtin.bash
+     4-4 @markup.raw.block.markdown(90)
+     5-5 @markup.raw.block.markdown(90) @string.bash
+     6-6 @markup.raw.block.markdown(90) @string.bash @none.bash @punctuation.special.bash
+     7-10 @markup.raw.block.markdown(90) @string.bash @none.bash @variable.bash @constant.bash @variable.builtin.bash
+     11-11 @markup.raw.block.markdown(90) @string.bash
+     12-12 @markup.raw.block.markdown(90)
+     13-13 @markup.raw.block.markdown(90) @operator.bash
+     14-14 @markup.raw.block.markdown(90)
+     15-16 @markup.raw.block.markdown(90) @function.call.bash
+     17-17 @markup.raw.block.markdown(90)
+     18-19 @markup.raw.block.markdown(90) @variable.parameter.bash
+ 51| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 52| 
+ 53| ```{code-cell} sh
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-16 @markup.raw.block.markdown(90) @label.markdown
+ 54| if [ -f x ]; then exit 0; fi
+     0-1 @markup.raw.block.markdown(90) @keyword.conditional.bash
+     2-2 @markup.raw.block.markdown(90)
+     3-3 @markup.raw.block.markdown(90) @punctuation.bracket.bash
+     4-4 @markup.raw.block.markdown(90)
+     5-6 @markup.raw.block.markdown(90) @operator.bash @operator.bash
+     7-9 @markup.raw.block.markdown(90)
+     10-10 @markup.raw.block.markdown(90) @punctuation.bracket.bash
+     11-11 @markup.raw.block.markdown(90) @punctuation.delimiter.bash
+     12-12 @markup.raw.block.markdown(90)
+     13-16 @markup.raw.block.markdown(90) @keyword.conditional.bash
+     17-17 @markup.raw.block.markdown(90)
+     18-21 @markup.raw.block.markdown(90) @function.call.bash @function.builtin.bash
+     22-22 @markup.raw.block.markdown(90)
+     23-23 @markup.raw.block.markdown(90) @number.bash
+     24-24 @markup.raw.block.markdown(90) @punctuation.delimiter.bash
+     25-25 @markup.raw.block.markdown(90)
+     26-27 @markup.raw.block.markdown(90) @keyword.conditional.bash
+ 55| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 56| 
+ 57| ```{code-cell} r
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-15 @markup.raw.block.markdown(90) @label.markdown
+ 58| x <- c(1, 2, 3)
+     0-0 @markup.raw.block.markdown(90) @variable.r
+     1-1 @markup.raw.block.markdown(90)
+     2-3 @markup.raw.block.markdown(90) @operator.r
+     4-4 @markup.raw.block.markdown(90)
+     5-5 @markup.raw.block.markdown(90) @variable.r @function.call.r
+     6-6 @markup.raw.block.markdown(90) @punctuation.bracket.r
+     7-7 @markup.raw.block.markdown(90) @number.float.r
+     8-8 @markup.raw.block.markdown(90) @punctuation.delimiter.r
+     9-9 @markup.raw.block.markdown(90)
+     10-10 @markup.raw.block.markdown(90) @number.float.r
+     11-11 @markup.raw.block.markdown(90) @punctuation.delimiter.r
+     12-12 @markup.raw.block.markdown(90)
+     13-13 @markup.raw.block.markdown(90) @number.float.r
+     14-14 @markup.raw.block.markdown(90) @punctuation.bracket.r
+ 59| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 60| 
+ 61| ```{code-cell} julia
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-19 @markup.raw.block.markdown(90) @label.markdown
+ 62| f(x) = x^2 + 1
+     0-0 @markup.raw.block.markdown(90) @variable.julia @function.call.julia
+     1-1 @markup.raw.block.markdown(90) @punctuation.bracket.julia
+     2-2 @markup.raw.block.markdown(90) @variable.julia
+     3-3 @markup.raw.block.markdown(90) @punctuation.bracket.julia
+     4-4 @markup.raw.block.markdown(90)
+     5-5 @markup.raw.block.markdown(90) @operator.julia
+     6-6 @markup.raw.block.markdown(90)
+     7-7 @markup.raw.block.markdown(90) @variable.julia
+     8-8 @markup.raw.block.markdown(90) @operator.julia
+     9-9 @markup.raw.block.markdown(90) @number.julia
+     10-10 @markup.raw.block.markdown(90)
+     11-11 @markup.raw.block.markdown(90) @operator.julia
+     12-12 @markup.raw.block.markdown(90)
+     13-13 @markup.raw.block.markdown(90) @number.julia
+ 63| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 64| 
+ 65| ```{code-cell} c
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-15 @markup.raw.block.markdown(90) @label.markdown
+ 66| int main(void) { return 0; }
+     0-2 @markup.raw.block.markdown(90) @type.builtin.c
+     3-3 @markup.raw.block.markdown(90)
+     4-7 @markup.raw.block.markdown(90) @variable.c(95) @function.c
+     8-8 @markup.raw.block.markdown(90) @punctuation.bracket.c
+     9-12 @markup.raw.block.markdown(90) @type.builtin.c
+     13-13 @markup.raw.block.markdown(90) @punctuation.bracket.c
+     14-14 @markup.raw.block.markdown(90)
+     15-15 @markup.raw.block.markdown(90) @punctuation.bracket.c
+     16-16 @markup.raw.block.markdown(90)
+     17-22 @markup.raw.block.markdown(90) @keyword.return.c
+     23-23 @markup.raw.block.markdown(90)
+     24-24 @markup.raw.block.markdown(90) @number.c
+     25-25 @markup.raw.block.markdown(90) @punctuation.delimiter.c
+     26-26 @markup.raw.block.markdown(90)
+     27-27 @markup.raw.block.markdown(90) @punctuation.bracket.c
+ 67| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 68| 
+ 69| ```{code-cell} cpp
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-17 @markup.raw.block.markdown(90) @label.markdown
+ 70| std::vector<int> v{1, 2};
+     0-2 @markup.raw.block.markdown(90) @module.cpp
+     3-4 @markup.raw.block.markdown(90) @punctuation.delimiter.cpp @punctuation.delimiter.cpp
+     5-10 @markup.raw.block.markdown(90) @type.cpp
+     11-11 @markup.raw.block.markdown(90) @operator.cpp @punctuation.bracket.cpp
+     12-14 @markup.raw.block.markdown(90) @type.cpp @type.builtin.cpp
+     15-15 @markup.raw.block.markdown(90) @operator.cpp @punctuation.bracket.cpp
+     16-16 @markup.raw.block.markdown(90)
+     17-17 @markup.raw.block.markdown(90) @variable.cpp(95)
+     18-18 @markup.raw.block.markdown(90) @punctuation.bracket.cpp
+     19-19 @markup.raw.block.markdown(90) @number.cpp
+     20-20 @markup.raw.block.markdown(90) @punctuation.delimiter.cpp
+     21-21 @markup.raw.block.markdown(90)
+     22-22 @markup.raw.block.markdown(90) @number.cpp
+     23-23 @markup.raw.block.markdown(90) @punctuation.bracket.cpp
+     24-24 @markup.raw.block.markdown(90) @punctuation.delimiter.cpp
+ 71| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 72| 
+ 73| ```{code-cell} rust
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-18 @markup.raw.block.markdown(90) @label.markdown
+ 74| fn main() { let x: u8 = 1; }
+     0-1 @markup.raw.block.markdown(90) @keyword.function.rust
+     2-2 @markup.raw.block.markdown(90)
+     3-6 @markup.raw.block.markdown(90) @variable.rust @function.rust
+     7-8 @markup.raw.block.markdown(90) @punctuation.bracket.rust
+     9-9 @markup.raw.block.markdown(90)
+     10-10 @markup.raw.block.markdown(90) @punctuation.bracket.rust
+     11-11 @markup.raw.block.markdown(90)
+     12-14 @markup.raw.block.markdown(90) @keyword.rust
+     15-15 @markup.raw.block.markdown(90)
+     16-16 @markup.raw.block.markdown(90) @variable.rust
+     17-17 @markup.raw.block.markdown(90) @punctuation.delimiter.rust
+     18-18 @markup.raw.block.markdown(90)
+     19-20 @markup.raw.block.markdown(90) @type.builtin.rust
+     21-21 @markup.raw.block.markdown(90)
+     22-22 @markup.raw.block.markdown(90) @operator.rust
+     23-23 @markup.raw.block.markdown(90)
+     24-24 @markup.raw.block.markdown(90) @number.rust
+     25-25 @markup.raw.block.markdown(90) @punctuation.delimiter.rust
+     26-26 @markup.raw.block.markdown(90)
+     27-27 @markup.raw.block.markdown(90) @punctuation.bracket.rust
+ 75| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 76| 
+ 77| ```{code-cell} go
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-16 @markup.raw.block.markdown(90) @label.markdown
+ 78| func main() { fmt.Println("hi") }
+     0-3 @markup.raw.block.markdown(90) @keyword.function.go
+     4-4 @markup.raw.block.markdown(90)
+     5-8 @markup.raw.block.markdown(90) @variable.go @function.go
+     9-10 @markup.raw.block.markdown(90) @punctuation.bracket.go
+     11-11 @markup.raw.block.markdown(90)
+     12-12 @markup.raw.block.markdown(90) @punctuation.bracket.go
+     13-13 @markup.raw.block.markdown(90)
+     14-16 @markup.raw.block.markdown(90) @variable.go
+     17-17 @markup.raw.block.markdown(90) @punctuation.delimiter.go
+     18-24 @markup.raw.block.markdown(90) @property.go @function.method.call.go
+     25-25 @markup.raw.block.markdown(90) @punctuation.bracket.go
+     26-29 @markup.raw.block.markdown(90) @string.go
+     30-30 @markup.raw.block.markdown(90) @punctuation.bracket.go
+     31-31 @markup.raw.block.markdown(90)
+     32-32 @markup.raw.block.markdown(90) @punctuation.bracket.go
+ 79| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 80| 
+ 81| ## Option lines
+     0-14 @markup.heading.2.markdown
+ 82| 
+ 83| ```{code-cell} python
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-20 @markup.raw.block.markdown(90) @label.markdown
+ 84| :tags: [hide-input]
+     0-0 @markup.raw.block.markdown(90) @punctuation.delimiter.python
+     1-4 @markup.raw.block.markdown(90) @variable.python @type.python
+     5-5 @markup.raw.block.markdown(90) @punctuation.delimiter.python
+     6-6 @markup.raw.block.markdown(90)
+     7-7 @markup.raw.block.markdown(90) @punctuation.bracket.python
+     8-11 @markup.raw.block.markdown(90) @variable.python
+     12-12 @markup.raw.block.markdown(90) @operator.python
+     13-17 @markup.raw.block.markdown(90) @variable.python
+     18-18 @markup.raw.block.markdown(90) @punctuation.bracket.python
+ 85| y = 2
+     0-0 @markup.raw.block.markdown(90) @variable.python
+     1-1 @markup.raw.block.markdown(90)
+     2-2 @markup.raw.block.markdown(90) @operator.python
+     3-3 @markup.raw.block.markdown(90)
+     4-4 @markup.raw.block.markdown(90) @number.python
+ 86| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 87| 
+ 88| ```{code-cell} python
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-20 @markup.raw.block.markdown(90) @label.markdown
+ 89| ---
+     0-2 @markup.raw.block.markdown(90) @operator.python
+ 90| tags: [remove-output]
+     0-3 @markup.raw.block.markdown(90) @variable.python
+     4-4 @markup.raw.block.markdown(90) @punctuation.delimiter.python
+     5-5 @markup.raw.block.markdown(90)
+     6-6 @markup.raw.block.markdown(90) @punctuation.bracket.python
+     7-12 @markup.raw.block.markdown(90) @variable.python
+     13-13 @markup.raw.block.markdown(90) @operator.python
+     14-19 @markup.raw.block.markdown(90) @variable.python
+     20-20 @markup.raw.block.markdown(90) @punctuation.bracket.python
+ 91| ---
+     0-2 @markup.raw.block.markdown(90) @operator.python
+ 92| z = 3
+     0-0 @markup.raw.block.markdown(90) @variable.python
+     1-1 @markup.raw.block.markdown(90)
+     2-2 @markup.raw.block.markdown(90) @operator.python
+     3-3 @markup.raw.block.markdown(90)
+     4-4 @markup.raw.block.markdown(90) @number.python
+ 93| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+ 94| 
+ 95| ## Other code directives
+     0-23 @markup.heading.2.markdown
+ 96| 
+ 97| ```{code-block} python
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-13 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     14-21 @markup.raw.block.markdown(90) @label.markdown
+ 98| import os
+     0-5 @markup.raw.block.markdown(90) @keyword.import.python
+     6-6 @markup.raw.block.markdown(90)
+     7-8 @markup.raw.block.markdown(90) @variable.python @module.python
+ 99| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+100| 
+101| ```{code} javascript
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-7 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     8-19 @markup.raw.block.markdown(90) @label.markdown
+102| let a = 1;
+     0-2 @markup.raw.block.markdown(90) @keyword.javascript
+     3-3 @markup.raw.block.markdown(90)
+     4-4 @markup.raw.block.markdown(90) @variable.javascript
+     5-5 @markup.raw.block.markdown(90)
+     6-6 @markup.raw.block.markdown(90) @operator.javascript
+     7-7 @markup.raw.block.markdown(90)
+     8-8 @markup.raw.block.markdown(90) @number.javascript
+     9-9 @markup.raw.block.markdown(90) @punctuation.delimiter.javascript
+103| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+104| 
+105| ```{sourcecode} bash
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-13 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     14-19 @markup.raw.block.markdown(90) @label.markdown
+106| ls -la
+     0-1 @markup.raw.block.markdown(90) @function.call.bash
+     2-2 @markup.raw.block.markdown(90)
+     3-5 @markup.raw.block.markdown(90) @variable.parameter.bash
+107| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+108| 
+109| ## Math
+     0-6 @markup.heading.2.markdown
+110| 
+111| ```{math}
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-7 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     8-8 @markup.raw.block.markdown(90) @label.markdown
+112| \int_0^1 f(x)\,dx
+     0-3 @markup.raw.block.markdown(90) @markup.math.markdown(95) @function.latex
+     4-4 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+     5-5 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+     6-6 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+     7-12 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+     13-14 @markup.raw.block.markdown(90) @markup.math.markdown(95) @function.latex
+     15-16 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+113| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+114| 
+115| $$
+     0-1 @markup.math.latex
+116| E = mc^2
+     0-1 @markup.math.latex
+     2-2 @markup.math.latex @operator.latex
+     3-5 @markup.math.latex
+     6-6 @markup.math.latex @operator.latex
+     7-7 @markup.math.latex
+117| $$
+     0-1 @markup.math.latex
+118| 
+119| ```latex
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-7 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+120| \frac{a}{b}
+     0-4 @markup.raw.block.markdown(90) @markup.math.markdown(95) @function.latex
+     5-5 @markup.raw.block.markdown(90) @markup.math.markdown(95) @punctuation.bracket.latex
+     6-6 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+     7-8 @markup.raw.block.markdown(90) @markup.math.markdown(95) @punctuation.bracket.latex
+     9-9 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+     10-10 @markup.raw.block.markdown(90) @markup.math.markdown(95) @punctuation.bracket.latex
+121| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+122| 
+123| ```{math}
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-7 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     8-8 @markup.raw.block.markdown(90) @label.markdown
+124| :label: concise-label
+     0-14 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+     15-15 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+     16-20 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+125| \sqrt{\pi}
+     0-4 @markup.raw.block.markdown(90) @markup.math.markdown(95) @function.latex
+     5-5 @markup.raw.block.markdown(90) @markup.math.markdown(95) @punctuation.bracket.latex
+     6-8 @markup.raw.block.markdown(90) @markup.math.markdown(95) @function.latex
+     9-9 @markup.raw.block.markdown(90) @markup.math.markdown(95) @punctuation.bracket.latex
+126| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+127| 
+128| ```{math}
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-7 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     8-8 @markup.raw.block.markdown(90) @label.markdown
+129| ---
+     0-2 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+130| label: system
+     0-12 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+131| nowrap: true
+     0-11 @markup.raw.block.markdown(90) @markup.math.markdown(95)
+132| ---
+     0-2 @markup.raw.block.markdown(90) @markup.math.markdown(95) @operator.latex
+133| $$
+     0-1 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex
+134| \begin{aligned}
+     0-5 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @module.latex
+     6-6 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     7-13 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @label.latex
+     14-14 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+135|   y &= a x + b \\
+     0-1 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex
+     2-3 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     4-4 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.delimiter.latex
+     5-5 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @operator.latex
+     6-6 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex
+     7-10 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     11-11 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @operator.latex
+     12-14 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     15-16 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @function.latex
+136|   \mathbf{A} &= \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}
+     0-1 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     2-8 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @function.latex
+     9-9 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     10-10 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @markup.strong.latex
+     11-11 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     12-12 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     13-13 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.delimiter.latex
+     14-14 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @operator.latex
+     15-15 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex
+     16-21 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @module.latex
+     22-22 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     23-29 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @label.latex
+     30-30 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     31-33 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     34-34 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.delimiter.latex
+     35-37 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     38-39 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @function.latex
+     40-42 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     43-43 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.delimiter.latex
+     44-46 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex
+     47-50 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @module.latex
+     51-51 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     52-58 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @label.latex
+     59-59 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+137| \end{aligned}
+     0-3 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @module.latex
+     4-4 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+     5-11 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @label.latex
+     12-12 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex @markup.math.latex @punctuation.bracket.latex
+138| $$
+     0-1 @markup.raw.block.markdown(90) @markup.math.markdown(95) @markup.math.latex
+139| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+140| 
+141| ## Not code
+     0-10 @markup.heading.2.markdown
+142| 
+143| ```{note}
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-7 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     8-8 @markup.raw.block.markdown(90) @label.markdown
+144| An admonition is not injected.
+     0-29 @markup.raw.block.markdown(90)
+145| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+146| 
+147| ```{code-cell}
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-3 @markup.raw.block.markdown(90) @label.markdown
+     4-12 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+     13-13 @markup.raw.block.markdown(90) @label.markdown
+148| no language given
+     0-16 @markup.raw.block.markdown(90)
+149| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+150| 
+151| ```python
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown
+     3-8 @markup.raw.block.markdown(90) @label.markdown @label.markdown
+152| print("a plain fenced block")
+     0-4 @markup.raw.block.markdown(90) @variable.python @function.call.python @function.builtin.python
+     5-5 @markup.raw.block.markdown(90) @punctuation.bracket.python
+     6-27 @markup.raw.block.markdown(90) @string.python
+     28-28 @markup.raw.block.markdown(90) @punctuation.bracket.python
+153| ```
+     0-2 @markup.raw.block.markdown(90) @markup.raw.block.markdown

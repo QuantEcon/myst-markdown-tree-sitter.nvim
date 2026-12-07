@@ -48,12 +48,19 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/tree-sitter" --version
 
+      # nvim-treesitter at the commit in test/nvim-treesitter.rev: the highlight
+      # snapshots record its queries and the parser revisions it pins.
       - name: Install plenary.nvim and nvim-treesitter
         run: |
-          mkdir -p ~/.local/share/nvim/site/pack/packer/start
-          cd ~/.local/share/nvim/site/pack/packer/start
-          git clone --depth=1 https://github.com/nvim-lua/plenary.nvim.git
-          git clone --depth=1 --branch main https://github.com/nvim-treesitter/nvim-treesitter.git
+          start="$HOME/.local/share/nvim/site/pack/packer/start"
+          mkdir -p "$start"
+          git clone --depth=1 https://github.com/nvim-lua/plenary.nvim.git "$start/plenary.nvim"
+          rev=$(cat test/nvim-treesitter.rev)
+          git init -q "$start/nvim-treesitter"
+          git -C "$start/nvim-treesitter" fetch -q --depth=1 \
+            https://github.com/nvim-treesitter/nvim-treesitter.git "$rev"
+          git -C "$start/nvim-treesitter" checkout -q FETCH_HEAD
+          git -C "$start/nvim-treesitter" log --oneline -1
 
       - name: Install tree-sitter parsers
         run: make install-parsers
