@@ -25,14 +25,9 @@ for _, root in ipairs(dependency_roots) do
   end
 end
 
--- Ensure tree-sitter parsers are available (best-effort in CI)
-local ts_ok, ts_configs = pcall(require, "nvim-treesitter.configs")
-if ts_ok then
-  ts_configs.setup({
-    ensure_installed = { "markdown", "markdown_inline", "python", "lua" },
-    highlight = { enable = true },
-  })
-end
+-- Parsers are installed before the tests run (make install-parsers), not here.
+-- Test helpers live in test/helpers.lua: require("helpers").
+package.path = vim.fn.getcwd() .. "/test/?.lua;" .. package.path
 
 -- Initialise the plugin with default options
 require("myst-markdown").setup()
