@@ -20,13 +20,6 @@
 ;; JavaScript and `tsx` never gets TypeScript. The parser gives the directive
 ;; name without braces as the info string's (language) node.
 ;; Option lines (`:tags:`, `---` blocks) stay part of the injected content.
-((fenced_code_block
-  (info_string
-    (language) @_directive) @injection.language
-  (code_fence_content) @injection.content)
-  (#any-of? @_directive "code-cell" "code-block" "code" "sourcecode")
-  (#lua-match? @injection.language "^{[%w-]+}%s+%S")
-  (#gsub! @injection.language "^{[%w-]+}%s+(%S+).*$" "%1"))
 
 ;; MyST math directive: ```{math}
 ;; Inject LaTeX, as the markdown parser does for $$ blocks.
