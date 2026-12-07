@@ -137,13 +137,9 @@ require('myst-markdown').setup({
 
 ### Manual Commands
 
-For debugging and information, the plugin provides these commands:
+Run `:checkhealth myst-markdown` to check what MyST highlighting depends on: the Neovim version, the markdown and markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's `injections.scm` and `highlights.scm` are among the query files Neovim loads, which code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime files for the `myst` filetype.
 
-- `:MystDebug` - Show comprehensive debugging information about MyST state and tree-sitter queries
-- `:MystStatus` - Quick health check of MyST highlighting status
-- `:MystInfo` - Show plugin version and configuration information
-
-These commands are useful for debugging highlighting issues and verifying MyST functionality.
+`:MystDebug`, `:MystStatus` and `:MystInfo` are deprecated: each now runs `:checkhealth myst-markdown` and prints a deprecation note.
 
 ### Code Cells
 
@@ -216,19 +212,16 @@ require('myst-markdown').setup()
 
 ### Manual Commands
 
-The plugin provides several commands for troubleshooting and manual control:
-
-- `:MystStatus` - Quick health check of MyST highlighting status
-- `:MystDebug` - Detailed debugging information with diagnostic suggestions
+- `:checkhealth myst-markdown` - Check what MyST highlighting depends on
+- `:MystStatus`, `:MystDebug`, `:MystInfo` - Deprecated: each runs `:checkhealth myst-markdown`
 
 ### Troubleshooting
 
 If MyST highlighting is not working:
 
-1. **Run `:MystStatus`** for a quick health check
-2. **For detailed diagnosis, run `:MystDebug`**
-3. Ensure the file contains MyST directives like `{code-cell}` or `{math}`
-4. Verify nvim-treesitter is installed and markdown parser is available
+1. **Run `:checkhealth myst-markdown`** and follow its advice
+2. Ensure the file contains MyST directives like `{code-cell}` or `{math}`
+3. Verify nvim-treesitter is installed and markdown parser is available
 
 **Code-cell highlighting not working?**
 - Check if the language parser is installed: `:TSInstall <language>`

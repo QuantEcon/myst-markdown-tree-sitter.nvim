@@ -135,30 +135,33 @@ Minimal configuration (uses all defaults): ~
 ==============================================================================
 5. COMMANDS                                         *myst-markdown-commands*
 
+                                                    *myst-markdown-health*
+:checkhealth myst-markdown
+    Check what MyST highlighting depends on (see |:checkhealth|). Reports:
+    - the Neovim version and the plugin version
+    - the markdown and markdown_inline parsers
+    - the `myst` -> `markdown` parser mapping
+    - whether this plugin's queries/markdown/injections.scm and
+      highlights.scm are among the query files Neovim loads
+    - which code-cell languages have parsers, and the latex parser for
+      `{math}` blocks, which nvim-treesitter generates with the tree-sitter
+      CLI
+    - other plugins' ftdetect, ftplugin, syntax or indent files for the
+      `myst` filetype
+
+    Use this command when troubleshooting highlighting issues.
+
                                                     *:MystInfo*
 :MystInfo
-    Display plugin information including version and configuration
-    settings. Useful for verifying the plugin is loaded correctly.
+    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
 
                                                     *:MystStatus*
 :MystStatus
-    Quick health check of MyST highlighting status for the current
-    buffer. Shows:
-    - Whether current buffer is a MyST file
-    - Tree-sitter parser status
-    - Highlighting state
+    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
 
                                                     *:MystDebug*
 :MystDebug
-    Comprehensive debugging information including:
-    - Plugin version and configuration
-    - Current buffer filetype and parser
-    - Tree-sitter query availability
-    - Available tree-sitter languages
-    - Detection cache status
-    - Diagnostic suggestions if issues are found
-
-    Use this command when troubleshooting highlighting issues.
+    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
 
 ==============================================================================
 6. USAGE                                               *myst-markdown-usage*
@@ -231,11 +234,10 @@ To see all available parsers:
 
 MyST highlighting not working ~
 
-1. Run |:MystStatus| for a quick health check
-2. Run |:MystDebug| for detailed diagnostics
-3. Verify the file contains MyST directives like `{code-cell}`
-4. Ensure nvim-treesitter is installed and configured
-5. Check markdown parser is installed: `:TSInstall markdown`
+1. Run `:checkhealth myst-markdown` (|myst-markdown-health|)
+2. Verify the file contains MyST directives like `{code-cell}`
+3. Ensure nvim-treesitter is installed and configured
+4. Check markdown parser is installed: `:TSInstall markdown`
 
 Performance issues ~
 
@@ -251,7 +253,7 @@ If experiencing slow file opening or editing:
 <
 
 2. Ensure `cache_enabled = true` (default)
-3. Run |:MystDebug| to check for issues
+3. Run `:checkhealth myst-markdown` to check for issues
 
 No syntax highlighting in code cells ~
 
@@ -287,18 +289,18 @@ If code-cell highlighting doesn't work with lazy.nvim:
 1. Ensure you are using `ft = {"markdown", "myst"}` in your plugin spec
 2. If highlighting is missing, reload the buffer with `:edit` to force
    Tree-sitter to re-read injection queries
-3. Run |:MystDebug| to verify injection queries are loaded
+3. Run `:checkhealth myst-markdown` to verify the query files are loaded
 4. If you have another MyST plugin installed (e.g. `myst-markdown.nvim`
    without `tree-sitter` in the name), remove it
 
 Getting help ~
 
-1. Run |:MystDebug| and include output in issue reports
+1. Run `:checkhealth myst-markdown` and include its output in issue reports
 2. Check existing issues: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues
 3. Create a new issue with:
    - Neovim version (`:version`)
    - Plugin configuration
-   - Output of |:MystDebug|
+   - Output of `:checkhealth myst-markdown`
    - Minimal reproducible example
 
 ==============================================================================
