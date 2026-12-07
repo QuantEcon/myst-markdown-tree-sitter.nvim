@@ -8,4 +8,4 @@ require('myst-markdown').setup()
 -- - Automatically detect MyST files
 -- - Apply syntax highlighting to code-cell directives
 -- - Cache detection results for performance
--- - Provide :MystDebug, :MystStatus, and :MystInfo commands
+-- - Report its setup with :checkhealth myst-markdown

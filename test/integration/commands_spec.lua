@@ -60,11 +60,50 @@ describe("user commands", function()
     end)
   end)
 
-  describe("reports", function()
+  describe("deprecated commands", function()
+    for _, name in ipairs({ "MystDebug", "MystStatus", "MystInfo" }) do
+      it(":" .. name .. " runs :checkhealth myst-markdown and prints a deprecation note", function()
+        local health = require("myst-markdown.health")
+        local check, notify = health.check, vim.notify
+        local checks, notes = 0, {}
+        health.check = function()
+          checks = checks + 1
+          check()
+        end
+        vim.notify = function(msg, level)
+          table.insert(notes, { msg = msg, level = level })
+        end
+        local ok, err = pcall(vim.cmd, name)
+        health.check, vim.notify = check, notify
+
+        assert(ok, err)
+        assert.equals(1, checks)
+        local buf = vim.fn.bufnr("health://")
+        assert.is_true(buf > 0)
+        local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
+        assert.is_truthy(text:find("myst-markdown:", 1, true), text)
+
+        assert.equals(1, #notes)
+        assert.equals(vim.log.levels.WARN, notes[1].level)
+        assert.is_truthy(notes[1].msg:find(":" .. name .. " is deprecated", 1, true))
+        assert.is_truthy(notes[1].msg:find(":checkhealth myst-markdown", 1, true))
+      end)
+    end
+  end)
+
+  describe("reports behind the deprecated commands", function()
     local helpers = require("helpers")
 
-    --- Run an Ex command and return what it printed. The test harness replaces
-    --- print(), so execute() can't capture it.
+    -- The commands now run :checkhealth myst-markdown, so these tests call the
+    -- functions their bodies used to run.
+    local reports = {
+      MystStatus = "status_myst",
+      MystDebug = "debug_myst",
+      MystInfo = "info",
+    }
+
+    --- Run the report a command used to print, and return what it printed. The
+    --- test harness replaces print(), so execute() can't capture it.
     ---@param command string
     ---@return string
     local function output_of(command)
@@ -77,7 +116,7 @@ describe("user commands", function()
         end
         table.insert(out, table.concat(parts, "\t"))
       end
-      local ok, err = pcall(vim.cmd, command)
+      local ok, err = pcall(require("myst-markdown.commands")[reports[command]])
       _G.print = real_print
       if not ok then
         error(err, 0)

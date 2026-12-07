@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A code cell is injected with any installed parser its language names** — for example
   `{code-cell} haskell` when the haskell parser is installed. One injection rule now takes the
   word after the directive as the language, instead of one rule per documented language (#86).
+- **`:checkhealth myst-markdown`** — reports the Neovim version, the markdown and
+  markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's
+  `injections.scm` and `highlights.scm` are among the query files Neovim combines, which
+  code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime
+  files for the `myst` filetype (#92).
 
 ### Fixed
 - **`{code-cell} r`, `c` and `go` are highlighted** — the old per-language rules used a Vim regex
@@ -35,9 +40,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of setting its own `comments` and `commentstring` (#87).
 - **`vim.filetype.match({ filename = "x.md" })` returns `markdown` again** — the detection
   function no longer throws when there is no buffer (#87).
-- **`:MystStatus`, `:MystInfo` and `:MystDebug` report what is running** — they read
-  `vim.treesitter.highlighter.active` instead of creating a parser, recognise nvim-treesitter's
-  `main` branch, and `has_parser()` is false for a parser that is not installed (#87).
 
 ### Changed
 - **Docs, examples and website describe the plugin as it is** — they no longer document the
@@ -45,14 +47,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   claim role support or a pre-installed Python parser, or suggest nvim-treesitter commands that
   its `main` branch lacks (`:TSInstallInfo`). The README has one Configuration and one Commands
   section, a working `{math}` example, `version = "*"` in its install snippet, and a note that the
-  queries apply to every markdown buffer. `:MystDebug` and `:MystInfo` are described by what they
-  print.
+  queries apply to every markdown buffer.
 - **The website shows the version from `lua/myst-markdown/version.lua`**, inserted when it is
   deployed, and has no `og:image` tag pointing to a missing file.
 - **Agent instructions** live in `AGENTS.md`; `CONTRIBUTING.md` describes the current
   architecture and test layout.
 - **CI installs every parser the tests use and fails when a test cannot run**, on Neovim
   stable and nightly with nvim-treesitter's `main` branch (#85).
+
+### Deprecated
+- **`:MystDebug`, `:MystStatus` and `:MystInfo`** — each now runs `:checkhealth myst-markdown`
+  and prints a deprecation note. They will be removed in a later release (#92).
 
 ### Removed
 - **`test/legacy/`** — 47 ad-hoc scripts that no test target ran. `VISUAL_TEST.md` moved to

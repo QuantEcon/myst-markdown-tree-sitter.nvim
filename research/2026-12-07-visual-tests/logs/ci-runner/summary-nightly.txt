@@ -1,0 +1,11 @@
+screen  nightly  intact              pass (exit 0)
+groups  nightly  intact              pass (exit 0)
+pixel   nightly  intact              FAIL (exit 1)
+screen  nightly  no-code-cell-rule   FAIL (exit 1)
+groups  nightly  no-code-cell-rule   FAIL (exit 1)
+pixel   nightly  no-code-cell-rule   FAIL (exit 1)
+screen  nightly  no-latex-math-rule  pass (exit 0)
+groups  nightly  no-latex-math-rule  FAIL (exit 1)
+pixel   nightly  no-latex-math-rule  FAIL (exit 1)
+
+nightly: NVIM v0.13.0-dev-2253+g9ac77ca701

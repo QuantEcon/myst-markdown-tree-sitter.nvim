@@ -1,0 +1,87 @@
+ 1| # Visual fixture
+      0-15 @markup.heading.1.markdown
+ 2| 
+ 3| Plain *markdown* with `code` and a [link](https://example.org).
+      6-6 @markup.italic.markdown_inline @conceal.markdown_inline
+      7-14 @markup.italic.markdown_inline
+      15-15 @markup.italic.markdown_inline @conceal.markdown_inline
+      22-22 @markup.raw.markdown_inline @conceal.markdown_inline
+      23-26 @markup.raw.markdown_inline
+      27-27 @markup.raw.markdown_inline @conceal.markdown_inline
+      35-35 @markup.link.markdown_inline
+      36-39 @markup.link.label.markdown_inline
+      40-41 @markup.link.markdown_inline
+      42-60 @markup.link.markdown_inline @markup.link.url.markdown_inline
+      61-61 @markup.link.markdown_inline
+ 4| 
+ 5| ```{code-cell} python
+      0-2 @markup.raw.block.markdown @markup.raw.block.markdown
+      3-3 @markup.raw.block.markdown @label.markdown
+      4-12 @markup.raw.block.markdown @label.markdown @label.markdown
+      13-20 @markup.raw.block.markdown @label.markdown
+ 6| import numpy as np
+      0-5 @markup.raw.block.markdown @keyword.import.python
+      6-6 @markup.raw.block.markdown
+      7-11 @markup.raw.block.markdown @variable.python @module.python
+      12-12 @markup.raw.block.markdown
+      13-14 @markup.raw.block.markdown @keyword.python @keyword.import.python
+      15-15 @markup.raw.block.markdown
+      16-17 @markup.raw.block.markdown @variable.python @module.python
+ 7| x = np.sum([1, 2])  # total
+      0-0 @markup.raw.block.markdown @variable.python
+      1-1 @markup.raw.block.markdown
+      2-2 @markup.raw.block.markdown @operator.python
+      3-3 @markup.raw.block.markdown
+      4-5 @markup.raw.block.markdown @variable.python
+      6-6 @markup.raw.block.markdown @punctuation.delimiter.python
+      7-9 @markup.raw.block.markdown @variable.python @variable.member.python @function.method.call.python
+      10-11 @markup.raw.block.markdown @punctuation.bracket.python
+      12-12 @markup.raw.block.markdown @number.python
+      13-13 @markup.raw.block.markdown @punctuation.delimiter.python
+      14-14 @markup.raw.block.markdown
+      15-15 @markup.raw.block.markdown @number.python
+      16-17 @markup.raw.block.markdown @punctuation.bracket.python
+      18-19 @markup.raw.block.markdown
+      20-26 @markup.raw.block.markdown @comment.python
+ 8| ```
+      0-2 @markup.raw.block.markdown @markup.raw.block.markdown
+ 9| 
+10| ```{math}
+      0-2 @markup.raw.block.markdown @markup.raw.block.markdown
+      3-3 @markup.raw.block.markdown @label.markdown
+      4-7 @markup.raw.block.markdown @label.markdown @label.markdown
+      8-8 @markup.raw.block.markdown @label.markdown
+11| \int_0^1 f(x)\,dx
+      0-3 @markup.raw.block.markdown @markup.math.markdown @function.latex
+      4-4 @markup.raw.block.markdown @markup.math.markdown @operator.latex
+      5-5 @markup.raw.block.markdown @markup.math.markdown
+      6-6 @markup.raw.block.markdown @markup.math.markdown @operator.latex
+      7-12 @markup.raw.block.markdown @markup.math.markdown
+      13-14 @markup.raw.block.markdown @markup.math.markdown @function.latex
+      15-16 @markup.raw.block.markdown @markup.math.markdown
+12| ```
+      0-2 @markup.raw.block.markdown @markup.raw.block.markdown
+13| 
+14| $$
+      0-1 @markup.math.latex
+15| E = mc^2
+      0-1 @markup.math.latex
+      2-2 @markup.math.latex @operator.latex
+      3-5 @markup.math.latex
+      6-6 @markup.math.latex @operator.latex
+      7-7 @markup.math.latex
+16| $$
+      0-1 @markup.math.latex
+17| 
+18| ```latex
+      0-2 @markup.raw.block.markdown @markup.raw.block.markdown
+      3-7 @markup.raw.block.markdown @label.markdown @label.markdown
+19| \frac{a}{b}
+      0-4 @markup.raw.block.markdown @markup.math.markdown @function.latex
+      5-5 @markup.raw.block.markdown @markup.math.markdown @punctuation.bracket.latex
+      6-6 @markup.raw.block.markdown @markup.math.markdown
+      7-8 @markup.raw.block.markdown @markup.math.markdown @punctuation.bracket.latex
+      9-9 @markup.raw.block.markdown @markup.math.markdown
+      10-10 @markup.raw.block.markdown @markup.math.markdown @punctuation.bracket.latex
+20| ```
+      0-2 @markup.raw.block.markdown @markup.raw.block.markdown

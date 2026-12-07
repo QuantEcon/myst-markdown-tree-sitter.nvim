@@ -167,7 +167,7 @@ end
 
 --- Root directory of this plugin (the one holding lua/, queries/, ...)
 ---@return string
-local function plugin_root()
+function M.plugin_root()
   local source = debug.getinfo(1, "S").source:gsub("^@", "")
   return vim.fn.fnamemodify(source, ":p:h:h:h")
 end
@@ -188,7 +188,7 @@ function M.myst_query_loaded(query_name)
     return false
   end
 
-  local own = vim.fn.resolve(plugin_root() .. "/queries/markdown/" .. query_name .. ".scm")
+  local own = vim.fn.resolve(M.plugin_root() .. "/queries/markdown/" .. query_name .. ".scm")
   for _, file in ipairs(files) do
     if vim.fn.resolve(vim.fn.fnamemodify(file, ":p")) == own then
       return M.ts_get_query("markdown", query_name) ~= nil

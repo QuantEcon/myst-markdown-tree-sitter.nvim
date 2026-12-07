@@ -21,7 +21,8 @@ lua/myst-markdown/
 ├── filetype.lua                  detect_myst() with a cache; FileType markdown -> myst re-check
 ├── highlighting.lua              registers the markdown parser for ft=myst; starts tree-sitter
 ├── languages.lua                 code-cell aliases (python3, ipython, js, sh, ...) -> parser names
-├── commands.lua                  :MystDebug, :MystStatus, :MystInfo
+├── commands.lua                  deprecated :MystDebug, :MystStatus, :MystInfo -> :checkhealth
+├── health.lua                    :checkhealth myst-markdown
 ├── utils.lua                     logging, buffer helpers, version and parser checks
 └── version.lua                   the version string, written nowhere else
 queries/markdown/
@@ -93,7 +94,7 @@ test/
 ├── install_parsers.lua   make install-parsers
 ├── check_parsers.lua     make check-parsers
 ├── unit/                 functions and queries in isolation (detection, config, utils, injections)
-├── integration/          setup, filetype, commands, version, highlighting, code-cell languages
+├── integration/          setup, filetype, commands, health check, version, highlighting, code-cell languages
 ├── fixtures/             markdown files the specs open
 └── VISUAL_TEST.md        a file to open by hand to look at the highlighting
 ```

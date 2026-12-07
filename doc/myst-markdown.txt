@@ -129,37 +129,33 @@ Minimal configuration (uses all defaults): ~
 ==============================================================================
 5. COMMANDS                                         *myst-markdown-commands*
 
+                                                    *myst-markdown-health*
+:checkhealth myst-markdown
+    Check what MyST highlighting depends on (see |:checkhealth|). Reports:
+    - the Neovim version and the plugin version
+    - the markdown and markdown_inline parsers
+    - the `myst` -> `markdown` parser mapping
+    - whether this plugin's queries/markdown/injections.scm and
+      highlights.scm are among the query files Neovim loads
+    - which code-cell languages have parsers, and the latex parser for
+      `{math}` blocks, which nvim-treesitter generates with the tree-sitter
+      CLI
+    - other plugins' ftdetect, ftplugin, syntax or indent files for the
+      `myst` filetype
+
+    Use this command when troubleshooting highlighting issues.
+
                                                     *:MystInfo*
 :MystInfo
-    Display the plugin version, the Neovim version, whether nvim-treesitter
-    is detected and whether the markdown parser loads, then list the
-    commands. Useful for verifying the plugin is loaded correctly.
+    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
 
                                                     *:MystStatus*
 :MystStatus
-    Quick health check of MyST highlighting status for the current
-    buffer. Shows:
-    - Whether current buffer is a MyST file
-    - Tree-sitter parser status
-    - Highlighting state
+    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
 
                                                     *:MystDebug*
 :MystDebug
-    Debugging information for the current buffer:
-    - Its filetype, whether nvim-treesitter is detected and, if so, the
-      buffer's parser language
-    - Whether markdown highlight and injection queries are found
-    - Whether the buffer has a tree-sitter parser, and whether
-      nvim-treesitter has registered a highlighter for it
-    - Suggestions if the buffer has no parser
-    - The `myst` filetype's parser mapping, if nvim-treesitter is detected
-    - Directive lines among the first 10 lines
-    - The `scan_lines` and `cache_enabled` settings and the buffer name
-
-    nvim-treesitter is detected only on its `master` branch, so on `main`
-    these lines report it as unavailable.
-
-    Use this command when troubleshooting highlighting issues.
+    Deprecated: runs |myst-markdown-health| and prints a deprecation note.
 
 ==============================================================================
 6. USAGE                                               *myst-markdown-usage*
@@ -241,10 +237,9 @@ To see every parser Neovim can load:
 
 MyST highlighting not working ~
 
-1. Run |:MystStatus| for a quick health check
-2. Run |:MystDebug| for detailed diagnostics
-3. Verify the file contains MyST directives like `{code-cell}`
-4. Run `:checkhealth vim.treesitter` and check that the markdown and
+1. Run `:checkhealth myst-markdown` (|myst-markdown-health|)
+2. Verify the file contains MyST directives like `{code-cell}`
+3. Run `:checkhealth vim.treesitter` and check that the markdown and
    markdown_inline parsers are listed; if not, install them with
    `:TSInstall markdown markdown_inline`
 
@@ -262,7 +257,7 @@ If experiencing slow file opening or editing:
 <
 
 2. Ensure `cache_enabled = true` (default)
-3. Run |:MystDebug| to check for issues
+3. Run `:checkhealth myst-markdown` to check for issues
 
 No syntax highlighting in code cells ~
 
@@ -291,7 +286,8 @@ If experiencing conflicts:
    markdown plugins by listing them in the `dependencies` field or placing
    its spec after theirs in your plugin list
 3. Check for duplicate filetype detections or markdown Tree-sitter query
-   overrides in other plugins
+   overrides in other plugins: `:checkhealth myst-markdown` lists other
+   plugins' runtime files for `myst` and the markdown query files in use
 
 Lazy loading issues ~
 
@@ -300,18 +296,18 @@ If code-cell highlighting doesn't work with lazy.nvim:
 1. Ensure you are using `ft = {"markdown", "myst"}` in your plugin spec
 2. If highlighting is missing, reload the buffer with `:edit` to force
    Tree-sitter to re-read injection queries
-3. Run |:MystDebug| to verify injection queries are loaded
+3. Run `:checkhealth myst-markdown` to verify the query files are loaded
 4. If you have another MyST plugin installed (e.g. `myst-markdown.nvim`
    without `tree-sitter` in the name), remove it
 
 Getting help ~
 
-1. Run |:MystDebug| and include output in issue reports
+1. Run `:checkhealth myst-markdown` and include its output in issue reports
 2. Check existing issues: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues
 3. Create a new issue with:
    - Neovim version (`:version`)
    - Plugin configuration
-   - Output of |:MystDebug|
+   - Output of `:checkhealth myst-markdown`
    - Minimal reproducible example
 
 ==============================================================================
