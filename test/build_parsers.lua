@@ -9,9 +9,11 @@
 -- at the revision its lua/nvim-treesitter/parsers.lua pins and built with the
 -- tree-sitter CLI, as nvim-treesitter's installer does, into
 -- stdpath("data")/site/parser/, with the revision in .../site/parser-info/ and
--- the queries linked from runtime/queries/ into .../site/queries/. With
--- --clean, a parser loads only if Neovim ships it; those are left to Neovim.
--- Parsers already built at their pinned revision are kept.
+-- the queries linked from runtime/queries/ into .../site/queries/. Parsers
+-- Neovim ships (in its lib/nvim/parser/) are left to Neovim, and the script
+-- stops if the data directory holds a parser or queries that would replace
+-- them, as `make install-parsers` leaves there: --clean hides that directory,
+-- the tests don't. Parsers already built at their pinned revision are kept.
 --
 -- Needs git, the tree-sitter CLI and a C compiler. Exits non-zero on failure.
 
@@ -48,13 +50,6 @@ local function run(cmd, opts)
   if r.code ~= 0 then
     fail(("`%s` failed:\n%s%s"):format(table.concat(cmd, " "), r.stdout or "", r.stderr or ""))
   end
-end
-
---- Whether Neovim ships the parser for `lang` (with --clean, only those load).
----@param lang string
----@return boolean
-local function shipped(lang)
-  return (pcall(vim.treesitter.language.inspect, lang))
 end
 
 --- Link site/queries/<name> to nvim-treesitter's runtime/queries/<name>.
@@ -104,7 +99,7 @@ end
 
 -- Parsers to build, and the query-only languages their queries inherit from
 -- (`requires` without install_info, such as ecma and jsx).
-local to_build, query_only, seen = {}, {}, {}
+local to_build, query_only, seen, replaced = {}, {}, {}, {}
 local function add(lang)
   if seen[lang] then
     return
@@ -114,10 +109,12 @@ local function add(lang)
   if not spec then
     fail("nvim-treesitter does not know " .. lang)
   end
+  local shipped = spec.install_info and helpers.neovim_parser(lang)
   if not spec.install_info then
     table.insert(query_only, lang)
-  elseif shipped(lang) then
-    say(("ship  %s (Neovim's own)"):format(lang))
+  elseif shipped then
+    vim.list_extend(replaced, helpers.shipped_mismatches(lang, shipped))
+    say(("ship  %s (Neovim's own, %s)"):format(lang, shipped))
     return
   else
     table.insert(to_build, lang)
@@ -128,6 +125,9 @@ local function add(lang)
 end
 for _, lang in ipairs(helpers.parsers) do
   add(lang)
+end
+if #replaced > 0 then
+  fail(table.concat(replaced, "\n"))
 end
 
 vim.fn.mkdir(site .. "/parser", "p")

@@ -111,6 +111,17 @@ make build-parsers     # needs git, the tree-sitter CLI and a C compiler
 make check-parsers
 ```
 
+Nothing in the data directory (`stdpath("data")`, usually `~/.local/share/nvim`) may replace
+Neovim's own parsers and queries: the tests load what is there first. `make install-parsers`
+puts nvim-treesitter's markdown, markdown_inline and C parsers and queries there, so if you
+also run the tests on Neovim 0.12, give 0.11 a data directory of its own;
+`make build-parsers` and `make check-parsers` name any file that would replace Neovim's.
+`test/minimal_init.lua` still finds plenary.nvim in `~/.local/share/nvim`:
+
+```bash
+export XDG_DATA_HOME=~/.local/share/nvim-0.11-tests
+```
+
 ## Tests
 
 ```bash
