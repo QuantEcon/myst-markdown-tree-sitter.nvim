@@ -22,6 +22,7 @@ describe("config module", function()
       assert.is_false(d.debug)
       assert.is_number(d.detection.scan_lines)
       assert.are.equal(50, d.detection.scan_lines)
+      assert.are.equal("myst", d.filetype)
     end)
 
     it("has no performance or highlighting options", function()
@@ -108,6 +109,21 @@ describe("config module", function()
       assert.is_false(ok)
       assert.truthy(err:match("debug"))
     end)
+
+    it('accepts filetype "myst" and "markdown"', function()
+      for _, value in ipairs({ "myst", "markdown" }) do
+        local ok, err = config.validate({ filetype = value })
+        assert.is_true(ok, err)
+      end
+    end)
+
+    for _, bad in ipairs({ "rst", "Markdown", "", true, false, 1, {} }) do
+      it("rejects filetype = " .. vim.inspect(bad), function()
+        local ok, err = config.validate({ filetype = bad })
+        assert.is_false(ok)
+        assert.are.equal('filetype must be "myst" or "markdown"', err)
+      end)
+    end
 
     it("should reject non-positive scan_lines", function()
       local ok, err = config.validate({ detection = { scan_lines = 0 } })

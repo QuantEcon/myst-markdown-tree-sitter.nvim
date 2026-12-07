@@ -1,8 +1,10 @@
 --- Health check: `:checkhealth myst-markdown`.
 --- Reports what MyST highlighting depends on: the Neovim version, the markdown
---- parsers, the myst -> markdown parser mapping, this plugin's query files, the
---- code-cell language parsers, and other plugins' runtime files for `myst`.
+--- parsers, the myst -> markdown parser mapping and the filetype MyST files get,
+--- this plugin's query files, the code-cell language parsers, and other
+--- plugins' runtime files for `myst`.
 local M = {}
+local config = require("myst-markdown.config")
 local utils = require("myst-markdown.utils")
 
 --- Parsers for the documented languages of `{code-cell}` and the other code
@@ -195,6 +197,15 @@ local function check_parsers()
         .. " setup()",
       "Check that nothing registers another parser for `myst` afterwards",
     })
+  end
+
+  if config.get_value("filetype") == "markdown" then
+    report(
+      "info",
+      "MyST files keep the `markdown` filetype, with `vim.b.myst` set (`filetype` option)"
+    )
+  else
+    report("info", "MyST files get the `myst` filetype (`filetype` option)")
   end
 end
 

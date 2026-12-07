@@ -5,6 +5,10 @@ require('myst-markdown').setup({
   -- Show verbose debug messages
   debug = false,  -- Default: false
 
+  -- The filetype MyST files get: "myst", or "markdown" to keep markdown's for
+  -- tools that only know markdown (vim.b.myst marks MyST buffers either way)
+  filetype = "myst",  -- Default: "myst"
+
   -- Filetype detection settings, read each time a markdown file opens
   detection = {
     -- Number of lines, from the top of the file, to scan for MyST patterns

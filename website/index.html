@@ -258,6 +258,11 @@
               <td>Enable verbose debug logging</td>
             </tr>
             <tr>
+              <td><code>filetype</code></td>
+              <td><code>"myst"</code></td>
+              <td>The filetype MyST files get. <code>"markdown"</code> keeps markdown's, for LSP servers and tools that only know markdown; <code>vim.b.myst</code> is set on MyST buffers either way. A file that isn't MyST gets <code>g:filetype_md</code> if it is set, as in Neovim's own detection.</td>
+            </tr>
+            <tr>
               <td><code>detection.scan_lines</code></td>
               <td><code>50</code></td>
               <td>Lines to scan, from the top of a markdown file, for MyST patterns</td>

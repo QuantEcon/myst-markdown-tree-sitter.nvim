@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A `detection.patterns` key set to `false` turns that default pattern off**, for example
   `colon_directive = false`. `true` or another value that isn't a string is still an error
   (#91).
+- **`filetype` option: `"markdown"` keeps the markdown filetype on MyST files**, for LSP servers,
+  linters and other tools that only know markdown; the default, `"myst"`, gives them the `myst`
+  filetype as before. With either value, detection sets `vim.b.myst = true` on a MyST buffer and
+  removes it when the buffer is detected again and isn't MyST. `:checkhealth myst-markdown` says
+  which filetype MyST files get (#91).
+- **A markdown file that isn't MyST gets `g:filetype_md` when it is set**, as in Neovim's own
+  detection, for every markdown extension (#91).
 
 ### Changed
 - **Breaking: Neovim 0.11 or later is required.** On older versions `setup()` stops with an

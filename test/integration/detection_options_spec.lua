@@ -4,6 +4,7 @@
 
 local myst = require("myst-markdown")
 local config = require("myst-markdown.config")
+local helpers = require("helpers")
 
 --- Write `lines` to a new temporary file with extension `ext` and return its path.
 ---@param lines string[]
@@ -55,6 +56,12 @@ local function directive_on_line(directive, n)
   return lines
 end
 
+--- Lines of a small MyST file.
+---@return string[]
+local function cell_lines()
+  return { "```{code-cell} python", "x = 1", "```" }
+end
+
 --- Capture vim.notify calls made by `fn`.
 ---@param fn function
 ---@return { msg: string, level: integer }[]
@@ -99,6 +106,7 @@ end
 
 describe("detection options", function()
   after_each(function()
+    vim.g.filetype_md = nil
     myst.setup()
     vim.cmd("silent! %bwipeout!")
   end)
@@ -370,6 +378,135 @@ return { filetype = vim.bo.filetype, errmsg = vim.v.errmsg }
         vim.fn.delete(path)
       end)
     end
+  end)
+
+  describe("filetype option", function()
+    local cell = { "# Lecture", "", "```{code-cell} python", "def f(x):", "    return x", "```" }
+
+    it("gives MyST files the myst filetype by default, with vim.b.myst set", function()
+      local path = temp_file(cell)
+      assert.equals("myst", filetype_on_edit(path))
+      assert.is_true(vim.b.myst)
+      vim.fn.delete(path)
+
+      path = temp_file({ "# Plain", "", "```python", "x = 1", "```" })
+      assert.equals("markdown", filetype_on_edit(path))
+      assert.is_nil(vim.b.myst)
+      vim.fn.delete(path)
+    end)
+
+    it('keeps the markdown filetype with filetype = "markdown", and sets vim.b.myst', function()
+      myst.setup({ filetype = "markdown" })
+      local path = temp_file(cell)
+      assert.equals("markdown", filetype_on_edit(path))
+      assert.is_true(vim.b.myst)
+      vim.fn.delete(path)
+
+      path = temp_file({ "# Plain" })
+      assert.equals("markdown", filetype_on_edit(path))
+      assert.is_nil(vim.b.myst)
+      vim.fn.delete(path)
+
+      -- Read when the file opens, like the detection options
+      myst.setup()
+      assert.equals("myst", detected(cell))
+    end)
+
+    it("clears vim.b.myst when a buffer is detected again and is no longer MyST", function()
+      for _, value in ipairs({ "myst", "markdown" }) do
+        myst.setup({ filetype = value })
+        local path = temp_file(cell)
+        filetype_on_edit(path)
+        assert.is_true(vim.b.myst, value)
+        vim.fn.writefile({ "# Plain now" }, path)
+        vim.cmd("edit!")
+        assert.equals("markdown", vim.bo.filetype, value)
+        assert.is_nil(vim.b.myst, value)
+        vim.fn.delete(path)
+      end
+    end)
+
+    it('highlights code cells under filetype = "markdown"', function()
+      if not helpers.require_parser("python") then
+        return
+      end
+      myst.setup({ filetype = "markdown" })
+      local path = temp_file(cell)
+      assert.equals("markdown", filetype_on_edit(path))
+      local buf = vim.api.nvim_get_current_buf()
+      -- From Neovim 0.12 markdown's ftplugin starts tree-sitter; on 0.11, as for any
+      -- markdown buffer, the user's own setup does (nvim-treesitter's highlight module).
+      if not vim.treesitter.highlighter.active[buf] then
+        vim.treesitter.start(buf, "markdown")
+      end
+      vim.treesitter.get_parser(buf):parse(true)
+      -- "def" on line 4
+      local langs = {}
+      for _, capture in ipairs(vim.treesitter.get_captures_at_pos(buf, 3, 0)) do
+        langs[capture.lang] = true
+      end
+      assert.is_true(langs.python == true, vim.inspect(langs))
+      vim.fn.delete(path)
+    end)
+
+    it('is an error unless "myst" or "markdown", and files still open', function()
+      for _, bad in ipairs({ "rst", "MyST", true, 1 }) do
+        local notes = notifications(function()
+          myst.setup({ filetype = bad, detection = { scan_lines = 3 } })
+        end)
+        assert.equals(1, #notes, vim.inspect(notes))
+        assert.equals(vim.log.levels.ERROR, notes[1].level)
+        assert.is_truthy(notes[1].msg:find('filetype must be "myst" or "markdown"', 1, true))
+        -- None of the options applied
+        assert.equals(50, config.get_value("detection.scan_lines"))
+        assert.equals("myst", config.get_value("filetype"))
+        assert.equals("myst", detected(cell))
+      end
+    end)
+  end)
+
+  describe("g:filetype_md", function()
+    it("is the filetype of a markdown file that isn't MyST, in every extension", function()
+      vim.g.filetype_md = "pandoc"
+      for _, ext in ipairs({ "md", "markdown", "mdown", "mdwn", "mkd", "mkdn" }) do
+        assert.equals("pandoc", detected({ "# Title" }, "file." .. ext), ext)
+        assert.equals("myst", detected(cell_lines(), "file." .. ext), ext)
+      end
+      -- A lookup without a buffer, as in Neovim's own detection
+      assert.equals("pandoc", vim.filetype.match({ filename = "x.md" }))
+    end)
+
+    it('leaves MyST files markdown under filetype = "markdown"', function()
+      vim.g.filetype_md = "pandoc"
+      myst.setup({ filetype = "markdown" })
+      assert.equals("markdown", detected(cell_lines()))
+      assert.equals("pandoc", detected({ "# Title" }))
+    end)
+
+    it("is not used when unset", function()
+      assert.is_nil(vim.g.filetype_md)
+      assert.equals("markdown", detected({ "# Title" }))
+      assert.equals("markdown", vim.filetype.match({ filename = "x.md" }))
+    end)
+
+    it("is used when the plugin's modules are not on 'runtimepath'", function()
+      local path = temp_file({ "```{code-cell} python", "x = 1", "```" })
+      local state = in_new_neovim(
+        string.format(
+          [[
+vim.g.filetype_md = "pandoc"
+vim.cmd.source(%q)
+vim.cmd.edit(%q)
+return { filetype = vim.bo.filetype }
+]],
+          vim.fn.getcwd() .. "/ftdetect/myst.lua",
+          path
+        ),
+        false
+      )
+      vim.fn.delete(path)
+      assert.same({ filetype = "pandoc" }, state)
+    end)
   end)
 
   describe("no re-check and no cache", function()

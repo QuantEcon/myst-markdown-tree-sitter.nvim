@@ -247,6 +247,18 @@ describe("health check", function()
       expect(r, "Parsers", "ok", "`myst` filetype uses the markdown parser")
     end)
 
+    it("says which filetype MyST files get, from the filetype option", function()
+      local config = require("myst-markdown.config")
+      expect(run_check(), "Parsers", "info", "MyST files get the `myst` filetype")
+      set(config, "config", vim.tbl_extend("force", config.get(), { filetype = "markdown" }))
+      expect(
+        run_check(),
+        "Parsers",
+        "info",
+        "MyST files keep the `markdown` filetype, with `vim.b.myst` set"
+      )
+    end)
+
     it("is an error when myst is mapped to another parser", function()
       vim.treesitter.language.register("myst_test_other", "myst")
       table.insert(undo, function()
