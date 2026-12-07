@@ -45,7 +45,8 @@ MyST Documentation: https://mystmd.org/
 
 - Neovim 0.11 or later. It ships the markdown and markdown_inline parsers
   this plugin uses, and the C parser. On older versions the plugin does
-  nothing, and `setup()` reports an error.
+  nothing, and `setup()` reports an error. On 0.9 or 0.10, install v0.6.0:
+  with lazy.nvim, `tag = "v0.6.0"` in place of `version = "*"`.
 - Optional: parsers for the code-cell languages you use that Neovim doesn't
   ship, and `latex` for `{math}` blocks (|myst-markdown-languages|). With
   nvim-treesitter (its `master` branch on Neovim 0.11), recommended (the
