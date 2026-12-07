@@ -170,7 +170,8 @@ own setup) and how to check it by hand.
 ### Bumping nvim-treesitter
 
 `test/nvim-treesitter.rev` holds the full hash of the nvim-treesitter commit the tests and CI
-use. Change it on purpose, in a pull request of its own:
+use. Bump it before each release ("Releasing" below), and when a task needs a newer query or
+parser. Change it on purpose, in a pull request of its own:
 
 1. Write the new commit's full hash in `test/nvim-treesitter.rev`.
    `git ls-remote https://github.com/nvim-treesitter/nvim-treesitter.git refs/heads/main`
@@ -208,10 +209,13 @@ make lint
 
 ## Releasing
 
-1. Set the new version in `lua/myst-markdown/version.lua`, the only place it is written.
-2. Move the `[Unreleased]` entries in CHANGELOG.md under a heading for the new version.
-3. Merge to `main`. The website workflow (`.github/workflows/deploy-website.yml`) redeploys
+1. Bump nvim-treesitter to its current `main` ("Bumping nvim-treesitter"), in a pull request
+   merged before the release one, so the release is tested against the queries and parsers
+   users install. Skip this if `test/nvim-treesitter.rev` already holds `main`'s hash.
+2. Set the new version in `lua/myst-markdown/version.lua`, the only place it is written.
+3. Move the `[Unreleased]` entries in CHANGELOG.md under a heading for the new version.
+4. Merge to `main`. The website workflow (`.github/workflows/deploy-website.yml`) redeploys
    when `version.lua` changes and replaces the `{{VERSION}}` placeholder in
    `website/index.html` with the new version.
-4. Tag the merge commit `vX.Y.Z` and publish a GitHub release. The README's
+5. Tag the merge commit `vX.Y.Z` and publish a GitHub release. The README's
    `version = "*"` snippets then install it.
