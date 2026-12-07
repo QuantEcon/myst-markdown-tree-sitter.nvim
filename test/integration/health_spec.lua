@@ -194,7 +194,7 @@ describe("health check", function()
   end)
 
   describe("Neovim version", function()
-    it("is ok from 0.10 and reports the plugin version", function()
+    it("is ok from 0.11 and reports the plugin version", function()
       local r = run_check()
       local v = vim.version()
       expect(r, "Versions", "ok", ("Neovim %d.%d.%d"):format(v.major, v.minor, v.patch))
@@ -205,7 +205,7 @@ describe("health check", function()
     for _, case in ipairs({
       { branch = "main", text = "nvim-treesitter: main branch" },
       { branch = "master", text = "nvim-treesitter: master branch" },
-      { branch = nil, text = "nvim-treesitter: not installed" },
+      { branch = nil, text = "nvim-treesitter: not found (optional)" },
     }) do
       it("reports " .. case.text, function()
         helpers.with_treesitter_branch(case.branch, function()
@@ -214,19 +214,13 @@ describe("health check", function()
       end)
     end
 
-    it("warns on 0.9, where code-cell aliases and {math} styling need 0.10", function()
-      with_version(0, 9, 5)
+    it("is an error before 0.11, and then the other checks don't run", function()
+      with_version(0, 10, 4)
       local r = run_check()
-      expect(r, "Versions", "warn", "Neovim 0.9.5")
-      expect(r, "Versions", "warn", "`ipython3`")
-      expect(r, "Versions", "warn", "@markup.math")
-    end)
-
-    it("is an error before 0.9, which cannot run the injection queries", function()
-      with_version(0, 8, 3)
-      local r = run_check()
-      expect(r, "Versions", "error", "Neovim 0.8.3")
-      expect(r, "Versions", "error", "need Neovim 0.9")
+      local e = expect(r, "Versions", "error", "Neovim 0.10.4")
+      assert.is_truthy(e.msg:find("needs Neovim 0.11 or later", 1, true), e.msg)
+      assert.equals(0, count(r, "Versions", "ok"))
+      assert.same({ "Versions" }, vim.tbl_keys(r))
     end)
   end)
 
@@ -399,43 +393,6 @@ describe("health check", function()
       expect(r, "Filetype", "ok", "No other plugin has")
       local i = expect(r, "Filetype", "info", "Your config has runtime files")
       assert.is_truthy(i.msg:find(dir .. "/after/ftplugin/myst.lua", 1, true), i.msg)
-    end)
-  end)
-
-  describe("on older Neovim", function()
-    it("reports with vim.health.report_* before 0.10", function()
-      local calls = {}
-      local old = {}
-      for _, kind in ipairs({ "start", "ok", "info", "warn", "error" }) do
-        old["report_" .. kind] = function(msg)
-          table.insert(calls, kind .. ": " .. msg)
-        end
-      end
-      set(vim, "health", old)
-      health.check()
-      assert.is_true(vim.tbl_contains(calls, "start: Parsers"), vim.inspect(calls))
-      assert.is_true(vim.tbl_contains(calls, "ok: markdown parser"), vim.inspect(calls))
-    end)
-
-    it("uses the 0.8 names of the tree-sitter functions", function()
-      local language, query = vim.treesitter.language, vim.treesitter.query
-      local inspect = language.inspect
-      set(language, "require_language", function(lang)
-        inspect(lang)
-        return true
-      end)
-      set(language, "inspect", nil)
-      set(language, "get_lang", nil)
-      set(query, "get_query_files", query.get_files)
-      set(query, "get_files", nil)
-      -- Neovim 0.8 maps filetypes to parsers in nvim-treesitter's table
-      set(package.loaded, "nvim-treesitter.parsers", {
-        filetype_to_parsername = { myst = "markdown" },
-      })
-      local r = run_check()
-      expect(r, "Parsers", "ok", "markdown parser")
-      expect(r, "Parsers", "ok", "`myst` filetype uses the markdown parser")
-      expect(r, "Query files", "ok", "injections.scm is loaded")
     end)
   end)
 end)

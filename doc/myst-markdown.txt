@@ -41,23 +41,13 @@ MyST Documentation: https://mystmd.org/
 ==============================================================================
 2. REQUIREMENTS                                 *myst-markdown-requirements*
 
-- Neovim 0.9 or later; 0.10 or later recommended. On 0.9, code-cell
-  aliases such as `ipython3` and `js` don't resolve to their parsers, and
-  `{math}` blocks get no default math colour.
-- The markdown and markdown_inline tree-sitter parsers. Neovim 0.10 and
-  later ship them.
-- nvim-treesitter (https://github.com/nvim-treesitter/nvim-treesitter),
-  optional on Neovim 0.10 and later. Use it, or another way to install
-  parsers, on 0.9 for the markdown parsers, and on any version for the
-  parsers code cells use, such as python.
-
-On Neovim 0.9, install the markdown parsers, e.g. with nvim-treesitter:
->
-    :TSInstall markdown markdown_inline
-<
-
-Recommended, for code-cell and `{math}` highlighting (the latex parser
-needs the tree-sitter CLI):
+- Neovim 0.11 or later. It ships the markdown and markdown_inline parsers
+  this plugin uses, and the C parser. On older versions the plugin does
+  nothing, and `setup()` reports an error.
+- Optional: parsers for the code-cell languages you use that Neovim doesn't
+  ship, and `latex` for `{math}` blocks (|myst-markdown-languages|). With
+  nvim-treesitter (its `master` branch on Neovim 0.11), recommended (the
+  latex parser needs the tree-sitter CLI):
 >
     :TSInstall python latex
 <
@@ -65,13 +55,17 @@ needs the tree-sitter CLI):
 ==============================================================================
 3. INSTALLATION                                 *myst-markdown-installation*
 
+nvim-treesitter is optional. Neovim 0.11 and later ship the markdown parsers
+this plugin needs; you need nvim-treesitter
+(https://github.com/nvim-treesitter/nvim-treesitter), or another way to
+install parsers, only for code-cell languages Neovim doesn't ship, such as
+`python`, and for `latex` in `{math}` blocks.
+
 Using lazy.nvim ~
 >lua
     {
       'QuantEcon/myst-markdown-tree-sitter.nvim',
       version = "*",  -- latest release
-      -- nvim-treesitter is optional on Neovim 0.10+
-      dependencies = {'nvim-treesitter/nvim-treesitter'},
       ft = {"markdown", "myst"},
       config = function()
         require('myst-markdown').setup()
@@ -83,8 +77,6 @@ Using packer.nvim ~
 >lua
     use {
       'QuantEcon/myst-markdown-tree-sitter.nvim',
-      -- nvim-treesitter is optional on Neovim 0.10+
-      requires = {'nvim-treesitter/nvim-treesitter'},
       config = function()
         require('myst-markdown').setup()
       end
@@ -93,8 +85,6 @@ Using packer.nvim ~
 
 Using vim-plug ~
 >vim
-    " nvim-treesitter is optional on Neovim 0.10+
-    Plug 'nvim-treesitter/nvim-treesitter'
     Plug 'QuantEcon/myst-markdown-tree-sitter.nvim'
 <
 
@@ -181,7 +171,7 @@ Minimal configuration (uses all defaults): ~
                                                     *myst-markdown-health*
 :checkhealth myst-markdown
     Check what MyST highlighting depends on (see |:checkhealth|). Reports:
-    - the Neovim version and the plugin version
+    - the Neovim version (an error below 0.11) and the plugin version
     - the markdown and markdown_inline parsers
     - the `myst` -> `markdown` parser mapping
     - whether this plugin's queries/markdown/injections.scm and
@@ -285,15 +275,15 @@ the documented languages and their aliases:
   • Bash (bash, sh)
   • R (r)
   • Julia (julia)
-  • C (c)
+  • C (c), whose parser ships with Neovim
   • C++ (cpp)
   • Rust (rust)
   • Go (go)
 
 `{math}` blocks use the latex parser.
 
-A block is highlighted only if its parser is installed. Neovim ships the c
-parser (and the markdown parsers from 0.10); install the others, e.g. with
+A block is highlighted only if its parser is installed. Neovim ships the
+markdown parsers and the c parser; install the others, e.g. with
 nvim-treesitter (the latex parser needs the tree-sitter CLI):
 >
     :TSInstall <language>
@@ -314,8 +304,9 @@ MyST highlighting not working ~
 1. Run `:checkhealth myst-markdown` (|myst-markdown-health|)
 2. Verify the file contains MyST directives like `{code-cell}`
 3. Run `:checkhealth vim.treesitter` and check that the markdown and
-   markdown_inline parsers are listed; if not, install them with
-   `:TSInstall markdown markdown_inline`
+   markdown_inline parsers are listed. Neovim ships them, but some
+   distribution packages leave them out: then install them, e.g. with
+   nvim-treesitter's `:TSInstall markdown markdown_inline`
 
 No syntax highlighting in code cells ~
 

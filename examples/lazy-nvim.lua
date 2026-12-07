@@ -1,5 +1,10 @@
 -- Complete lazy.nvim Plugin Specification
 -- Copy this to your lazy.nvim plugin configuration
+--
+-- nvim-treesitter is optional. Neovim 0.11 and later ship the markdown parsers
+-- this plugin needs; you need nvim-treesitter, or another way to install
+-- parsers, only for code-cell languages Neovim doesn't ship, such as `python`,
+-- and for `latex` in `{math}` blocks.
 
 return {
   'QuantEcon/myst-markdown-tree-sitter.nvim',
@@ -7,12 +12,6 @@ return {
   -- Install the latest release
   version = "*",
 
-  -- Optional on Neovim 0.10+, which ships the markdown parsers; installs
-  -- the parsers code cells use, such as python (:TSInstall python)
-  dependencies = {
-    'nvim-treesitter/nvim-treesitter',
-  },
-  
   -- Lazy load only for markdown and myst files
   ft = { "markdown", "myst" },
   
@@ -43,7 +42,6 @@ return {
 --   {
 --     'QuantEcon/myst-markdown-tree-sitter.nvim',
 --     version = "*",
---     dependencies = { 'nvim-treesitter/nvim-treesitter' }, -- optional on Neovim 0.10+
 --     ft = { "markdown", "myst" },
 --     config = function()
 --       require('myst-markdown').setup()

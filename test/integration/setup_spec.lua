@@ -73,7 +73,79 @@ describe("plugin setup", function()
       local utils = require("myst-markdown.utils")
       assert.is_function(utils.has_treesitter)
       assert.is_function(utils.has_parser)
-      assert.is_function(utils.ts_get_query)
+    end)
+  end)
+
+  describe("on Neovim older than 0.11", function()
+    --- Call setup(opts) with has("nvim-x.y.z") answering as Neovim 0.10.4
+    --- would, and return what it notified.
+    local function setup_on_0_10(opts)
+      local has, version, notify = vim.fn.has, vim.version, vim.notify
+      local notes = {}
+      vim.fn.has = function(feature)
+        local minor = feature:match("^nvim%-0%.(%d+)")
+        if minor then
+          return tonumber(minor) <= 10 and 1 or 0
+        end
+        return has(feature)
+      end
+      vim.version = setmetatable({}, {
+        __index = version,
+        __call = function()
+          return { major = 0, minor = 10, patch = 4 }
+        end,
+      })
+      vim.notify = function(msg, level)
+        table.insert(notes, { msg = msg, level = level })
+      end
+      local ok, err = pcall(require("myst-markdown").setup, opts)
+      vim.fn.has, vim.version, vim.notify = has, version, notify
+      assert(ok, err)
+      return notes
+    end
+
+    it("setup() stops with an error naming 0.11", function()
+      local notes = setup_on_0_10()
+      assert.equals(1, #notes)
+      assert.equals(vim.log.levels.ERROR, notes[1].level)
+      assert.is_truthy(notes[1].msg:find("needs Neovim 0.11 or later", 1, true), notes[1].msg)
+      assert.is_truthy(notes[1].msg:find("0.10.4", 1, true), notes[1].msg)
+    end)
+
+    it("setup() sets up nothing", function()
+      local config = require("myst-markdown.config")
+      -- Remove what minimal_init.lua's setup() made, to see whether it comes back
+      vim.api.nvim_create_augroup("MystMarkdownFiletype", { clear = true })
+      vim.api.nvim_create_augroup("MystMarkdownHighlighting", { clear = true })
+      vim.api.nvim_del_user_command("MystInfo")
+
+      setup_on_0_10({ detection = { scan_lines = 7 } })
+      local scan_lines = config.get_value("detection.scan_lines")
+      local filetype_autocmds = #vim.api.nvim_get_autocmds({ group = "MystMarkdownFiletype" })
+      local highlight_autocmds = #vim.api.nvim_get_autocmds({ group = "MystMarkdownHighlighting" })
+      local info = vim.api.nvim_get_commands({}).MystInfo
+
+      -- Back to the state minimal_init.lua set up
+      require("myst-markdown").setup()
+      assert.equals(50, scan_lines)
+      assert.equals(0, filetype_autocmds)
+      assert.equals(0, highlight_autocmds)
+      assert.is_nil(info)
+    end)
+  end)
+
+  describe("nvim-treesitter", function()
+    it("is required by no module under lua/", function()
+      local root = require("myst-markdown.utils").plugin_root()
+      local files = vim.fn.globpath(root, "lua/**/*.lua", false, true)
+      assert.is_true(#files > 0)
+      for _, path in ipairs(files) do
+        local text = table.concat(vim.fn.readfile(path), "\n")
+        assert.is_falsy(
+          text:find("require%s*%(?%s*[\"']nvim%-treesitter"),
+          path .. " requires an nvim-treesitter module"
+        )
+      end
     end)
   end)
 

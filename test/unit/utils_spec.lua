@@ -85,31 +85,17 @@ describe("utils module", function()
   -- check_version
   -- ----------------------------------------------------------------
   describe("check_version", function()
-    it("should pass for version 0.8.0 (minimum)", function()
-      assert.is_true(utils.check_version(0, 8, 0))
+    it("should pass for version 0.11.0 (minimum)", function()
+      assert.is_true(utils.check_version(0, 11, 0))
     end)
 
     it("should pass for version 0.1.0 (very old)", function()
       assert.is_true(utils.check_version(0, 1, 0))
     end)
-  end)
 
-  -- ----------------------------------------------------------------
-  -- ts_get_query
-  -- ----------------------------------------------------------------
-  describe("ts_get_query", function()
-    it("should return nil for a non-existent language", function()
-      local q = utils.ts_get_query("nonexistent_lang_xyz", "highlights")
-      assert.is_nil(q)
-    end)
-
-    -- If markdown parser is installed, injections query should exist
-    it("should return a query for markdown injections if parser available", function()
-      local q = utils.ts_get_query("markdown", "injections")
-      -- May be nil in CI without parsers, so just check it doesn't error
-      if q then
-        assert.is_not_nil(q)
-      end
+    it("should fail for a version after this one", function()
+      local v = vim.version()
+      assert.is_false(utils.check_version(v.major, v.minor + 1, 0))
     end)
   end)
 
@@ -190,6 +176,26 @@ describe("utils module", function()
         assert.is_false(utils.has_treesitter())
       end)
     end)
+
+    it("should not load nvim-treesitter to find it", function()
+      local real_require = _G.require
+      local loaded = {}
+      _G.require = function(name)
+        if vim.startswith(name, "nvim-treesitter") then
+          table.insert(loaded, name)
+        end
+        return real_require(name)
+      end
+      local ok, err = pcall(function()
+        for _, branch in ipairs({ "main", "master" }) do
+          helpers.with_treesitter_branch(branch, utils.treesitter_branch)
+        end
+        utils.treesitter_branch()
+      end)
+      _G.require = real_require
+      assert(ok, err)
+      assert.same({}, loaded)
+    end)
   end)
 
   -- ----------------------------------------------------------------
@@ -234,7 +240,7 @@ describe("utils module", function()
 
     it("should not count a markdown query only Neovim provides", function()
       -- Neovim ships a markdown folds query; this plugin doesn't
-      assert.is_not_nil(utils.ts_get_query("markdown", "folds"))
+      assert.is_not_nil(vim.treesitter.query.get("markdown", "folds"))
       assert.is_false(utils.myst_query_loaded("folds"))
     end)
   end)

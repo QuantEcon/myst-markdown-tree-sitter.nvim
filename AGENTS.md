@@ -11,7 +11,8 @@ how the plugin works, the test layout and the release steps; read it once before
 - Install missing or outdated parsers with `make install-parsers`, which needs nvim-treesitter
   checked out at the commit in `test/nvim-treesitter.rev`, the tree-sitter CLI and a C compiler,
   because the tests use exactly the parsers in `test/helpers.lua`, at the revisions that commit
-  pins.
+  pins. On Neovim 0.11, which that commit doesn't support, use `make build-parsers` instead
+  (CONTRIBUTING.md, "On Neovim 0.11").
 - Change `test/nvim-treesitter.rev` only before a release or when a task needs a newer query or
   parser, in a pull request of its own that also runs `make install-parsers` and
   `make update-snapshots` and says what changed in the snapshots and why (CONTRIBUTING.md,

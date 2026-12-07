@@ -5,6 +5,11 @@
 -- file opens. The module is required only then, so sourcing this file loads
 -- nothing else.
 
+-- Before Neovim 0.11 the plugin does nothing, so markdown files stay markdown.
+if vim.fn.has("nvim-0.11") == 0 then
+  return
+end
+
 --- vim.filetype.add() function: "myst" or "markdown"
 ---@param path string
 ---@param bufnr integer

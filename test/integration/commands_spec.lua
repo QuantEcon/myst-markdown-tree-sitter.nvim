@@ -172,7 +172,7 @@ describe("user commands", function()
     for _, case in ipairs({
       { label = "main", branch = "main", text = "installed %(main branch%)" },
       { label = "master", branch = "master", text = "installed %(master branch%)" },
-      { label = "absent", branch = nil, text = "not installed" },
+      { label = "absent", branch = nil, text = "not found %(optional%)" },
     }) do
       it("all three report nvim-treesitter " .. case.label, function()
         edit_fixture("basic_myst.md")

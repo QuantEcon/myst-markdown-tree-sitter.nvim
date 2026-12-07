@@ -7,33 +7,9 @@ local utils = require("myst-markdown.utils")
 local AUGROUP = "MystMarkdownHighlighting"
 
 --- Register the myst filetype to use the markdown parser.
---- Uses the modern vim.treesitter.language.register() API when available,
---- falling back to the legacy nvim-treesitter filetype_to_parsername table.
----@return boolean Whether registration succeeded
 local function register_parser_mapping()
-  -- Modern API (Neovim >= 0.9)
-  if vim.treesitter.language and vim.treesitter.language.register then
-    local ok, err = pcall(vim.treesitter.language.register, "markdown", "myst")
-    if ok then
-      utils.debug("Registered myst -> markdown parser (modern API)")
-      return true
-    end
-    utils.debug("vim.treesitter.language.register failed: " .. tostring(err))
-  end
-
-  -- Legacy fallback via nvim-treesitter
-  local ok, parsers = pcall(require, "nvim-treesitter.parsers")
-  if ok and parsers then
-    if not parsers.filetype_to_parsername then
-      parsers.filetype_to_parsername = {}
-    end
-    parsers.filetype_to_parsername.myst = "markdown"
-    utils.debug("Registered myst -> markdown parser (legacy API)")
-    return true
-  end
-
-  utils.warn("Could not register myst -> markdown parser mapping")
-  return false
+  vim.treesitter.language.register("markdown", "myst")
+  utils.debug("Registered myst -> markdown parser")
 end
 
 --- Setup highlight groups for MyST elements
@@ -65,17 +41,9 @@ function M.setup_treesitter(buf)
   end
 
   -- Start tree-sitter highlighting with the markdown parser
-  if vim.treesitter.start then
-    local start_ok = pcall(vim.treesitter.start, buf, "markdown")
-    if not start_ok then
-      utils.warn("Failed to start tree-sitter highlighting")
-      return false
-    end
-  else
-    -- Fallback for Neovim < 0.9
-    local real_buf = utils.resolve_buf(buf)
-    vim.bo[real_buf].syntax = "markdown" -- luacheck: ignore 122
-    utils.debug("Using fallback syntax highlighting (Neovim < 0.9)")
+  if not pcall(vim.treesitter.start, buf, "markdown") then
+    utils.warn("Failed to start tree-sitter highlighting")
+    return false
   end
 
   return true
