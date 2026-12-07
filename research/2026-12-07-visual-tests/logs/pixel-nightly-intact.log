@@ -1,0 +1,3 @@
+Running 1 test using 1 worker
+[1/1] ../../../../../../home/user/myst-markdown-tree-sitter.nvim/research/2026-12-07-visual-tests/pixel/fixture.spec.js:3:1 › fixture.md looks like the snapshot
+  1 passed (1.9s)
