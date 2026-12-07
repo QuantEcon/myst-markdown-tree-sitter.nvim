@@ -5,18 +5,18 @@ require('myst-markdown').setup({
   -- Show verbose debug messages
   debug = false,  -- Default: false
 
-  -- Filetype detection settings
+  -- Filetype detection settings. When a .md file opens, the plugin reads its
+  -- first 50 lines whatever these say; they apply to the re-check that setup()
+  -- adds for buffers whose filetype becomes markdown.
   detection = {
-    -- Number of lines from the beginning of file to scan for MyST patterns
+    -- Number of lines the re-check reads
     -- Increase if MyST directives appear later in your files
-    -- Decrease for faster detection on large files
     scan_lines = 50,  -- Default: 50
   },
 
   -- Performance tuning
   performance = {
-    -- Enable caching of filetype detection results
-    -- Prevents re-scanning files unnecessarily
+    -- Cache the re-check's result per buffer
     cache_enabled = true,  -- Default: true
   },
 })

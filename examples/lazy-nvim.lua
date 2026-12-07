@@ -7,7 +7,8 @@ return {
   -- Install the latest release
   version = "*",
 
-  -- Dependencies
+  -- Optional on Neovim 0.10+, which ships the markdown parsers; installs
+  -- the parsers code cells use, such as python (:TSInstall python)
   dependencies = {
     'nvim-treesitter/nvim-treesitter',
   },
@@ -45,7 +46,7 @@ return {
 --   {
 --     'QuantEcon/myst-markdown-tree-sitter.nvim',
 --     version = "*",
---     dependencies = { 'nvim-treesitter/nvim-treesitter' },
+--     dependencies = { 'nvim-treesitter/nvim-treesitter' }, -- optional on Neovim 0.10+
 --     ft = { "markdown", "myst" },
 --     config = function()
 --       require('myst-markdown').setup()
