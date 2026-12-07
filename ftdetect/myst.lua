@@ -6,6 +6,13 @@
 vim.filetype.add({
   extension = {
     md = function(path, bufnr)
+      -- vim.filetype.match() without a buffer (a filename alone, or a
+      -- filename with contents) passes bufnr -1 and drops the result if this
+      -- function errors. With no lines to read, a .md file is markdown.
+      if not bufnr or bufnr < 0 or not vim.api.nvim_buf_is_valid(bufnr) then
+        return "markdown"
+      end
+
       -- Check first 50 lines for MyST patterns
       local lines = vim.api.nvim_buf_get_lines(bufnr, 0, 50, false)
       for _, line in ipairs(lines) do
