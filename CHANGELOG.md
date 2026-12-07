@@ -11,26 +11,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking: Neovim 0.11 or later is required.** On older versions `setup()` stops with an
   error naming 0.11, and the plugin's ftdetect, ftplugin and plugin scripts do nothing, so `.md`
   files stay `markdown`. `:checkhealth myst-markdown` reports an error below 0.11 (before, an
-  error below 0.9 and a warning on 0.9) and skips its other checks there.
+  error below 0.9 and a warning on 0.9) and skips its other checks there (#90).
 - **nvim-treesitter is optional.** Nothing in the plugin requires it: Neovim 0.11 ships the
   markdown, markdown_inline and C parsers, and nvim-treesitter only installs parsers for other
   code-cell languages and LaTeX. `:checkhealth myst-markdown` finds it from its files instead of
   loading it, and says `not found (optional)` without it. The install snippets in the README,
   help, website and `examples/lazy-nvim.lua` no longer list it as a dependency, and a note next to
-  them says when you need it.
+  them says when you need it (#90).
 - **CI also tests Neovim 0.11, without nvim-treesitter.** `make build-parsers` builds the test
-  parsers there, at the revisions the pinned nvim-treesitter commit gives.
+  parsers there, at the revisions the pinned nvim-treesitter commit gives (#90).
+- **One detection path decides which files are MyST** — `ftdetect/myst.lua` calls
+  `lua/myst-markdown/filetype.lua`, which reads `detection.scan_lines` and every key of
+  `detection.patterns` each time a markdown file opens. Lowering `scan_lines` or narrowing a
+  pattern now makes fewer files MyST (before, ftdetect's own 50-line scan and patterns still
+  applied), a pattern under a key of your own is used, and the options apply whether or not
+  `setup()` has run. Detection covers every extension Neovim gives the markdown filetype (`.md`,
+  `.markdown`, `.mdown`, `.mdwn`, `.mkd`, `.mkdn`) (#91).
+- **A filetype set after a file opens stays** — `:set filetype=markdown`, a modeline or another
+  plugin setting `markdown` on a MyST buffer is no longer switched back to `myst`: the
+  `FileType markdown` autocmd that re-checked every markdown buffer is gone (#91).
+- **`setup()` rejects empty and malformed detection patterns, patterns that match an empty
+  line, and `false` for `detection`, `detection.scan_lines` or `detection.patterns`** — it
+  reports an error naming the pattern or option and applies none of the options. Before, an
+  empty pattern, or one such as `"^"` or `".*"`, made nearly every markdown file MyST, a
+  malformed one raised an error each time a markdown file opened, and `false` was skipped (#91).
 
 ### Fixed
 - **On Neovim 0.11, changing a MyST buffer's filetype stops its tree-sitter highlighting**, as
-  markdown's ftplugin does from 0.12. Before, the highlighter `ftplugin/myst.lua` started stayed.
+  markdown's ftplugin does from 0.12. Before, the highlighter `ftplugin/myst.lua` started stayed
+  (#90).
 
 ### Removed
+- **`performance.cache_enabled` and the detection cache** — detection reads a few lines when a
+  file opens, so there is nothing worth caching; `setup()` warns once if the option is set.
+  `filetype.clear_cache()`, `filetype.clear_all_caches()` and `filetype.setup()` (in
+  `require("myst-markdown.filetype")`) are removed (#91).
 - **The fallbacks for Neovim 0.8–0.10**: the parser registration through nvim-treesitter's
   `filetype_to_parsername`, the `syntax` highlighting fallback, the health check's
   `vim.health.report_*` and `get_query_files` fallbacks, and `utils.ts_get_query()` and
   `utils.ts_lang_for_filetype()` (use `vim.treesitter.query.get()` and
-  `vim.treesitter.language.get_lang()`).
+  `vim.treesitter.language.get_lang()`) (#90).
 
 ## [0.6.0] - 2026-12-07
 

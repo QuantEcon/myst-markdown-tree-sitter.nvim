@@ -155,10 +155,9 @@ describe("plugin setup", function()
       assert.is_function(ft.detect_myst)
     end)
 
-    it("should provide cache clearing", function()
+    it("should provide the function ftdetect calls", function()
       local ft = require("myst-markdown.filetype")
-      assert.is_function(ft.clear_cache)
-      assert.is_function(ft.clear_all_caches)
+      assert.is_function(ft.match)
     end)
   end)
 

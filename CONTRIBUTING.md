@@ -12,13 +12,13 @@ the plugin's queries live in `queries/markdown/` and apply to **every** markdown
 MyST or not.
 
 ```
-ftdetect/myst.lua                 .md files: scan the first 50 lines for a directive, set ft=myst
+ftdetect/myst.lua                 markdown files (.md, .markdown, ...): myst or markdown, from filetype.lua
 ftplugin/myst.lua                 runs markdown's ftplugins; starts tree-sitter if they didn't
 plugin/myst-markdown.lua          at startup: maps myst to the markdown parser, registers code-cell aliases
 lua/myst-markdown/
 ├── init.lua                      setup(): validate and merge options, then set up the modules below
 ├── config.lua                    defaults, validation, get_value("a.b")
-├── filetype.lua                  detect_myst() with a cache; FileType markdown -> myst re-check
+├── filetype.lua                  match() and detect_myst(): the detection options against the first lines
 ├── highlighting.lua              registers the markdown parser for ft=myst; starts tree-sitter
 ├── languages.lua                 code-cell aliases (python3, ipython, js, sh, ...) -> parser names
 ├── commands.lua                  deprecated :MystDebug, :MystStatus, :MystInfo -> :checkhealth
@@ -39,11 +39,18 @@ Some details that matter when you change things:
   return at once and `setup()` only reports the error, so the code below them needs no
   fallbacks for older APIs. Nothing under `lua/` requires an nvim-treesitter module
   (`setup_spec.lua` checks): `utils.treesitter_branch()` finds it from its files.
-- **Two detection paths.** `ftdetect/myst.lua` decides the filetype when a `.md` file
-  opens, with its own patterns and a fixed 50-line scan. After `setup()`,
-  `filetype.lua` re-checks every buffer that becomes `markdown` using the
-  `detection.scan_lines` and `detection.patterns` options, and switches it to `myst` on
-  a match.
+- **One detection path.** `ftdetect/myst.lua` registers a function for Neovim's markdown
+  file extensions that calls `filetype.lua`'s `match()` when a file opens. `match()`
+  reads `detection.scan_lines` and every key of `detection.patterns` at that moment, so
+  the options apply whether or not `setup()` has run, and it reads the buffer's lines
+  each time (there is no cache). Nothing re-checks a buffer afterwards: a filetype set
+  with `:set filetype=markdown`, a modeline or another plugin stays. `ftdetect/myst.lua`
+  requires the module only inside that function, so sourcing it at startup loads nothing.
+  `config.lua` checks each pattern in turn: that it is not empty; that it is well
+  formed, walking the whole pattern the way Lua's matcher reads it (`pattern_error()`),
+  because Lua raises an error for a malformed pattern only when matching reaches the bad
+  part; and that it does not match an empty line. That last check matches the pattern,
+  so it runs only once the pattern is known to be well formed.
 - **Highlighting.** `plugin/myst-markdown.lua` maps the `myst` filetype to the markdown
   parser at startup, and `ftplugin/myst.lua` runs markdown's ftplugins, which start
   tree-sitter from Neovim 0.12; on 0.11 it starts it itself, and stops it when the filetype
@@ -147,7 +154,7 @@ test/
 ├── build_parsers.lua     make build-parsers: the same on Neovim 0.11, without nvim-treesitter
 ├── check_parsers.lua     make check-parsers: parsers load, at the pinned revisions
 ├── unit/                 functions and queries in isolation (detection, config, utils, injections)
-├── integration/          setup, filetype, commands, health check, version, highlighting, code-cell languages
+├── integration/          setup, filetype and detection options, commands, health check, version, highlighting, code-cell languages
 ├── fixtures/             markdown files the specs open
 │   └── highlight/        the fixtures the highlight snapshots record
 ├── snapshots/            one highlight snapshot per fixture in fixtures/highlight/

@@ -42,8 +42,9 @@ how the plugin works, the test layout and the release steps; read it once before
 - **change a query:** read the header comment of `queries/markdown/injections.scm` (why
   `;; extends` stays and base rules are not repeated),
   `test/integration/code_cell_languages_spec.lua` and the snapshots in `test/snapshots/`.
-- **change filetype detection:** read `ftdetect/myst.lua` and `lua/myst-markdown/filetype.lua`;
-  both decide whether a file is MyST.
+- **change filetype detection:** read `ftdetect/myst.lua` and `lua/myst-markdown/filetype.lua`,
+  because ftdetect registers the markdown file extensions and calls the detection function in
+  `filetype.lua`, which decides whether a file is MyST.
 - **add or change an option:** read `lua/myst-markdown/config.lua` (defaults and validation).
 - **write a test:** read `test/helpers.lua` (`require_parser`, the parser list, the alias
   table) and `test/minimal_init.lua`; to test how something is highlighted, add it to a fixture

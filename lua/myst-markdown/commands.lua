@@ -78,13 +78,14 @@ function M.debug_myst()
     table.insert(lines_out, "  - Check that this plugin is on 'runtimepath'")
   end
 
-  -- Check first few lines for MyST patterns
+  -- Check first few lines for the configured detection patterns
   table.insert(lines_out, "")
   local buf_lines = utils.get_buf_lines(buf, 0, 10) or {}
+  local patterns = require("myst-markdown.filetype").patterns()
   local has_myst_patterns = false
 
   for i, line in ipairs(buf_lines) do
-    if line:match("^```{code%-cell}") or line:match("^```{[%w%-_]+}") then
+    if utils.matches_any(line, patterns) then
       table.insert(lines_out, "MyST pattern found on line " .. i .. ": " .. line)
       has_myst_patterns = true
     end
@@ -98,10 +99,6 @@ function M.debug_myst()
   table.insert(lines_out, "")
   table.insert(lines_out, "Configuration:")
   table.insert(lines_out, "  Scan lines: " .. tostring(config.get_value("detection.scan_lines")))
-  table.insert(
-    lines_out,
-    "  Cache enabled: " .. tostring(config.get_value("performance.cache_enabled"))
-  )
 
   table.insert(lines_out, "Buffer name: " .. (vim.api.nvim_buf_get_name(buf) or "unnamed"))
   table.insert(lines_out, "=== End Debug Info ===")

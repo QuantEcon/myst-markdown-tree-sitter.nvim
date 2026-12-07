@@ -85,19 +85,44 @@ require('myst-markdown').setup({
   -- Show verbose debug messages
   debug = false,
 
-  -- Filetype detection settings (setup()'s re-check, below)
+  -- Filetype detection settings
   detection = {
-    scan_lines = 50,  -- Number of lines the re-check reads
-  },
-
-  -- Performance settings
-  performance = {
-    cache_enabled = true,  -- Cache the re-check's result per buffer
+    -- Number of lines, from the top of a markdown file, to scan for MyST patterns
+    scan_lines = 50,
+    -- Lua patterns matched against each scanned line; a match under any key makes the file MyST
+    patterns = {
+      code_cell = "^```{code%-cell}",
+      myst_directive = "^```{[%w%-_:]+}",
+      standalone_directive = "^{[%w%-_:]+}",
+    },
   },
 })
 ```
 
-When a `.md` file opens, the plugin reads its first 50 lines for a MyST directive, whatever the options say. `setup()` adds a re-check: when a buffer's filetype becomes `markdown` (for example because another plugin set it), it reads the first `scan_lines` lines and switches the buffer to `myst` on a match. Only this re-check uses `scan_lines` and the cache.
+### Filetype detection
+
+When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd` or `.mkdn`), the plugin scans its first `detection.scan_lines` lines. If a line matches one of the `detection.patterns`, the file gets the `myst` filetype; otherwise it stays `markdown`. The options are read each time a file opens, so they apply to files opened after `setup()` changes them.
+
+- Lowering `scan_lines` makes fewer files MyST, and raising it makes more.
+- `patterns` are [Lua patterns](https://www.lua.org/manual/5.1/manual.html#5.4.1). A key you set replaces that default pattern, so a narrower pattern detects fewer files, and a key of your own adds a pattern:
+
+  ```lua
+  require('myst-markdown').setup({
+    detection = {
+      patterns = {
+        -- Of the backtick fences other than {code-cell}, only {math} counts
+        myst_directive = "^```{math}",
+        -- A `kernelspec:` key in the front matter counts too
+        kernelspec = "^kernelspec:",
+      },
+    },
+  })
+  ```
+
+- A pattern that is empty, malformed, or matches an empty line (such as `"^"`, `".*"` or `"^%s*$"`, which would make nearly every markdown file MyST) is an error: `setup()` reports it, naming the pattern, and applies none of the options.
+- The filetype is decided once, when the file opens. A filetype you set yourself, for example with `:set filetype=markdown`, stays.
+
+`performance.cache_enabled` has been removed, because detection no longer caches its results; `setup()` warns once if it is set.
 
 See `:help myst-markdown-configuration` for details.
 

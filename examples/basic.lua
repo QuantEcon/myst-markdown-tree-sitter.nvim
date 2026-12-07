@@ -7,5 +7,4 @@ require('myst-markdown').setup()
 -- That's it! The plugin will:
 -- - Automatically detect MyST files
 -- - Apply syntax highlighting to code-cell directives
--- - Cache detection results for performance
 -- - Report its setup with :checkhealth myst-markdown

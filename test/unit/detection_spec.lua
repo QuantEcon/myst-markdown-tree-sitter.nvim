@@ -9,8 +9,6 @@ describe("pattern detection", function()
   before_each(function()
     -- Ensure config is initialised with defaults
     config.merge({})
-    -- Clear detection cache between tests
-    filetype.clear_all_caches()
   end)
 
   -- ----------------------------------------------------------------
@@ -115,33 +113,43 @@ describe("pattern detection", function()
 
       -- Now set scan_lines = 3 so line 5 is out of range
       config.merge({ detection = { scan_lines = 3 } })
-      filetype.clear_all_caches()
       assert.is_false(filetype.detect_myst(buf))
     end)
 
-    it("should cache results", function()
-      config.merge({ performance = { cache_enabled = true } })
-      local buf = make_buf({ "```{code-cell} python" })
-
-      -- First call populates cache
-      assert.is_true(filetype.detect_myst(buf))
-      -- Remove the content but cache should still return true
-      vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "no myst here" })
-      assert.is_true(filetype.detect_myst(buf))
-
-      -- After clearing cache, should re-scan
-      filetype.clear_cache(buf)
-      assert.is_false(filetype.detect_myst(buf))
-    end)
-
-    it("should skip cache when disabled", function()
-      config.merge({ performance = { cache_enabled = false } })
+    it("reads the buffer's current lines on every call (no cache)", function()
       local buf = make_buf({ "```{code-cell} python" })
       assert.is_true(filetype.detect_myst(buf))
 
       vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "no myst here" })
-      -- Without caching, the re-scan should pick up the changed content
       assert.is_false(filetype.detect_myst(buf))
+
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "```{note}" })
+      assert.is_true(filetype.detect_myst(buf))
+    end)
+
+    it("uses a pattern under a key of its own", function()
+      local buf = make_buf({ "<!-- myst -->", "text" })
+      assert.is_false(filetype.detect_myst(buf))
+      config.merge({ detection = { patterns = { own = "^<!%-%- myst %-%->" } } })
+      assert.is_true(filetype.detect_myst(buf))
+    end)
+
+    it("uses a narrower pattern in place of a default one", function()
+      local buf = make_buf({ "```{note}", "text", "```" })
+      assert.is_true(filetype.detect_myst(buf))
+      config.merge({ detection = { patterns = { myst_directive = "^```{code%-cell}" } } })
+      assert.is_false(filetype.detect_myst(buf))
+    end)
+
+    it("lists every configured pattern, in key order", function()
+      config.merge({ detection = { patterns = { a_first = "^A", zz_last = "^Z" } } })
+      local patterns = filetype.patterns()
+      assert.equals(5, #patterns)
+      assert.equals("^A", patterns[1])
+      assert.equals("^Z", patterns[5])
+      for _, default in pairs(config.defaults.detection.patterns) do
+        assert.is_true(vim.tbl_contains(patterns, default), default)
+      end
     end)
   end)
 

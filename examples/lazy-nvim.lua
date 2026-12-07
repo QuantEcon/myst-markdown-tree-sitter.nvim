@@ -21,9 +21,6 @@ return {
       detection = {
         scan_lines = 50,
       },
-      performance = {
-        cache_enabled = true,
-      },
     })
     
     -- Optional: Add a keymap for the health check
