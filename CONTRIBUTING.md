@@ -42,9 +42,11 @@ Some details that matter when you change things:
   each time (there is no cache). Nothing re-checks a buffer afterwards: a filetype set
   with `:set filetype=markdown`, a modeline or another plugin stays. `ftdetect/myst.lua`
   requires the module only inside that function, so sourcing it at startup loads nothing.
-  `config.lua` rejects an empty pattern, and checks the whole of each pattern the way
-  Lua's matcher reads it (`pattern_error()`), because Lua raises an error for a
-  malformed pattern only when matching reaches the bad part.
+  `config.lua` checks each pattern in turn: that it is not empty; that it is well
+  formed, walking the whole pattern the way Lua's matcher reads it (`pattern_error()`),
+  because Lua raises an error for a malformed pattern only when matching reaches the bad
+  part; and that it does not match an empty line. That last check matches the pattern,
+  so it runs only once the pattern is known to be well formed.
 - **Highlighting.** `plugin/myst-markdown.lua` maps the `myst` filetype to the markdown
   parser at startup, and `ftplugin/myst.lua` runs markdown's ftplugins, which start
   tree-sitter; it starts it itself where they don't. So a MyST buffer is highlighted

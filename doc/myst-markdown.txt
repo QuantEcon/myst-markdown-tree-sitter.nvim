@@ -111,7 +111,10 @@ setup({config})
                          under any key makes the file MyST. A key
                          you set replaces that default pattern; a
                          key of your own adds one. Each pattern must
-                         be a non-empty, valid Lua pattern.
+                         be a non-empty, valid Lua pattern that does
+                         not match an empty line (`"^"`, `".*"` and
+                         `"^%s*$"` would make nearly every markdown
+                         file MyST).
                          Default: the three patterns in the example
                          below.
 

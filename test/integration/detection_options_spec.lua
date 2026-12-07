@@ -177,6 +177,11 @@ return { filetype = vim.bo.filetype, errmsg = vim.v.errmsg }
       { pattern = "", reason = "must not be empty" },
       { pattern = "^```{[%w", reason = "is not a valid Lua pattern" },
       { pattern = "a[", reason = "is not a valid Lua pattern" },
+      { pattern = "%s*(", reason = "is not a valid Lua pattern" },
+      { pattern = "^", reason = "matches an empty line" },
+      { pattern = ".*", reason = "matches an empty line" },
+      { pattern = "^%s*$", reason = "matches an empty line" },
+      { pattern = "%s*", reason = "matches an empty line" },
     }) do
       it(("rejects the pattern %q, and files still open"):format(case.pattern), function()
         local notes = notifications(function()
@@ -196,11 +201,12 @@ return { filetype = vim.bo.filetype, errmsg = vim.v.errmsg }
         assert.equals(50, config.get_value("detection.scan_lines"))
         assert.is_nil(config.get_value("detection.patterns.own"))
 
-        -- Opening markdown files raises no error, whatever their first letter
+        -- Opening markdown files raises no error, and a file with an empty line
+        -- stays markdown
         vim.v.errmsg = ""
         local path = temp_file({ "a line", "", "```{code-cell} python", "```" })
         assert.equals("myst", filetype_on_edit(path))
-        assert.equals("markdown", detected({ "another line" }))
+        assert.equals("markdown", detected({ "another line", "" }))
         assert.equals("", vim.v.errmsg)
         vim.fn.delete(path)
       end)

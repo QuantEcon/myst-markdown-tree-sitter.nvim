@@ -14,7 +14,8 @@ require('myst-markdown').setup({
 
     -- Lua patterns matched against each scanned line; a match under any key
     -- makes the file MyST. A key set here replaces that default pattern, and
-    -- a key of your own adds one. Empty or malformed patterns are an error.
+    -- a key of your own adds one. A pattern that is empty, malformed, or
+    -- matches an empty line is an error.
     patterns = {
       code_cell = "^```{code%-cell}",          -- Default
       myst_directive = "^```{[%w%-_:]+}",      -- Default

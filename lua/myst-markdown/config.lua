@@ -257,6 +257,15 @@ function M.validate(user_config)
       if err then
         return false, string.format("%s is not a valid Lua pattern (%s): %s", name, err, val)
       end
+      -- Checked after the pattern is known to be valid, so this cannot raise
+      if (""):find(val) then
+        return false,
+          string.format(
+            "%s matches an empty line, which would make nearly every markdown file MyST: %s",
+            name,
+            val
+          )
+      end
     end
   end
 

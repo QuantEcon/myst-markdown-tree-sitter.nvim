@@ -123,7 +123,7 @@ When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd` or `.m
   })
   ```
 
-- An empty or malformed pattern is an error: `setup()` reports it, naming the pattern, and applies none of the options.
+- A pattern that is empty, malformed, or matches an empty line (such as `"^"`, `".*"` or `"^%s*$"`, which would make nearly every markdown file MyST) is an error: `setup()` reports it, naming the pattern, and applies none of the options.
 - The filetype is decided once, when the file opens. A filetype you set yourself, for example with `:set filetype=markdown`, stays.
 
 `performance.cache_enabled` has been removed, because detection no longer caches its results; `setup()` warns once if it is set.

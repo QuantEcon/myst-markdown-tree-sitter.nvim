@@ -215,6 +215,39 @@ describe("config module", function()
       end)
     end
 
+    for _, pattern in ipairs({ "^", ".*", "^%s*$", "%s*", "$", "x*", "^()" }) do
+      it(("rejects %q, which matches an empty line"):format(pattern), function()
+        assert.is_truthy((""):find(pattern))
+        local ok, err = config.validate({ detection = { patterns = { own = pattern } } })
+        assert.is_false(ok)
+        assert.equals(
+          "detection.patterns.own matches an empty line, which would make nearly every"
+            .. " markdown file MyST: "
+            .. pattern,
+          err
+        )
+      end)
+    end
+
+    -- Malformed patterns that would also match an empty line, if Lua got that far
+    for _, case in ipairs({
+      { "%s*(", "unfinished capture" },
+      { ".*)", "invalid pattern capture" },
+      { "%s*%", "malformed pattern (ends with '%')" },
+      { "x*[", "malformed pattern (missing ']')" },
+    }) do
+      local pattern, reason = case[1], case[2]
+      it(("reports %q as malformed, not as matching an empty line"):format(pattern), function()
+        assert.is_false(pcall(string.find, "", pattern), "Lua accepts " .. pattern)
+        local ok, err = config.validate({ detection = { patterns = { own = pattern } } })
+        assert.is_false(ok)
+        assert.equals(
+          ("detection.patterns.own is not a valid Lua pattern (%s): %s"):format(reason, pattern),
+          err
+        )
+      end)
+    end
+
     it("accepts valid patterns, including the defaults", function()
       local valid = {
         "^:::{",
@@ -229,13 +262,15 @@ describe("config module", function()
         "%b{}",
         "%f[%w]x",
         "^%s*```+{",
-        string.rep("()", 32),
+        "^%s*$x",
+        string.rep("()", 32) .. "x",
       }
       for _, pattern in pairs(config.defaults.detection.patterns) do
         table.insert(valid, pattern)
       end
       for _, pattern in ipairs(valid) do
         assert.is_true(pcall(string.match, "x", pattern), "Lua rejects " .. pattern)
+        assert.is_nil((""):find(pattern), pattern .. " matches an empty line")
         local ok, err = config.validate({ detection = { patterns = { own = pattern } } })
         assert.is_true(ok, pattern .. ": " .. tostring(err))
       end
