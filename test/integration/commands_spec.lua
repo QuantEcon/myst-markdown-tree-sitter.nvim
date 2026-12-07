@@ -60,6 +60,37 @@ describe("user commands", function()
     end)
   end)
 
+  describe("deprecated commands", function()
+    for _, name in ipairs({ "MystDebug", "MystStatus", "MystInfo" }) do
+      it(":" .. name .. " runs :checkhealth myst-markdown and prints a deprecation note", function()
+        local health = require("myst-markdown.health")
+        local check, notify = health.check, vim.notify
+        local checks, notes = 0, {}
+        health.check = function()
+          checks = checks + 1
+          check()
+        end
+        vim.notify = function(msg, level)
+          table.insert(notes, { msg = msg, level = level })
+        end
+        local ok, err = pcall(vim.cmd, name)
+        health.check, vim.notify = check, notify
+
+        assert(ok, err)
+        assert.equals(1, checks)
+        local buf = vim.fn.bufnr("health://")
+        assert.is_true(buf > 0)
+        local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
+        assert.is_truthy(text:find("myst-markdown:", 1, true), text)
+
+        assert.equals(1, #notes)
+        assert.equals(vim.log.levels.WARN, notes[1].level)
+        assert.is_truthy(notes[1].msg:find(":" .. name .. " is deprecated", 1, true))
+        assert.is_truthy(notes[1].msg:find(":checkhealth myst-markdown", 1, true))
+      end)
+    end
+  end)
+
   describe(":MystDebug", function()
     it("should be available after setup", function()
       local commands = vim.api.nvim_get_commands({})
