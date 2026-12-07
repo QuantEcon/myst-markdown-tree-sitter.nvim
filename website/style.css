@@ -782,7 +782,8 @@ ul {
 }
 
 .lang-card {
-  /* Lets two cards share a row on a 320px screen (see .config-block) */
+  /* Lets two cards share a row on screens just over 340px, where they would
+     otherwise widen the page (below 340px they stack); see .config-block */
   min-width: 0;
   background: var(--bg-secondary);
   border: 1px solid var(--border-default);
