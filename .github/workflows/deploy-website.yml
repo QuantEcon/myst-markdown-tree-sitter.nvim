@@ -1,13 +1,15 @@
 name: Deploy Website
 
+# The site describes the latest release, so it deploys only when a release
+# changes the version. Website changes merged between releases go live with
+# the next release; until then the site matches the release users install.
 on:
   push:
     branches: [main]
     paths:
-      - 'website/**'
-      # The site shows the version from this file, so a release redeploys it
       - 'lua/myst-markdown/version.lua'
-      - '.github/workflows/deploy-website.yml'
+  # To publish a website fix before the next release, run this from main by
+  # hand: it deploys all of website/ as main has it.
   workflow_dispatch:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages

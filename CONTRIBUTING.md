@@ -276,9 +276,12 @@ make lint
    entries for the release describe what the code does.
 3. Set the new version in `lua/myst-markdown/version.lua`, the only place it is written.
 4. Move the `[Unreleased]` entries in CHANGELOG.md under a heading for the new version.
-5. Merge to `main`. The website workflow (`.github/workflows/deploy-website.yml`) redeploys
-   when `version.lua` changes and replaces the `{{VERSION}}` placeholder in
-   `website/index.html` with the new version.
+5. Merge to `main`. The website workflow (`.github/workflows/deploy-website.yml`) deploys
+   only when `version.lua` changes, so the release deploys the site, with the `{{VERSION}}`
+   placeholder in `website/index.html` replaced by the new version, and website changes
+   merged since the last release go live with it. To publish a website fix between
+   releases, run the workflow by hand from `main` (Actions, Deploy Website, Run workflow);
+   it deploys all of `website/` as `main` has it.
 6. Tag the merge commit `vX.Y.Z` and publish a GitHub release. The README's
    `version = "*"` snippets then install it.
 7. Optionally, ask Claude Code for a release report: the `release-report` skill
