@@ -1,4 +1,4 @@
-.PHONY: test test-unit test-integration format lint clean install-dev-tools
+.PHONY: test test-unit test-integration install-parsers check-parsers format lint clean install-dev-tools
 
 # Development tools installation
 install-dev-tools:
@@ -29,6 +29,15 @@ test-integration:
 	@echo "Running integration tests..."
 	nvim --headless --noplugin -u test/minimal_init.lua \
 		-c "lua require('plenary.test_harness').test_directory('test/integration', { minimal_init = 'test/minimal_init.lua' })"
+
+# Install the parsers the tests need (test/helpers.lua) with nvim-treesitter's
+# main branch; needs the tree-sitter CLI and a C compiler
+install-parsers:
+	nvim --headless -l test/install_parsers.lua
+
+# Fail unless every parser the tests need loads
+check-parsers:
+	nvim --headless -l test/check_parsers.lua
 
 # Format code with StyLua
 format:
@@ -73,6 +82,8 @@ help:
 	@echo "  make test              - Run all tests"
 	@echo "  make test-unit         - Run unit tests only"
 	@echo "  make test-integration  - Run integration tests only"
+	@echo "  make install-parsers   - Install the parsers the tests need (nvim-treesitter main)"
+	@echo "  make check-parsers     - Fail unless every parser the tests need loads"
 	@echo "  make format            - Format code with StyLua"
 	@echo "  make lint              - Lint code with Luacheck"
 	@echo "  make check-format      - Check if code is formatted"

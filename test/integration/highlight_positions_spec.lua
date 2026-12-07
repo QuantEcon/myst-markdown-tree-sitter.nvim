@@ -8,13 +8,7 @@
 -- Minimum Neovim version for get_captures_at_pos (0.9+)
 local has_api = vim.treesitter.get_captures_at_pos ~= nil
 
---- Check whether a tree-sitter parser is available for `lang`.
----@param lang string
----@return boolean
-local function has_parser(lang)
-  local ok = pcall(vim.treesitter.language.inspect, lang)
-  return ok
-end
+local helpers = require("helpers")
 
 --- Return the set of languages that have captures at (row, col).
 --- Row and col are 0-indexed.
@@ -118,8 +112,7 @@ describe("highlight positions", function()
     }
 
     it("should inject Python captures inside code-cell content", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 
@@ -133,8 +126,7 @@ describe("highlight positions", function()
     end)
 
     it("should inject Python captures at variable assignment", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 
@@ -148,8 +140,7 @@ describe("highlight positions", function()
     end)
 
     it("should NOT inject Python outside the code-cell", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 
@@ -163,8 +154,7 @@ describe("highlight positions", function()
     end)
 
     it("should NOT inject Python in the heading", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 
@@ -190,8 +180,7 @@ describe("highlight positions", function()
     }
 
     it("should inject Python captures for ipython3 code-cells", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 
@@ -222,8 +211,7 @@ describe("highlight positions", function()
     }
 
     it("should still inject Python when YAML config is present", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 
@@ -256,8 +244,7 @@ describe("highlight positions", function()
     }
 
     it("should inject Python in standard markdown fenced blocks", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 
@@ -282,8 +269,7 @@ describe("highlight positions", function()
     }
 
     it("should inject JavaScript captures", function()
-      if not has_parser("javascript") then
-        pending("JavaScript parser not installed")
+      if not helpers.require_parser("javascript") then
         return
       end
 
@@ -308,8 +294,7 @@ describe("highlight positions", function()
     }
 
     it("should inject Bash captures", function()
-      if not has_parser("bash") then
-        pending("Bash parser not installed")
+      if not helpers.require_parser("bash") then
         return
       end
 
@@ -334,8 +319,7 @@ describe("highlight positions", function()
     }
 
     it("should inject LaTeX captures for {math} directive", function()
-      if not has_parser("latex") then
-        pending("LaTeX parser not installed")
+      if not helpers.require_parser("latex") then
         return
       end
 
@@ -435,8 +419,7 @@ describe("highlight positions", function()
     }
 
     it("should inject Python in both cells but not between them", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 
@@ -473,8 +456,7 @@ describe("highlight positions", function()
     }
 
     it("should create an injected Python child parser", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 
@@ -489,8 +471,7 @@ describe("highlight positions", function()
     end)
 
     it("should NOT create child parsers for languages not in the buffer", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 
@@ -510,8 +491,7 @@ describe("highlight positions", function()
   -- ----------------------------------------------------------------
   describe("fixture file end-to-end", function()
     it("should inject Python in basic_myst.md code-cell", function()
-      if not has_parser("python") then
-        pending("Python parser not installed")
+      if not helpers.require_parser("python") then
         return
       end
 

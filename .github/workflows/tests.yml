@@ -2,19 +2,33 @@ name: Tests
 
 on:
   push:
-    branches: [ main, develop ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # An explicit bash shell runs with -eo pipefail, so a failing command piped
+    # into tee still fails its step.
+    shell: bash
 
 jobs:
   tests:
-    name: Run Tests
+    name: Run Tests (${{ matrix.nvim-version }})
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         nvim-version:
           - stable
           - nightly
+    env:
+      # nvim-treesitter's main branch builds parsers with the tree-sitter CLI
+      # (0.26.1 or later).
+      TREE_SITTER_VERSION: 0.27.2
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -25,30 +39,45 @@ jobs:
           neovim: true
           version: ${{ matrix.nvim-version }}
 
-      - name: Install dependencies
+      - name: Install tree-sitter CLI
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -sSfL "https://github.com/tree-sitter/tree-sitter/releases/download/v${TREE_SITTER_VERSION}/tree-sitter-linux-x64.gz" \
+            | gunzip > "$HOME/.local/bin/tree-sitter"
+          chmod +x "$HOME/.local/bin/tree-sitter"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/tree-sitter" --version
+
+      - name: Install plenary.nvim and nvim-treesitter
         run: |
           mkdir -p ~/.local/share/nvim/site/pack/packer/start
           cd ~/.local/share/nvim/site/pack/packer/start
-          
-          # Install plenary.nvim for testing
           git clone --depth=1 https://github.com/nvim-lua/plenary.nvim.git
-          
-          # Install nvim-treesitter
-          git clone --depth=1 https://github.com/nvim-treesitter/nvim-treesitter.git
+          git clone --depth=1 --branch main https://github.com/nvim-treesitter/nvim-treesitter.git
 
-      - name: Install Tree-sitter parsers
-        run: |
-          nvim --headless -c "TSInstallSync markdown" -c "quit"
-          nvim --headless -c "TSInstallSync markdown_inline" -c "quit"
-          nvim --headless -c "TSInstallSync python" -c "quit"
-          nvim --headless -c "TSInstallSync lua" -c "quit"
-        timeout-minutes: 5
+      - name: Install tree-sitter parsers
+        run: make install-parsers
+        timeout-minutes: 10
 
+      - name: Check every parser loads
+        run: make check-parsers
+
+      # CI is set on GitHub runners, so a test whose parser is missing fails
+      # instead of going pending (test/helpers.lua).
       - name: Run unit tests
-        run: make test-unit
+        run: make test-unit 2>&1 | tee -a test-output.log
 
       - name: Run integration tests
-        run: make test-integration
+        run: make test-integration 2>&1 | tee -a test-output.log
+
+      - name: Check no test is pending
+        run: |
+          pending=$(grep -a -c 'Pending.*||' test-output.log || true)
+          echo "Pending: $pending"
+          if [ "$pending" -ne 0 ]; then
+            grep -a 'Pending.*||' test-output.log
+            exit 1
+          fi
 
   lint:
     name: Lint and Format Check
@@ -61,7 +90,7 @@ jobs:
         uses: JohnnyMorganz/stylua-action@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          version: latest
+          version: 2.6.0
           args: --check lua/ plugin/ ftdetect/ ftplugin/ test/
 
       - name: Install Luacheck
