@@ -22,9 +22,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        nvim-version:
-          - stable
-          - nightly
+        include:
+          - nvim-version: stable
+            nvim-treesitter: true
+          - nvim-version: nightly
+            nvim-treesitter: true
+          # The oldest Neovim the plugin supports, without nvim-treesitter: its
+          # main branch needs 0.12. make build-parsers builds the same parsers
+          # from a checkout kept off 'runtimepath'.
+          - nvim-version: v0.11.0
+            nvim-treesitter: false
     env:
       # nvim-treesitter's main branch builds parsers with the tree-sitter CLI
       # (0.26.1 or later).
@@ -49,22 +56,42 @@ jobs:
           "$HOME/.local/bin/tree-sitter" --version
 
       # nvim-treesitter at the commit in test/nvim-treesitter.rev: the highlight
-      # snapshots record its queries and the parser revisions it pins.
+      # snapshots record its queries and the parser revisions it pins. Without
+      # nvim-treesitter (0.11), the checkout goes where test/minimal_init.lua
+      # doesn't look, and $NVIM_TREESITTER names it for build- and check-parsers.
       - name: Install plenary.nvim and nvim-treesitter
         run: |
           start="$HOME/.local/share/nvim/site/pack/packer/start"
           mkdir -p "$start"
           git clone --depth=1 https://github.com/nvim-lua/plenary.nvim.git "$start/plenary.nvim"
+          if [ "${{ matrix.nvim-treesitter }}" = true ]; then
+            ts="$start/nvim-treesitter"
+          else
+            ts="$RUNNER_TEMP/nvim-treesitter"
+            echo "NVIM_TREESITTER=$ts" >> "$GITHUB_ENV"
+          fi
           rev=$(cat test/nvim-treesitter.rev)
-          git init -q "$start/nvim-treesitter"
-          git -C "$start/nvim-treesitter" fetch -q --depth=1 \
-            https://github.com/nvim-treesitter/nvim-treesitter.git "$rev"
-          git -C "$start/nvim-treesitter" checkout -q FETCH_HEAD
-          git -C "$start/nvim-treesitter" log --oneline -1
+          git init -q "$ts"
+          git -C "$ts" fetch -q --depth=1 https://github.com/nvim-treesitter/nvim-treesitter.git "$rev"
+          git -C "$ts" checkout -q FETCH_HEAD
+          git -C "$ts" log --oneline -1
 
       - name: Install tree-sitter parsers
+        if: matrix.nvim-treesitter
         run: make install-parsers
         timeout-minutes: 10
+
+      - name: Build tree-sitter parsers without nvim-treesitter
+        if: ${{ !matrix.nvim-treesitter }}
+        run: make build-parsers
+        timeout-minutes: 10
+
+      - name: Check nvim-treesitter is not on 'runtimepath'
+        if: ${{ !matrix.nvim-treesitter }}
+        run: |
+          nvim --headless --noplugin -u test/minimal_init.lua \
+            -c 'lua if #vim.api.nvim_get_runtime_file("lua/nvim-treesitter/*.lua", true) > 0 then vim.cmd("cquit 1") end' \
+            -c 'qa!'
 
       - name: Check every parser loads
         run: make check-parsers

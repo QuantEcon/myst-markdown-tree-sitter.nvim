@@ -18,13 +18,14 @@ This plugin provides syntax highlighting and filetype detection for [MyST (Marke
 
 ## Installation
 
+**nvim-treesitter is optional.** Neovim 0.11 and later ship the markdown parsers this plugin needs; you need [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter), or another way to install parsers, only for code-cell languages Neovim doesn't ship, such as `python`, and for `latex` in `{math}` blocks.
+
 ### Using [lazy.nvim](https://github.com/folke/lazy.nvim)
 
 ```lua
 {
   "QuantEcon/myst-markdown-tree-sitter.nvim",
   version = "*", -- latest release
-  dependencies = { "nvim-treesitter/nvim-treesitter" }, -- optional on Neovim 0.10+
   ft = { "markdown", "myst" },
   config = function()
     require("myst-markdown").setup()
@@ -33,7 +34,6 @@ This plugin provides syntax highlighting and filetype detection for [MyST (Marke
 ```
 
 - `version = "*"` installs the latest release; remove it to follow this repository's `main` branch
-- `dependencies` adds nvim-treesitter, which installs parsers with `:TSInstall`; [Requirements](#requirements) says when you need it
 - `ft = { "markdown", "myst" }` loads the plugin only when you open a markdown or MyST file
 - `config` calls `setup()` when the plugin loads; see [Configuration](#configuration) for its options
 
@@ -42,7 +42,6 @@ This plugin provides syntax highlighting and filetype detection for [MyST (Marke
 ```lua
 use {
   'QuantEcon/myst-markdown-tree-sitter.nvim',
-  requires = {'nvim-treesitter/nvim-treesitter'}, -- optional on Neovim 0.10+
   config = function()
     require('myst-markdown').setup()
   end
@@ -59,11 +58,9 @@ To test unreleased changes from a specific branch (useful for testing fixes befo
 {
   'QuantEcon/myst-markdown-tree-sitter.nvim',
   branch = 'branch-name',  -- Replace with the actual branch name
-  dependencies = {'nvim-treesitter/nvim-treesitter'}, -- optional on Neovim 0.10+
   ft = {"markdown", "myst"},
   config = function()
     -- Your MyST setup here
-    -- Ensure this runs after treesitter is loaded
     require('myst-markdown').setup()
   end,
 }
@@ -72,14 +69,12 @@ To test unreleased changes from a specific branch (useful for testing fixes befo
 **Note:** After changing branches or updating the plugin, you may need to:
 1. Restart Neovim
 2. Run `:PackerSync` (for packer) or `:Lazy sync` (for lazy.nvim)
-3. Run `:TSUpdate` to ensure tree-sitter parsers are up to date
+3. If you install parsers with nvim-treesitter, run `:TSUpdate` to keep them up to date
 
 ## Requirements
 
-- Neovim 0.9 or later; 0.10 or later recommended. On 0.9, code-cell aliases such as `ipython3` and `js` don't resolve to their parsers, and `{math}` blocks get no default math colour.
-- The `markdown` and `markdown_inline` tree-sitter parsers. Neovim 0.10 and later ship them.
-- [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter), optional on Neovim 0.10 and later. Use it, or another way to install parsers, on 0.9 for the markdown parsers, and on any version for the parsers code cells use, such as `python`.
-- **Recommended:** `:TSInstall python latex` (for code-cell and math directive highlighting). The `latex` parser needs the tree-sitter CLI.
+- Neovim 0.11 or later. It ships the markdown and markdown_inline parsers this plugin uses, and the C parser. On older versions the plugin does nothing, and `setup()` reports an error
+- Optional: parsers for the code-cell languages you use that Neovim doesn't ship, and `latex` for `{math}` blocks. With [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) (its `master` branch on Neovim 0.11), **recommended:** `:TSInstall python latex`. The `latex` parser needs the tree-sitter CLI
 
 ## Configuration
 
@@ -90,25 +85,50 @@ require('myst-markdown').setup({
   -- Show verbose debug messages
   debug = false,
 
-  -- Filetype detection settings (setup()'s re-check, below)
+  -- Filetype detection settings
   detection = {
-    scan_lines = 50,  -- Number of lines the re-check reads
-  },
-
-  -- Performance settings
-  performance = {
-    cache_enabled = true,  -- Cache the re-check's result per buffer
+    -- Number of lines, from the top of a markdown file, to scan for MyST patterns
+    scan_lines = 50,
+    -- Lua patterns matched against each scanned line; a match under any key makes the file MyST
+    patterns = {
+      code_cell = "^```{code%-cell}",
+      myst_directive = "^```{[%w%-_:]+}",
+      standalone_directive = "^{[%w%-_:]+}",
+    },
   },
 })
 ```
 
-When a `.md` file opens, the plugin reads its first 50 lines for a MyST directive, whatever the options say. `setup()` adds a re-check: when a buffer's filetype becomes `markdown` (for example because another plugin set it), it reads the first `scan_lines` lines and switches the buffer to `myst` on a match. Only this re-check uses `scan_lines` and the cache.
+### Filetype detection
+
+When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd` or `.mkdn`), the plugin scans its first `detection.scan_lines` lines. If a line matches one of the `detection.patterns`, the file gets the `myst` filetype; otherwise it stays `markdown`. The options are read each time a file opens, so they apply to files opened after `setup()` changes them.
+
+- Lowering `scan_lines` makes fewer files MyST, and raising it makes more.
+- `patterns` are [Lua patterns](https://www.lua.org/manual/5.1/manual.html#5.4.1). A key you set replaces that default pattern, so a narrower pattern detects fewer files, and a key of your own adds a pattern:
+
+  ```lua
+  require('myst-markdown').setup({
+    detection = {
+      patterns = {
+        -- Of the backtick fences other than {code-cell}, only {math} counts
+        myst_directive = "^```{math}",
+        -- A `kernelspec:` key in the front matter counts too
+        kernelspec = "^kernelspec:",
+      },
+    },
+  })
+  ```
+
+- A pattern that is empty, malformed, or matches an empty line (such as `"^"`, `".*"` or `"^%s*$"`, which would make nearly every markdown file MyST) is an error: `setup()` reports it, naming the pattern, and applies none of the options.
+- The filetype is decided once, when the file opens. A filetype you set yourself, for example with `:set filetype=markdown`, stays.
+
+`performance.cache_enabled` has been removed, because detection no longer caches its results; `setup()` warns once if it is set.
 
 See `:help myst-markdown-configuration` for details.
 
 ## Commands
 
-Run `:checkhealth myst-markdown` to check what MyST highlighting depends on: the Neovim version, the markdown and markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's `injections.scm` and `highlights.scm` are among the query files Neovim loads, which code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime files for the `myst` filetype.
+Run `:checkhealth myst-markdown` to check what MyST highlighting depends on: the Neovim version (an error below 0.11), the markdown and markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's `injections.scm` and `highlights.scm` are among the query files Neovim loads, which code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime files for the `myst` filetype.
 
 `:MystDebug`, `:MystStatus` and `:MystInfo`, which `setup()` defines, are deprecated and will be removed in v0.7.0: each now runs `:checkhealth myst-markdown` and prints a deprecation note.
 
@@ -155,7 +175,7 @@ A `{code-cell}`, `{code-block}`, `{code}` or `{sourcecode}` block is highlighted
 
 `{math}` blocks use the `latex` parser.
 
-**Important:** a block is highlighted only if its parser is installed. Neovim ships the `c` parser (and the markdown parsers from 0.10); install the others, for example with nvim-treesitter's `:TSInstall <language>`. The `latex` parser needs the tree-sitter CLI. `:checkhealth myst-markdown` lists which documented languages have parsers.
+**Important:** a block is highlighted only if its parser is installed. Neovim ships the markdown parsers and the `c` parser; install the others, for example with nvim-treesitter's `:TSInstall <language>`. The `latex` parser needs the tree-sitter CLI. `:checkhealth myst-markdown` lists which documented languages have parsers.
 
 **To install multiple parsers at once:**
 ```vim

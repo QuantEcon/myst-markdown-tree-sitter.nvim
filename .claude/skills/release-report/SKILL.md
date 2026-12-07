@@ -139,7 +139,9 @@ Then look at every pair yourself (open the PNGs):
   only changed the colour of the keys, and its caption says exactly that; the diff image is
   how you find out.
 - Write alt text that says what each image shows ("v0.5.2: the R, C and Go cells are plain
-  text"), not "screenshot".
+  text"), not "screenshot". For a cropped image, such as `:checkhealth` at `--max-height`,
+  describe only the lines the crop keeps, and look at where it cuts: v0.6.0's health image
+  stopped mid-line while its alt text described the whole report.
 - A feature new in this release gets one screenshot and the line "New in vX.Y.Z, so there is
   no before."
 
@@ -188,8 +190,9 @@ each with `as` set to its path in the page. Set the title to
 "myst-markdown-tree-sitter.nvim vX.Y.Z" and pass a one-word icon. The artifact starts private;
 give the user the link, and tell them they share it from claude.ai, since this server can't
 change who sees it. To update the page later, call `list_files`, then `publish_files` with
-the slug and `base_version` (and `shared_live` once it's shared), naming only the files that
-changed.
+the slug and `base_version` (and `shared_live` once it's shared, plus `artifact_title` once
+it's public), naming only the files that changed. Once the page is shared, ask the user before
+you change it: everyone with the link sees the change.
 
 ## Gotchas
 

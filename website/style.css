@@ -702,6 +702,16 @@ ul {
   color: var(--text-link);
 }
 
+.install-requirements .install-note {
+  margin-top: var(--space-md);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.install-requirements .install-note a {
+  color: var(--text-link);
+}
+
 /* ===========================
    Configuration
    =========================== */

@@ -14,7 +14,6 @@ describe("edge case detection", function()
 
   before_each(function()
     config.merge({})
-    filetype.clear_all_caches()
   end)
 
   after_each(function()

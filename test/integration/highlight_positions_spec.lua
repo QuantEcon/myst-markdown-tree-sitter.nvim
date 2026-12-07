@@ -5,9 +5,6 @@
 -- Run with:
 --   nvim --headless -c "PlenaryBustedDirectory test/integration/ {minimal_init = 'test/minimal_init.lua'}"
 
--- Minimum Neovim version for get_captures_at_pos (0.9+)
-local has_api = vim.treesitter.get_captures_at_pos ~= nil
-
 local helpers = require("helpers")
 
 --- Return the set of languages that have captures at (row, col).
@@ -77,11 +74,6 @@ local function setup_myst_buffer(lines)
 end
 
 describe("highlight positions", function()
-  if not has_api then
-    pending("vim.treesitter.get_captures_at_pos not available (Neovim < 0.9)")
-    return
-  end
-
   after_each(function()
     vim.cmd("bufdo bwipeout!")
   end)

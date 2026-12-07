@@ -11,7 +11,8 @@ how the plugin works, the test layout and the release steps; read it once before
 - Install missing or outdated parsers with `make install-parsers`, which needs nvim-treesitter
   checked out at the commit in `test/nvim-treesitter.rev`, the tree-sitter CLI and a C compiler,
   because the tests use exactly the parsers in `test/helpers.lua`, at the revisions that commit
-  pins.
+  pins. On Neovim 0.11, which that commit doesn't support, use `make build-parsers` instead
+  (CONTRIBUTING.md, "On Neovim 0.11").
 - Change `test/nvim-treesitter.rev` only before a release or when a task needs a newer query or
   parser, in a pull request of its own that also runs `make install-parsers` and
   `make update-snapshots` and says what changed in the snapshots and why (CONTRIBUTING.md,
@@ -41,8 +42,9 @@ how the plugin works, the test layout and the release steps; read it once before
 - **change a query:** read the header comment of `queries/markdown/injections.scm` (why
   `;; extends` stays and base rules are not repeated),
   `test/integration/code_cell_languages_spec.lua` and the snapshots in `test/snapshots/`.
-- **change filetype detection:** read `ftdetect/myst.lua` and `lua/myst-markdown/filetype.lua`;
-  both decide whether a file is MyST.
+- **change filetype detection:** read `ftdetect/myst.lua` and `lua/myst-markdown/filetype.lua`,
+  because ftdetect registers the markdown file extensions and calls the detection function in
+  `filetype.lua`, which decides whether a file is MyST.
 - **add or change an option:** read `lua/myst-markdown/config.lua` (defaults and validation).
 - **write a test:** read `test/helpers.lua` (`require_parser`, the parser list, the alias
   table) and `test/minimal_init.lua`; to test how something is highlighted, add it to a fixture

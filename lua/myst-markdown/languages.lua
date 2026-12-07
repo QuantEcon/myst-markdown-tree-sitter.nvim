@@ -17,16 +17,10 @@ M.aliases = {
 }
 
 --- Register every alias in M.aliases. Safe to call more than once.
----@return boolean registered false when this Neovim has no language.register()
 function M.register()
-  local language = vim.treesitter.language
-  if not (language and language.register) then
-    return false
-  end
   for lang, words in pairs(M.aliases) do
-    language.register(lang, words)
+    vim.treesitter.language.register(lang, words)
   end
-  return true
 end
 
 return M
