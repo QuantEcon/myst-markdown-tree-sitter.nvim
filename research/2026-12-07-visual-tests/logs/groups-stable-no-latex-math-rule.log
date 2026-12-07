@@ -1,0 +1,15 @@
+highlight groups differ from /home/user/myst-markdown-tree-sitter.nvim/research/2026-12-07-visual-tests/snapshots/groups.txt:
+@@ -80,6 +80,6 @@
+-      0-4 @markup.raw.block.markdown @markup.math.markdown @function.latex
+-      5-5 @markup.raw.block.markdown @markup.math.markdown @punctuation.bracket.latex
+-      6-6 @markup.raw.block.markdown @markup.math.markdown
+-      7-8 @markup.raw.block.markdown @markup.math.markdown @punctuation.bracket.latex
+-      9-9 @markup.raw.block.markdown @markup.math.markdown
+-      10-10 @markup.raw.block.markdown @markup.math.markdown @punctuation.bracket.latex
++      0-4 @markup.raw.block.markdown @function.latex
++      5-5 @markup.raw.block.markdown @punctuation.bracket.latex
++      6-6 @markup.raw.block.markdown
++      7-8 @markup.raw.block.markdown @punctuation.bracket.latex
++      9-9 @markup.raw.block.markdown
++      10-10 @markup.raw.block.markdown @punctuation.bracket.latex
+
