@@ -196,6 +196,108 @@ return { filetype = vim.bo.filetype, errmsg = vim.v.errmsg }
     end)
   end)
 
+  describe("default patterns", function()
+    it("detect directives in fences of four or more backticks", function()
+      assert.equals("myst", detected({ "````{code-cell} python", "x = 1", "````" }))
+      assert.equals("myst", detected({ "`````{figure} plot.png", "`````" }))
+    end)
+
+    it("detect directives in tilde fences", function()
+      assert.equals("myst", detected({ "~~~{note}", "A note", "~~~" }))
+      assert.equals("myst", detected({ "~~~~{code-cell} python", "x = 1", "~~~~" }))
+    end)
+
+    it("detect directives in colon fences", function()
+      assert.equals("myst", detected({ ":::{note}", "A note", ":::" }))
+      assert.equals("myst", detected({ "::::{important}", ":::{note}", ":::", "::::" }))
+    end)
+
+    it("detect fences indented by up to three spaces, not four", function()
+      for _, fence in ipairs({ "```{note}", "~~~{note}", ":::{note}", "```{code-cell} python" }) do
+        for indent = 1, 3 do
+          local line = string.rep(" ", indent) .. fence
+          assert.equals("myst", detected({ "- A list item", "", line }), line)
+        end
+        -- Four spaces make an indented code block, which shows the fence as text
+        local line = "    " .. fence
+        assert.equals("markdown", detected({ "Some text", "", line }), line)
+      end
+    end)
+
+    it("detect jupytext's MyST format in the front matter", function()
+      assert.equals(
+        "myst",
+        detected({
+          "---",
+          "jupytext:",
+          "  text_representation:",
+          "    extension: .md",
+          "    format_name: myst",
+          "    format_version: 0.13",
+          "---",
+          "",
+          "# A notebook",
+        })
+      )
+      assert.equals("myst", detected({ "---", "format_name: myst", "---" }))
+    end)
+
+    it("detect a role at the start of a line only when a backtick follows", function()
+      assert.equals("myst", detected({ "{math}`x^2` is the square." }))
+      assert.equals("myst", detected({ "{ref}`intro` explains it." }))
+      assert.equals("markdown", detected({ "{foo} bar" }))
+      assert.equals("markdown", detected({ "{placeholder}" }))
+    end)
+
+    it("leave a plain markdown file markdown", function()
+      assert.equals(
+        "markdown",
+        detected({
+          "---",
+          "title: Notes",
+          "---",
+          "",
+          "# Notes",
+          "",
+          "We pair notebooks with jupytext, whose header sets `format_name: myst`.",
+          "",
+          "```python",
+          "x = {1, 2}",
+          "```",
+          "",
+          "~~~",
+          "plain tilde fence",
+          "~~~",
+          "",
+          "::: note",
+          "A colon fence without a directive",
+          ":::",
+          "",
+          "{foo} bar, with {braces} in the text.",
+          "",
+          "    ```{note}",
+          "    An indented code block that shows a directive",
+          "    ```",
+        })
+      )
+    end)
+
+    it("turn off one at a time with false, and the others still apply", function()
+      local notes = notifications(function()
+        myst.setup({ detection = { patterns = { colon_directive = false, jupytext = false } } })
+      end)
+      assert.same({}, notes)
+      assert.equals("markdown", detected({ ":::{note}", "A note", ":::" }))
+      assert.equals("markdown", detected({ "---", "format_name: myst", "---" }))
+      assert.equals("myst", detected({ "```{note}", "A note", "```" }))
+      assert.equals("myst", detected({ "~~~{note}", "A note", "~~~" }))
+      assert.is_false(config.get_value("detection.patterns.colon_directive"))
+
+      myst.setup()
+      assert.equals("myst", detected({ ":::{note}", "A note", ":::" }))
+    end)
+  end)
+
   describe("validation", function()
     it("rejects scan_lines = false, and MyST files are still detected", function()
       -- Validation skipped false, which then reached nvim_buf_get_lines, so every
@@ -210,6 +312,24 @@ return { filetype = vim.bo.filetype, errmsg = vim.v.errmsg }
       local path = temp_file({ "```{code-cell} python", "x = 1", "```" })
       assert.equals("myst", filetype_on_edit(path))
       vim.fn.delete(path)
+    end)
+
+    it("rejects a pattern set to true, and files still open", function()
+      local notes = notifications(function()
+        myst.setup({ detection = { scan_lines = 7, patterns = { code_cell = true } } })
+      end)
+      assert.equals(1, #notes)
+      assert.equals(vim.log.levels.ERROR, notes[1].level)
+      assert.is_truthy(
+        notes[1].msg:find(
+          "detection.patterns.code_cell must be a string, or false to turn the pattern off",
+          1,
+          true
+        ),
+        notes[1].msg
+      )
+      assert.equals(50, config.get_value("detection.scan_lines"))
+      assert.equals("myst", detected({ "```{code-cell} python", "```" }))
     end)
 
     for _, case in ipairs({

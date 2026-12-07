@@ -78,10 +78,19 @@ describe("edge case detection", function()
   -- Whitespace variations
   -- ----------------------------------------------------------------
   describe("whitespace variations", function()
-    it("should NOT detect code-cell with leading whitespace (not valid MyST)", function()
-      -- Fenced code blocks in Markdown can have up to 3 spaces of indentation,
-      -- but the default patterns require ^``` at column 0.
+    it("should detect code-cell indented by up to three spaces", function()
+      -- A fence may be indented by up to three spaces
       local buf = make_buf({ "   ```{code-cell} python" })
+      assert.is_true(filetype.detect_myst(buf))
+    end)
+
+    it("should NOT detect code-cell indented by four spaces (an indented code block)", function()
+      local buf = make_buf({ "Text", "", "    ```{code-cell} python" })
+      assert.is_false(filetype.detect_myst(buf))
+    end)
+
+    it("should NOT detect code-cell indented by a tab (an indented code block)", function()
+      local buf = make_buf({ "Text", "", "\t```{code-cell} python" })
       assert.is_false(filetype.detect_myst(buf))
     end)
 

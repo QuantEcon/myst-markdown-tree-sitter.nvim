@@ -169,10 +169,22 @@ describe("config module", function()
       assert.truthy(err:match("patterns"))
     end)
 
-    it("should reject non-string pattern values", function()
-      local ok, err = config.validate({ detection = { patterns = { code_cell = 42 } } })
-      assert.is_false(ok)
-      assert.truthy(err:match("patterns"))
+    it("should reject non-string pattern values other than false", function()
+      for _, value in ipairs({ 42, true, {} }) do
+        local ok, err = config.validate({ detection = { patterns = { code_cell = value } } })
+        assert.is_false(ok)
+        assert.equals(
+          "detection.patterns.code_cell must be a string, or false to turn the pattern off",
+          err
+        )
+      end
+    end)
+
+    it("should accept false for a pattern, which turns it off", function()
+      local ok, err = config.validate({
+        detection = { patterns = { colon_directive = false, own = false } },
+      })
+      assert.is_true(ok, err)
     end)
 
     it("should accept valid full configuration", function()
