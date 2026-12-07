@@ -1,0 +1,11 @@
+screen  stable   intact              pass (exit 0)
+groups  stable   intact              pass (exit 0)
+pixel   stable   intact              FAIL (exit 1)
+screen  stable   no-code-cell-rule   FAIL (exit 1)
+groups  stable   no-code-cell-rule   FAIL (exit 1)
+pixel   stable   no-code-cell-rule   FAIL (exit 1)
+screen  stable   no-latex-math-rule  pass (exit 0)
+groups  stable   no-latex-math-rule  FAIL (exit 1)
+pixel   stable   no-latex-math-rule  FAIL (exit 1)
+
+stable: NVIM v0.12.7

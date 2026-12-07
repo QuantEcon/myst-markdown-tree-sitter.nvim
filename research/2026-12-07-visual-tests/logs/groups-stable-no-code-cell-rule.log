@@ -1,0 +1,28 @@
+highlight groups differ from /home/user/myst-markdown-tree-sitter.nvim/research/2026-12-07-visual-tests/snapshots/groups.txt:
+@@ -23,7 +23 @@
+-      0-5 @markup.raw.block.markdown @keyword.import.python
+-      6-6 @markup.raw.block.markdown
+-      7-11 @markup.raw.block.markdown @variable.python @module.python
+-      12-12 @markup.raw.block.markdown
+-      13-14 @markup.raw.block.markdown @keyword.python @keyword.import.python
+-      15-15 @markup.raw.block.markdown
+-      16-17 @markup.raw.block.markdown @variable.python @module.python
++      0-17 @markup.raw.block.markdown
+@@ -31,15 +25 @@
+-      0-0 @markup.raw.block.markdown @variable.python
+-      1-1 @markup.raw.block.markdown
+-      2-2 @markup.raw.block.markdown @operator.python
+-      3-3 @markup.raw.block.markdown
+-      4-5 @markup.raw.block.markdown @variable.python
+-      6-6 @markup.raw.block.markdown @punctuation.delimiter.python
+-      7-9 @markup.raw.block.markdown @variable.python @variable.member.python @function.method.call.python
+-      10-11 @markup.raw.block.markdown @punctuation.bracket.python
+-      12-12 @markup.raw.block.markdown @number.python
+-      13-13 @markup.raw.block.markdown @punctuation.delimiter.python
+-      14-14 @markup.raw.block.markdown
+-      15-15 @markup.raw.block.markdown @number.python
+-      16-17 @markup.raw.block.markdown @punctuation.bracket.python
+-      18-19 @markup.raw.block.markdown
+-      20-26 @markup.raw.block.markdown @comment.python
++      0-26 @markup.raw.block.markdown
+
