@@ -22,11 +22,11 @@ describe("config module", function()
       assert.is_false(d.debug)
       assert.is_number(d.detection.scan_lines)
       assert.are.equal(50, d.detection.scan_lines)
-      assert.is_true(d.highlighting.enabled)
     end)
 
-    it("has no performance options", function()
+    it("has no performance or highlighting options", function()
       assert.is_nil(config.defaults.performance)
+      assert.is_nil(config.defaults.highlighting)
     end)
   end)
 
@@ -146,10 +146,21 @@ describe("config module", function()
       assert.same({}, config.removed_options({ performance = true }))
     end)
 
-    it("should reject non-boolean highlighting.enabled", function()
-      local ok, err = config.validate({ highlighting = { enabled = "true" } })
-      assert.is_false(ok)
-      assert.truthy(err:match("enabled"))
+    it("accepts the removed highlighting.enabled, which setup() warns about", function()
+      assert.is_true((config.validate({ highlighting = { enabled = "true" } })))
+      assert.same(
+        { "highlighting.enabled" },
+        config.removed_options({ highlighting = { enabled = false } })
+      )
+      assert.same(
+        { "highlighting.enabled", "performance.cache_enabled" },
+        config.removed_options({
+          highlighting = { enabled = true },
+          performance = { cache_enabled = true },
+        })
+      )
+      assert.same({}, config.removed_options({ highlighting = {} }))
+      assert.same({}, config.removed_options({ highlighting = false }))
     end)
 
     it("should reject non-table detection.patterns", function()
@@ -171,7 +182,6 @@ describe("config module", function()
           scan_lines = 100,
           patterns = { code_cell = "^```{code%-cell}" },
         },
-        highlighting = { enabled = true },
       })
       assert.is_true(ok)
       assert.is_nil(err)
