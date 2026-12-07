@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-07
+
+### Breaking changes
+- **Neovim 0.11 or later is required.** On older versions `setup()` stops with an
+  error naming 0.11, and the plugin's ftdetect, ftplugin and plugin scripts do nothing, so `.md`
+  files stay `markdown`. `:checkhealth myst-markdown` reports an error below 0.11 (before, an
+  error below 0.9 and a warning on 0.9) and skips its other checks there (#90).
+- **`:MystDebug`, `:MystStatus` and `:MystInfo`** — deprecated in v0.6.0; use
+  `:checkhealth myst-markdown`. The report functions they called (`debug_myst()`, `status_myst()`
+  and `info()`) go with them, and so does their module: `require("myst-markdown.commands")` and
+  `require("myst-markdown").commands` (#98).
+- **`performance.cache_enabled` and the detection cache** — detection reads a few lines when a
+  file opens, so there is nothing worth caching; `setup()` warns once if the option is set.
+  `filetype.clear_cache()`, `filetype.clear_all_caches()` and `filetype.setup()` (in
+  `require("myst-markdown.filetype")`) are removed (#91).
+- **`highlighting.enabled`** — it never turned highlighting off: MyST buffers are highlighted
+  whatever its value. `setup()` warns once if it is set and applies the other options; before, a
+  value that wasn't a boolean was an error (#90).
+- **A filetype set after a file opens stays** — `:set filetype=markdown`, a modeline or another
+  plugin setting `markdown` on a MyST buffer is no longer switched back to `myst`: the
+  `FileType markdown` autocmd that re-checked every markdown buffer is gone (#91).
+
 ### Added
 - **A `detection.patterns` key set to `false` turns that default pattern off**, for example
   `colon_directive = false`. `true` or another value that isn't a string is still an error
@@ -23,10 +45,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file is highlighted, rendered by Neovim at both versions.
 
 ### Changed
-- **Breaking: Neovim 0.11 or later is required.** On older versions `setup()` stops with an
-  error naming 0.11, and the plugin's ftdetect, ftplugin and plugin scripts do nothing, so `.md`
-  files stay `markdown`. `:checkhealth myst-markdown` reports an error below 0.11 (before, an
-  error below 0.9 and a warning on 0.9) and skips its other checks there (#90).
 - **nvim-treesitter is optional.** Nothing in the plugin requires it: Neovim 0.11 ships the
   markdown, markdown_inline and C parsers, and nvim-treesitter only installs parsers for other
   code-cell languages and LaTeX. `:checkhealth myst-markdown` finds it from its files instead of
@@ -42,9 +60,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   applied), a pattern under a key of your own is used, and the options apply whether or not
   `setup()` has run. Detection covers every extension Neovim gives the markdown filetype (`.md`,
   `.markdown`, `.mdown`, `.mdwn`, `.mkd`, `.mkdn`) (#91).
-- **A filetype set after a file opens stays** — `:set filetype=markdown`, a modeline or another
-  plugin setting `markdown` on a MyST buffer is no longer switched back to `myst`: the
-  `FileType markdown` autocmd that re-checked every markdown buffer is gone (#91).
 - **`setup()` rejects empty and malformed detection patterns, patterns that match an empty
   line, and `false` for `detection`, `detection.scan_lines` or `detection.patterns`** — it
   reports an error naming the pattern or option and applies none of the options. Before, an
@@ -63,17 +78,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (#90).
 
 ### Removed
-- **`:MystDebug`, `:MystStatus` and `:MystInfo`** — deprecated in v0.6.0; use
-  `:checkhealth myst-markdown`. The report functions they called (`debug_myst()`, `status_myst()`
-  and `info()`) go with them, and so does their module: `require("myst-markdown.commands")` and
-  `require("myst-markdown").commands` (#98).
-- **`performance.cache_enabled` and the detection cache** — detection reads a few lines when a
-  file opens, so there is nothing worth caching; `setup()` warns once if the option is set.
-  `filetype.clear_cache()`, `filetype.clear_all_caches()` and `filetype.setup()` (in
-  `require("myst-markdown.filetype")`) are removed (#91).
-- **`highlighting.enabled`** — it never turned highlighting off: MyST buffers are highlighted
-  whatever its value. `setup()` warns once if it is set and applies the other options; before, a
-  value that wasn't a boolean was an error (#90).
 - **The `@myst.code_cell.directive` and `@myst.directive` highlight groups** — no query captures
   them, so they never coloured anything. `require("myst-markdown.highlighting")` no longer has
   `setup_highlight_groups()` (#90).
@@ -440,7 +444,8 @@ This release represents a complete overhaul of the plugin architecture, testing 
 - MystRefresh activation enhancement (Issue #54)
 - Various highlighting and injection query fixes
 
-[Unreleased]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.0...v0.5.1
