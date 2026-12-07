@@ -13,12 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (#91).
 
 ### Changed
-- **Wider MyST detection** — a directive in a fence of four or more backticks, in a `~~~` or
-  `:::` fence, or in a fence indented by up to three spaces now makes a file MyST, and so does
-  jupytext's `format_name: myst` in the front matter. The new defaults are `tilde_directive`,
-  `colon_directive` and `jupytext` under `detection.patterns`. A role at the start of a line
-  counts only when a backtick follows it (`` {math}`x^2` ``), so a line such as `{foo} bar` no
-  longer makes a file MyST (#91).
 - **Breaking: Neovim 0.11 or later is required.** On older versions `setup()` stops with an
   error naming 0.11, and the plugin's ftdetect, ftplugin and plugin scripts do nothing, so `.md`
   files stay `markdown`. `:checkhealth myst-markdown` reports an error below 0.11 (before, an
@@ -46,6 +40,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reports an error naming the pattern or option and applies none of the options. Before, an
   empty pattern, or one such as `"^"` or `".*"`, made nearly every markdown file MyST, a
   malformed one raised an error each time a markdown file opened, and `false` was skipped (#91).
+- **Wider MyST detection** — a directive in a fence of four or more backticks, in a `~~~` or
+  `:::` fence, or in a fence indented by up to three spaces now makes a file MyST, and so does
+  jupytext's `format_name: myst` in the front matter. The new defaults are `tilde_directive`,
+  `colon_directive` and `jupytext` under `detection.patterns`. A role at the start of a line
+  counts only when a backtick follows it (`` {math}`x^2` ``), so a line such as `{foo} bar` no
+  longer makes a file MyST (#91).
 
 ### Fixed
 - **On Neovim 0.11, changing a MyST buffer's filetype stops its tree-sitter highlighting**, as
@@ -53,6 +53,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (#90).
 
 ### Removed
+- **`:MystDebug`, `:MystStatus` and `:MystInfo`** — deprecated in v0.6.0; use
+  `:checkhealth myst-markdown`. The report functions they called (`debug_myst()`, `status_myst()`
+  and `info()`) go with them, and so does their module: `require("myst-markdown.commands")` and
+  `require("myst-markdown").commands` (#98).
 - **`performance.cache_enabled` and the detection cache** — detection reads a few lines when a
   file opens, so there is nothing worth caching; `setup()` warns once if the option is set.
   `filetype.clear_cache()`, `filetype.clear_all_caches()` and `filetype.setup()` (in

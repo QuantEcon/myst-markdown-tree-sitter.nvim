@@ -9,7 +9,6 @@ describe("plugin setup", function()
         "myst-markdown.utils",
         "myst-markdown.filetype",
         "myst-markdown.highlighting",
-        "myst-markdown.commands",
         "myst-markdown.version",
       }
 
@@ -24,6 +23,21 @@ describe("plugin setup", function()
     it("should report setup as complete after minimal_init", function()
       local myst = require("myst-markdown")
       assert.is_true(myst.is_setup())
+    end)
+  end)
+
+  describe("user commands", function()
+    it("defines none of the commands removed in v0.7.0", function()
+      require("myst-markdown").setup()
+      local commands = vim.api.nvim_get_commands({})
+      for _, name in ipairs({ "MystDebug", "MystStatus", "MystInfo" }) do
+        assert.is_nil(commands[name], ":" .. name .. " is defined")
+      end
+    end)
+
+    it("leaves no commands module", function()
+      assert.is_false((pcall(require, "myst-markdown.commands")))
+      assert.is_nil(require("myst-markdown").commands)
     end)
   end)
 
@@ -117,20 +131,17 @@ describe("plugin setup", function()
       -- Remove what minimal_init.lua's setup() made, to see whether it comes back
       vim.api.nvim_create_augroup("MystMarkdownFiletype", { clear = true })
       vim.api.nvim_create_augroup("MystMarkdownHighlighting", { clear = true })
-      vim.api.nvim_del_user_command("MystInfo")
 
       setup_on_0_10({ detection = { scan_lines = 7 } })
       local scan_lines = config.get_value("detection.scan_lines")
       local filetype_autocmds = #vim.api.nvim_get_autocmds({ group = "MystMarkdownFiletype" })
       local highlight_autocmds = #vim.api.nvim_get_autocmds({ group = "MystMarkdownHighlighting" })
-      local info = vim.api.nvim_get_commands({}).MystInfo
 
       -- Back to the state minimal_init.lua set up
       require("myst-markdown").setup()
       assert.equals(50, scan_lines)
       assert.equals(0, filetype_autocmds)
       assert.equals(0, highlight_autocmds)
-      assert.is_nil(info)
     end)
   end)
 

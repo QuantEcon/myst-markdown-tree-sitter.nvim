@@ -7,7 +7,6 @@ local config = require("myst-markdown.config")
 local utils = require("myst-markdown.utils")
 local filetype = require("myst-markdown.filetype")
 local highlighting = require("myst-markdown.highlighting")
-local commands = require("myst-markdown.commands")
 
 --- Plugin version (single source of truth in version.lua)
 M.version = require("myst-markdown.version")
@@ -69,9 +68,6 @@ function M.setup(opts)
   -- where plugin/ scripts were not loaded.
   require("myst-markdown.languages").register()
 
-  -- Setup user commands (idempotent — nvim_create_user_command overwrites)
-  commands.setup()
-
   _setup_done = true
   utils.debug("MyST Markdown plugin initialized (v" .. M.version .. ")")
 end
@@ -87,6 +83,5 @@ M.config = config
 M.utils = utils
 M.filetype = filetype
 M.highlighting = highlighting
-M.commands = commands
 
 return M
