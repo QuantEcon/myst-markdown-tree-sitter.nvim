@@ -113,7 +113,7 @@
         <div class="feature-card">
           <div class="feature-icon">🎨</div>
           <h3>Code-Cell Highlighting</h3>
-          <p>Language-specific syntax highlighting inside <code>{code-cell}</code> directives — Python, JavaScript, Bash, and more.</p>
+          <p>Language-specific syntax highlighting inside <code>{code-cell}</code>, <code>{code-block}</code>, <code>{code}</code> and <code>{sourcecode}</code> directives — Python, JavaScript, Bash, and any other installed parser.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">📐</div>
@@ -128,7 +128,7 @@
         <div class="feature-card">
           <div class="feature-icon">⚡</div>
           <h3>Fast & Lightweight</h3>
-          <p>Detection caching, configurable scan limits, and zero-cost debug logging when disabled.</p>
+          <p>Detection reads only the first lines of a file, and debug logging costs nothing when disabled.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">🧪</div>
@@ -161,7 +161,7 @@
           <pre class="code-block"><code>{
   <span class="c-string">"QuantEcon/myst-markdown-tree-sitter.nvim"</span>,
   <span class="c-var">version</span> = <span class="c-string">"*"</span>,
-  <span class="c-var">dependencies</span> = { <span class="c-string">"nvim-treesitter/nvim-treesitter"</span> },
+  <span class="c-var">dependencies</span> = { <span class="c-string">"nvim-treesitter/nvim-treesitter"</span> }, <span class="c-comment">-- optional on Neovim 0.10+</span>
   <span class="c-var">ft</span> = { <span class="c-string">"markdown"</span>, <span class="c-string">"myst"</span> },
   <span class="c-var">config</span> = <span class="c-keyword">function</span>()
     <span class="c-func">require</span>(<span class="c-string">'myst-markdown'</span>).<span class="c-func">setup</span>()
@@ -180,7 +180,7 @@
           </div>
           <pre class="code-block"><code><span class="c-func">use</span> {
   <span class="c-string">'QuantEcon/myst-markdown-tree-sitter.nvim'</span>,
-  <span class="c-var">requires</span> = {<span class="c-string">'nvim-treesitter/nvim-treesitter'</span>},
+  <span class="c-var">requires</span> = {<span class="c-string">'nvim-treesitter/nvim-treesitter'</span>}, <span class="c-comment">-- optional on Neovim 0.10+</span>
   <span class="c-var">config</span> = <span class="c-keyword">function</span>()
     <span class="c-func">require</span>(<span class="c-string">'myst-markdown'</span>).<span class="c-func">setup</span>()
   <span class="c-keyword">end</span>
@@ -191,10 +191,10 @@
       <div class="install-requirements">
         <h3>Requirements</h3>
         <ul>
-          <li><strong>Neovim</strong> &ge; 0.8.0</li>
-          <li><a href="https://github.com/nvim-treesitter/nvim-treesitter" target="_blank" rel="noopener">nvim-treesitter</a></li>
-          <li>Tree-sitter parsers: <code>:TSInstall markdown markdown_inline</code></li>
-          <li>Recommended: <code>:TSInstall python latex</code></li>
+          <li><strong>Neovim</strong> 0.9 or later; 0.10 or later recommended. On 0.9, code-cell aliases such as <code>ipython3</code> and <code>js</code> don't resolve to their parsers, and <code>{math}</code> blocks get no default math colour.</li>
+          <li>The <code>markdown</code> and <code>markdown_inline</code> parsers. Neovim 0.10 and later ship them.</li>
+          <li><a href="https://github.com/nvim-treesitter/nvim-treesitter" target="_blank" rel="noopener">nvim-treesitter</a>, optional on Neovim 0.10 and later. Use it, or another way to install parsers, on 0.9 for the markdown parsers, and on any version for the parsers code cells use, such as <code>python</code>.</li>
+          <li>Recommended: <code>:TSInstall python latex</code> (the <code>latex</code> parser needs the tree-sitter CLI)</li>
         </ul>
       </div>
     </div>
@@ -276,7 +276,7 @@
   <section class="section section-alt" id="languages">
     <div class="container">
       <h2 class="section-title">Supported Languages</h2>
-      <p class="section-subtitle">Language injection for <code>{code-cell}</code> directives</p>
+      <p class="section-subtitle">Language injection for <code>{code-cell}</code>, <code>{code-block}</code>, <code>{code}</code> and <code>{sourcecode}</code> directives</p>
 
       <div class="lang-grid">
         <div class="lang-card lang-featured">
@@ -323,7 +323,7 @@
         </div>
       </div>
 
-      <p class="lang-install-hint">Install parsers with <code>:TSInstall &lt;language&gt;</code></p>
+      <p class="lang-install-hint">Any installed parser the directive names works; these are the documented languages and aliases. Neovim ships the <code>c</code> parser; install the others with <code>:TSInstall &lt;language&gt;</code></p>
     </div>
   </section>
 
@@ -340,7 +340,7 @@
         </div>
         <div class="command-card">
           <div class="command-name"><code>:MystStatus</code> <code>:MystDebug</code> <code>:MystInfo</code></div>
-          <p>Deprecated: each runs <code>:checkhealth myst-markdown</code> and prints a deprecation note.</p>
+          <p>Deprecated, and will be removed in v0.7.0: each runs <code>:checkhealth myst-markdown</code> and prints a deprecation note. <code>setup()</code> defines them.</p>
         </div>
       </div>
     </div>
@@ -366,8 +366,8 @@
         <details class="faq-item">
           <summary>Code-cell highlighting not working for a specific language</summary>
           <div class="faq-answer">
-            <p>The tree-sitter parser for that language may not be installed.</p>
-            <pre class="code-inline">:TSInstall python    <span class="c-comment">-- or javascript, bash, etc.</span></pre>
+            <p>The tree-sitter parser for that language may not be installed. Install it, for example for Python:</p>
+            <pre class="code-inline">:TSInstall python</pre>
             <p><code>:checkhealth vim.treesitter</code> lists every parser Neovim can load. With the cursor in a code cell, <code>:Inspect</code> shows which language highlights it.</p>
           </div>
         </details>
@@ -425,7 +425,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>MIT License &copy; 2026 QuantEcon</p>
+        <p>&copy; QuantEcon &middot; MIT License, see <a href="https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/blob/main/LICENSE">LICENSE</a></p>
       </div>
     </div>
   </footer>

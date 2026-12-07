@@ -5,9 +5,9 @@ require('myst-markdown').setup({
   -- Show verbose debug messages
   debug = false,  -- Default: false
 
-  -- Filetype detection settings
+  -- Filetype detection settings, read each time a markdown file opens
   detection = {
-    -- Number of lines from the beginning of file to scan for MyST patterns
+    -- Number of lines, from the top of the file, to scan for MyST patterns
     -- Increase if MyST directives appear later in your files
     -- Decrease to treat fewer files as MyST
     scan_lines = 50,  -- Default: 50

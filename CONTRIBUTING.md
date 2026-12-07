@@ -219,10 +219,26 @@ make lint
 1. Bump nvim-treesitter to its current `main` ("Bumping nvim-treesitter"), in a pull request
    merged before the release one, so the release is tested against the queries and parsers
    users install. Skip this if `test/nvim-treesitter.rev` already holds `main`'s hash.
-2. Set the new version in `lua/myst-markdown/version.lua`, the only place it is written.
-3. Move the `[Unreleased]` entries in CHANGELOG.md under a heading for the new version.
-4. Merge to `main`. The website workflow (`.github/workflows/deploy-website.yml`) redeploys
+2. Check the user docs against the code, and fix what differs in a pull request merged
+   before the release one. Every change that users see should update the docs with it, but
+   changes interact, and a release is when users read the docs. Read README.md,
+   `doc/myst-markdown.txt`, `website/index.html` and `examples/`, and compare them with the code:
+   - options and their defaults (`lua/myst-markdown/config.lua`);
+   - commands and what they do, and whether they need `setup()`;
+   - the Neovim versions the docs state, against the version checks in the code and the
+     versions CI tests;
+   - requirements: which parsers Neovim ships, and when nvim-treesitter or the tree-sitter
+     CLI is needed;
+   - code-cell languages, aliases and directives (`test/helpers.lua`,
+     `queries/markdown/injections.scm`);
+   - install snippets and troubleshooting steps that name commands.
+
+   Also check that README, help and website agree with each other, and that the CHANGELOG
+   entries for the release describe what the code does.
+3. Set the new version in `lua/myst-markdown/version.lua`, the only place it is written.
+4. Move the `[Unreleased]` entries in CHANGELOG.md under a heading for the new version.
+5. Merge to `main`. The website workflow (`.github/workflows/deploy-website.yml`) redeploys
    when `version.lua` changes and replaces the `{{VERSION}}` placeholder in
    `website/index.html` with the new version.
-5. Tag the merge commit `vX.Y.Z` and publish a GitHub release. The README's
+6. Tag the merge commit `vX.Y.Z` and publish a GitHub release. The README's
    `version = "*"` snippets then install it.
