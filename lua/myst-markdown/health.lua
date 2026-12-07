@@ -8,9 +8,10 @@
 --- names of Neovim 0.8 and 0.9 as well as later ones.
 local M = {}
 
---- Parsers for the documented `{code-cell}` languages and their aliases, in
---- README order. Any other installed parser named after a code cell's language
---- works too. `{math}` blocks use latex, checked on its own.
+--- Parsers for the documented languages of `{code-cell}` and the other code
+--- directives (`{code-block}`, `{code}`, `{sourcecode}`), aliases included, in
+--- README order. Any other installed parser named after a cell's language works
+--- too. `{math}` blocks use latex, checked on its own.
 M.code_cell_parsers = {
   "python",
   "javascript",
@@ -29,7 +30,7 @@ M.code_cell_parsers = {
 local QUERY_FILES = {
   {
     kind = "injections",
-    without = "`{code-cell}` and `{math}` blocks get no language highlighting",
+    without = "code cells, code blocks and `{math}` blocks get no language highlighting",
   },
   {
     kind = "highlights",
@@ -287,7 +288,7 @@ local function check_code_cells()
       "warn",
       "No parser for: "
         .. table.concat(missing, ", ")
-        .. ". `{code-cell}` blocks in these languages are not highlighted",
+        .. ". Code cells and code blocks in these languages are not highlighted",
       {
         "Install the ones you use, e.g. with nvim-treesitter: `:TSInstall "
           .. table.concat(missing, " ")
