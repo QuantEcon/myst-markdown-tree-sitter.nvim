@@ -15,3 +15,7 @@ vim.g.loaded_myst_markdown = 1
 if vim.treesitter.language and vim.treesitter.language.register then
   pcall(vim.treesitter.language.register, "markdown", "myst")
 end
+
+-- Code-cell language aliases (ipython3, js, sh, ...) resolve to their parsers
+-- whether or not setup() is called.
+require("myst-markdown.languages").register()

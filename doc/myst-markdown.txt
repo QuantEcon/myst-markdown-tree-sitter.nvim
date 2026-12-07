@@ -211,7 +211,7 @@ The following languages are supported in `{code-cell}` directives:
   • R (r)
   • Julia (julia)
   • C (c)
-  • C++ (cpp, c++)
+  • C++ (cpp)
   • Rust (rust)
   • Go (go)
 
