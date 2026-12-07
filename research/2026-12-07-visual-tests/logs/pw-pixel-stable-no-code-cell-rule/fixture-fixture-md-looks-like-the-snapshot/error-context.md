@@ -15,7 +15,7 @@
 Error: expect(locator).toHaveScreenshot(expected) failed
 
 Locator: locator('.xterm-screen')
-  214 pixels (ratio 0.01 of all image pixels) are different.
+  651 pixels (ratio 0.01 of all image pixels) are different.
 
   Snapshot: fixture.png
 
@@ -30,7 +30,7 @@ Call log:
   - fonts loaded
   - attempting scroll into view action
     - waiting for element to be stable
-  - 2974 pixels (ratio 0.02 of all image pixels) are different.
+  - 2270 pixels (ratio 0.02 of all image pixels) are different.
   - waiting 100ms before taking screenshot
   - waiting for locator('.xterm-screen')
     - locator resolved to <div class="xterm-screen">…</div>
@@ -40,7 +40,7 @@ Call log:
   - fonts loaded
   - attempting scroll into view action
     - waiting for element to be stable
-  - 2857 pixels (ratio 0.02 of all image pixels) are different.
+  - 2495 pixels (ratio 0.02 of all image pixels) are different.
   - waiting 250ms before taking screenshot
   - waiting for locator('.xterm-screen')
     - locator resolved to <div class="xterm-screen">…</div>
@@ -51,7 +51,7 @@ Call log:
   - attempting scroll into view action
     - waiting for element to be stable
   - captured a stable screenshot
-  - 214 pixels (ratio 0.01 of all image pixels) are different.
+  - 651 pixels (ratio 0.01 of all image pixels) are different.
 
 ```
 
@@ -65,34 +65,50 @@ Call log:
     - generic [ref=e7]:
       - generic [ref=e8]: "#"
       - generic [ref=e9]: Visual fixture
-    - generic [ref=e11]:
-      - generic [ref=e12]: Plain
-      - generic [ref=e13]: "*markdown*"
-      - generic [ref=e14]: with
-      - generic [ref=e15]: "`code`"
-      - generic [ref=e16]: and a
-      - generic [ref=e17]: "[link](https://examp"
-    - generic [ref=e18]:
-      - generic [ref=e19]: le.org)
-      - generic [ref=e20]: .
-    - generic [ref=e22]:
-      - generic [ref=e23]: "```"
-      - generic [ref=e24]: "{code-cell} python"
-    - generic [ref=e25]: import numpy as np
-    - generic [ref=e27]: "x = np.sum([1, 2]) # total"
-    - generic [ref=e29]: "```"
-    - generic [ref=e32]:
-      - generic [ref=e33]: "```"
-      - generic [ref=e34]: "{math}"
-    - generic [ref=e35]: \int_0^1 f(x)\,dx
-    - generic [ref=e37]: "```"
-    - generic [ref=e40]: $$
-    - generic [ref=e42]: E = mc^2
-    - generic [ref=e44]: $$
-    - generic [ref=e47]:
-      - generic [ref=e48]: "```"
-      - generic [ref=e49]: latex
-    - generic [ref=e50]: "\\frac{a}{b}"
+    - generic [ref=e13]:
+      - generic [ref=e14]: Plain
+      - generic [ref=e15]: "*markdown*"
+      - generic [ref=e16]: with
+      - generic [ref=e17]: "`code`"
+      - generic [ref=e18]: and a
+      - generic [ref=e19]: "[link](https://examp"
+    - generic [ref=e20]:
+      - generic [ref=e21]: le.org)
+      - generic [ref=e22]: .
+    - generic [ref=e26]:
+      - generic [ref=e27]: "```"
+      - generic [ref=e28]: "{code-cell} python"
+    - generic [ref=e30]: import numpy as np
+    - generic [ref=e33]: "x = np.sum([1, 2]) # total"
+    - generic [ref=e36]: "```"
+    - generic [ref=e41]:
+      - generic [ref=e42]: "```"
+      - generic [ref=e43]: "{math}"
+    - generic [ref=e45]:
+      - generic [ref=e46]: \int
+      - generic [ref=e47]: _
+      - generic [ref=e48]: "0"
+      - generic [ref=e49]: ^
+      - generic [ref=e50]: 1 f(x)\,dx
+    - generic [ref=e52]: "```"
+    - generic [ref=e57]: $$
+    - generic [ref=e60]:
+      - generic [ref=e61]: E
+      - generic [ref=e62]: =
+      - generic [ref=e63]: mc
+      - generic [ref=e64]: ^
+      - generic [ref=e65]: "2"
+    - generic [ref=e67]: $$
+    - generic [ref=e72]:
+      - generic [ref=e73]: "```"
+      - generic [ref=e74]: latex
+    - generic [ref=e76]:
+      - generic [ref=e77]: \frac
+      - generic [ref=e78]: "{"
+      - generic [ref=e79]: a
+      - generic [ref=e80]: "}{"
+      - generic [ref=e81]: b
+      - generic [ref=e82]: "}"
 ```
 
 # Test source

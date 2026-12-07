@@ -12,6 +12,10 @@ site=$("$nvim" --headless --clean -l /dev/stdin <<'LUA'
 io.stdout:write(vim.fn.stdpath("data") .. "/site")
 LUA
 )
+# ttyd sets TERM=xterm-256color but not COLORTERM, so Neovim would fall back to
+# 'notermguicolors' and the terminal's 16-colour palette; most users see the
+# true-colour default colorscheme instead.
+export COLORTERM=truecolor
 # --writable: without it ttyd drops all input from the browser, including
 # xterm.js's replies to the terminal queries Neovim sends at startup (E1568).
 exec "${TTYD:-ttyd}" --port "${PORT:-7681}" --interface 127.0.0.1 --writable \

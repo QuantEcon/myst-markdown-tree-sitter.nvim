@@ -3,7 +3,7 @@ Running 1 test using 1 worker
   1) ../../../../../../home/user/myst-markdown-tree-sitter.nvim/research/2026-12-07-visual-tests/pixel/fixture.spec.js:3:1 › fixture.md looks like the snapshot 
     Error: expect(locator).toHaveScreenshot(expected) failed
     Locator: locator('.xterm-screen')
-      214 pixels (ratio 0.01 of all image pixels) are different.
+      651 pixels (ratio 0.01 of all image pixels) are different.
       Snapshot: fixture.png
     Call log:
       - Expect "toHaveScreenshot(fixture.png)" locator('.xterm-screen') with timeout 5000ms
@@ -16,7 +16,7 @@ Running 1 test using 1 worker
       - fonts loaded
       - attempting scroll into view action
         - waiting for element to be stable
-      - 2974 pixels (ratio 0.02 of all image pixels) are different.
+      - 2270 pixels (ratio 0.02 of all image pixels) are different.
       - waiting 100ms before taking screenshot
       - waiting for locator('.xterm-screen')
         - locator resolved to <div class="xterm-screen">…</div>
@@ -26,7 +26,7 @@ Running 1 test using 1 worker
       - fonts loaded
       - attempting scroll into view action
         - waiting for element to be stable
-      - 2857 pixels (ratio 0.02 of all image pixels) are different.
+      - 2495 pixels (ratio 0.02 of all image pixels) are different.
       - waiting 250ms before taking screenshot
       - waiting for locator('.xterm-screen')
         - locator resolved to <div class="xterm-screen">…</div>
@@ -37,7 +37,7 @@ Running 1 test using 1 worker
       - attempting scroll into view action
         - waiting for element to be stable
       - captured a stable screenshot
-      - 214 pixels (ratio 0.01 of all image pixels) are different.
+      - 651 pixels (ratio 0.01 of all image pixels) are different.
        8 |   await expect(rows).toContainText("\\frac{a}{b}");
        9 |   // toHaveScreenshot also waits until two consecutive screenshots match.
     > 10 |   await expect(page.locator(".xterm-screen")).toHaveScreenshot("fixture.png");
