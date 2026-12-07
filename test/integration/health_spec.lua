@@ -182,6 +182,10 @@ describe("health check", function()
     vim.cmd("checkhealth myst-markdown")
     local buf = vim.fn.bufnr("health://")
     assert.is_true(buf > 0)
+    -- From Neovim 0.13 (nightly), the report is written on later event-loop turns.
+    vim.wait(2000, function()
+      return vim.bo[buf].filetype == "checkhealth"
+    end)
     local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
     vim.cmd("bwipeout! " .. buf)
     assert.is_truthy(text:find("myst-markdown:", 1, true), text)
