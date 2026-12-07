@@ -33,7 +33,7 @@ This plugin provides syntax highlighting and filetype detection for [MyST (Marke
 }
 ```
 
-- `version = "*"` installs the latest release; remove it to follow this repository's `main` branch
+- `version = "*"` installs the latest release; remove it to follow this repository's `main` branch. On Neovim 0.9 or 0.10, use `tag = "v0.6.0"` instead: later releases need Neovim 0.11
 - `ft = { "markdown", "myst" }` loads the plugin only when you open a markdown or MyST file
 - `config` calls `setup()` when the plugin loads; see [Configuration](#configuration) for its options
 
@@ -73,7 +73,7 @@ To test unreleased changes from a specific branch (useful for testing fixes befo
 
 ## Requirements
 
-- Neovim 0.11 or later. It ships the markdown and markdown_inline parsers this plugin uses, and the C parser. On older versions the plugin does nothing, and `setup()` reports an error
+- Neovim 0.11 or later. It ships the markdown and markdown_inline parsers this plugin uses, and the C parser. On older versions the plugin does nothing, and `setup()` reports an error; on 0.9 or 0.10, install v0.6.0 (with lazy.nvim, `tag = "v0.6.0"` in place of `version = "*"`)
 - Optional: parsers for the code-cell languages you use that Neovim doesn't ship, and `latex` for `{math}` blocks. With [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) (its `master` branch on Neovim 0.11), **recommended:** `:TSInstall python latex`. The `latex` parser needs the tree-sitter CLI
 
 ## Configuration
