@@ -4,8 +4,8 @@
 -- This file is sourced automatically by Neovim. It maps the myst filetype to
 -- the markdown parser and registers the code-cell language aliases, so MyST
 -- buffers get tree-sitter highlighting (started by ftplugin/myst.lua) whether
--- or not setup() is called. setup() adds the configurable parts: the filetype
--- autocmds and the user commands.
+-- or not setup() is called. setup() adds the rest: it checks the options and
+-- adds a FileType autocmd that starts highlighting in myst buffers.
 
 -- Everything below can run again without harm (each registration replaces
 -- the same one), so there is no g:loaded_ guard.

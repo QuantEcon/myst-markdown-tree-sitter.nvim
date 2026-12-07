@@ -138,7 +138,7 @@ See `:help myst-markdown-configuration` for details.
 
 ## Commands
 
-Run `:checkhealth myst-markdown` to check what MyST highlighting depends on: the Neovim version (an error below 0.11), the markdown and markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's `injections.scm` and `highlights.scm` are among the query files Neovim loads, which code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime files for the `myst` filetype.
+Run `:checkhealth myst-markdown` to check what MyST highlighting depends on: the plugin, nvim-treesitter (optional) and Neovim versions (an error below 0.11), the markdown and markdown_inline parsers, the `myst` → `markdown` parser mapping, which filetype MyST files get (the `filetype` option), whether this plugin's `injections.scm` and `highlights.scm` are among the query files Neovim loads, which code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime files for the `myst` filetype.
 
 See `:help myst-markdown-commands` for details.
 
@@ -220,7 +220,7 @@ The query files live in `queries/markdown/`, so Neovim loads them for every buff
 If MyST highlighting is not working:
 
 1. **Run `:checkhealth myst-markdown`** and follow its advice
-2. Ensure the file contains MyST directives like `{code-cell}` or `{math}`, so that `:set filetype?` shows `myst`
+2. Ensure the file contains MyST directives like `{code-cell}` or `{math}`, so that `:set filetype?` shows `myst` (with `filetype = "markdown"`, check that `:echo b:myst` shows `v:true` instead)
 3. Run `:checkhealth vim.treesitter` and check that the `markdown` and `markdown_inline` parsers are listed
 
 **Code-cell highlighting not working?**
@@ -241,21 +241,21 @@ If MyST highlighting is not working:
 
 ## Known Limitations
 
-- **Colon fence notation not supported** - MyST supports both backtick fences (`` ``` ``) and colon fences (`:::`) for directives. This plugin only supports backtick fences because the underlying markdown tree-sitter parser doesn't recognize colon fence syntax. See [#71](https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/71) for tracking a dedicated MyST parser.
+- **Colon fences are detected but not highlighted** - MyST writes directives in backtick (`` ``` ``), tilde (`~~~`) or colon (`:::`) fences. A colon fence makes a file MyST (the `colon_directive` pattern), but its contents aren't highlighted, because the underlying markdown tree-sitter parser doesn't recognize colon fences. Backtick and tilde fences are highlighted. See [#71](https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/issues/71) for tracking a dedicated MyST parser.
 
   ````markdown
-  <!-- ✅ Supported -->
+  <!-- ✅ Highlighted -->
   ```{code-cell} python
   print("hello")
   ```
 
-  <!-- ❌ Not supported -->
+  <!-- ❌ Detected as MyST, but not highlighted -->
   :::{code-cell} python
   print("hello")
   :::
   ````
 
-- **Inline roles** (e.g., `` {math}`a^2 + b^2` ``) are not currently supported. Only block directives like ` ```{math} ` have syntax highlighting.
+- **Inline roles** (e.g., `` {math}`a^2 + b^2` ``) are not highlighted; only block directives like ` ```{math} ` are. A role at the start of a line does make a file MyST (the `standalone_directive` pattern).
 
 - **Option lines are highlighted as code** - option lines at the top of a directive (`:tags:` lines or a `---` YAML block in a code cell, `:label:` in a `{math}` block) go to the block's language parser along with the code.
 
