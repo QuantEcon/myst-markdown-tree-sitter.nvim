@@ -3,6 +3,11 @@
 -- We use vim.filetype.add() for early detection, then the main plugin
 -- setup() adds additional autocmds with caching support.
 
+-- Before Neovim 0.11 the plugin does nothing, so .md files stay markdown.
+if vim.fn.has("nvim-0.11") == 0 then
+  return
+end
+
 vim.filetype.add({
   extension = {
     md = function(path, bufnr)

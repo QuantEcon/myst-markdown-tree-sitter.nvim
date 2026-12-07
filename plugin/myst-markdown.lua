@@ -12,10 +12,12 @@ if vim.g.loaded_myst_markdown then
 end
 vim.g.loaded_myst_markdown = 1
 
--- Neovim >= 0.9. On 0.8, setup() maps the filetype through nvim-treesitter.
-if vim.treesitter.language and vim.treesitter.language.register then
-  pcall(vim.treesitter.language.register, "markdown", "myst")
+-- Before Neovim 0.11 the plugin does nothing; setup() says why.
+if vim.fn.has("nvim-0.11") == 0 then
+  return
 end
+
+vim.treesitter.language.register("markdown", "myst")
 
 -- Code-cell language aliases (ipython3, js, sh, ...) resolve to their parsers
 -- whether or not setup() is called.

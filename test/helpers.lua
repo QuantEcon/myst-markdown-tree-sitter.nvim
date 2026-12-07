@@ -79,34 +79,28 @@ function M.require_parser(lang)
   return false
 end
 
---- Run `fn` with require() answering for nvim-treesitter as `branch` would:
---- "main" provides nvim-treesitter but not nvim-treesitter.configs, "master"
---- provides both, nil provides neither. Other modules load as usual.
+--- Run `fn` with nvim-treesitter's files on the runtime search path as `branch`
+--- has them: "main" has lua/nvim-treesitter/install.lua but no configs.lua,
+--- "master" has both, nil has neither. Other runtime files are found as usual.
 ---@param branch string|nil
 ---@param fn function
 function M.with_treesitter_branch(branch, fn)
-  local real_require = _G.require
-  local names = { "nvim-treesitter", "nvim-treesitter.configs" }
-  local saved = {}
-  for _, name in ipairs(names) do
-    saved[name] = package.loaded[name]
-    package.loaded[name] = nil
-  end
-  _G.require = function(name)
-    if name == "nvim-treesitter" and branch ~= nil then
+  local get_runtime_file = vim.api.nvim_get_runtime_file
+  local files = {
+    main = { "lua/nvim-treesitter/install.lua" },
+    master = { "lua/nvim-treesitter/install.lua", "lua/nvim-treesitter/configs.lua" },
+  }
+  vim.api.nvim_get_runtime_file = function(name, all)
+    if vim.startswith(name, "lua/nvim-treesitter") then
+      if vim.tbl_contains(files[branch] or {}, name) then
+        return { "/nvim-treesitter/" .. name }
+      end
       return {}
-    elseif name == "nvim-treesitter.configs" and branch == "master" then
-      return {}
-    elseif vim.tbl_contains(names, name) then
-      error("module '" .. name .. "' not found", 2)
     end
-    return real_require(name)
+    return get_runtime_file(name, all)
   end
   local ok, err = pcall(fn)
-  _G.require = real_require
-  for _, name in ipairs(names) do
-    package.loaded[name] = saved[name]
-  end
+  vim.api.nvim_get_runtime_file = get_runtime_file
   if not ok then
     error(err, 0)
   end

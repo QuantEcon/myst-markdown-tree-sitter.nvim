@@ -67,25 +67,29 @@ local function captures_at(buf, row, col)
 end
 
 --- Open the fixture `name` the way a user would, and return the dump of its
---- highlighting. Errors if the buffer has no tree-sitter highlighter.
+--- highlighting. Errors if a MyST buffer has no tree-sitter highlighter.
 ---@param name string
 ---@return string
 function M.dump(name)
   local path = M.fixture_path(name)
   vim.cmd("silent edit " .. vim.fn.fnameescape(path))
   local buf = vim.api.nvim_get_current_buf()
+  local filetype = vim.bo[buf].filetype
   local highlighter = vim.treesitter.highlighter.active[buf]
+  if not highlighter and filetype == "markdown" then
+    -- Neovim starts tree-sitter in markdown buffers from 0.12. On 0.11 users
+    -- start it themselves, as here; in MyST buffers this plugin starts it.
+    vim.treesitter.start(buf)
+    highlighter = vim.treesitter.highlighter.active[buf]
+  end
   if not highlighter then
     vim.cmd("bwipeout! " .. buf)
-    error(("no tree-sitter highlighter in %s (filetype %s)"):format(path, vim.bo[buf].filetype), 2)
+    error(("no tree-sitter highlighter in %s (filetype %s)"):format(path, filetype), 2)
   end
   highlighter.tree:parse(true)
 
   local out = {
-    ("# %s (filetype %s): tree-sitter captures per line, as byte ranges."):format(
-      path,
-      vim.bo[buf].filetype
-    ),
+    ("# %s (filetype %s): tree-sitter captures per line, as byte ranges."):format(path, filetype),
     "# Regenerate with `make update-snapshots` after an intended change, and review the diff.",
   }
   local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)

@@ -2,9 +2,6 @@
 --- Reports what MyST highlighting depends on: the Neovim version, the markdown
 --- parsers, the myst -> markdown parser mapping, this plugin's query files, the
 --- code-cell language parsers, and other plugins' runtime files for `myst`.
----
---- Works with the vim.health names of Neovim 0.8 and 0.9 as well as later ones;
---- the utils helpers it uses do the same for vim.treesitter.
 local M = {}
 local utils = require("myst-markdown.utils")
 
@@ -90,31 +87,26 @@ local function path_list(heading, paths)
   return table.concat(lines, "\n")
 end
 
---- Call vim.health.<kind>, or vim.health.report_<kind> before Neovim 0.10.
+--- Call vim.health.<kind>.
 ---@param kind "start"|"ok"|"info"|"warn"|"error"
 ---@param msg string
 ---@param advice string|string[]|nil
 local function report(kind, msg, advice)
-  local health = vim.health
-  local fn = health[kind] or health["report_" .. kind]
-  fn(msg, advice)
+  vim.health[kind](msg, advice)
 end
 
 --- The markdown query files Neovim combines for `kind`, in order.
 ---@param kind string
 ---@return string[]
 local function query_files(kind)
-  local query = vim.treesitter.query
-  local get_files = query.get_files or query.get_query_files
-  return get_files("markdown", kind)
+  return vim.treesitter.query.get_files("markdown", kind)
 end
 
 --- The error from building the combined markdown query for `kind`, if any.
 ---@param kind string
 ---@return string
 local function query_error(kind)
-  local query = vim.treesitter.query
-  local ok, err = pcall(query.get or query.get_query, "markdown", kind)
+  local ok, err = pcall(vim.treesitter.query.get, "markdown", kind)
   return ok and "unknown error" or tostring(err)
 end
 
@@ -153,33 +145,27 @@ local function mentions_myst(path)
   return text:find("myst", 1, true) ~= nil
 end
 
+--- Report the versions; return false if this Neovim is too old for the plugin.
+---@return boolean
 local function check_versions()
   report("start", "Versions")
   report("info", "myst-markdown-tree-sitter.nvim " .. require("myst-markdown.version"))
   local branch = utils.treesitter_branch()
-  report("info", "nvim-treesitter: " .. (branch and (branch .. " branch") or "not installed"))
+  report("info", "nvim-treesitter: " .. (branch and (branch .. " branch") or "not found (optional)"))
 
   local v = vim.version()
   local name =
     string.format("Neovim %d.%d.%d%s", v.major, v.minor, v.patch, v.prerelease and "-dev" or "")
-  if not utils.check_version(0, 9, 0) then
+  if not utils.check_version(0, 11, 0) then
     report(
       "error",
-      name .. ": the injection queries need Neovim 0.9 or later",
-      "Upgrade Neovim to 0.10 or later"
+      name .. ": this plugin needs Neovim 0.11 or later, and does nothing on older versions",
+      "Upgrade Neovim to 0.11 or later"
     )
-  elseif not utils.check_version(0, 10, 0) then
-    report(
-      "warn",
-      name
-        .. ": code-cell aliases such as `ipython3` and `js` resolve to their parsers only"
-        .. " from 0.10, and `{math}` styling uses @markup.math, which has no default colour"
-        .. " before 0.10",
-      "Upgrade Neovim to 0.10 or later"
-    )
-  else
-    report("ok", name)
+    return false
   end
+  report("ok", name)
+  return true
 end
 
 local function check_parsers()
@@ -189,20 +175,21 @@ local function check_parsers()
       report("ok", lang .. " parser")
     else
       report("error", lang .. " parser does not load", {
-        "Neovim 0.10 and later ship the markdown and markdown_inline parsers",
-        "Otherwise install them, e.g. with nvim-treesitter: `:TSInstall markdown markdown_inline`",
+        "Neovim's release builds ship the markdown and markdown_inline parsers; some"
+          .. " distribution packages leave them out",
+        "Install them, e.g. with nvim-treesitter: `:TSInstall markdown markdown_inline`",
       })
     end
   end
 
-  local lang = utils.ts_lang_for_filetype("myst")
+  local lang = vim.treesitter.language.get_lang("myst")
   if lang == "markdown" then
     report("ok", "`myst` filetype uses the markdown parser")
   else
     local uses = lang and ("the `" .. lang .. "` parser") or "no parser"
     report("error", "`myst` filetype uses " .. uses .. ", not markdown", {
       "This plugin registers the mapping when Neovim starts (plugin/myst-markdown.lua) and in"
-        .. " setup(); on Neovim 0.8, only setup() does, through nvim-treesitter",
+        .. " setup()",
       "Check that nothing registers another parser for `myst` afterwards",
     })
   end
@@ -340,7 +327,9 @@ end
 
 --- Entry point for `:checkhealth myst-markdown`.
 function M.check()
-  check_versions()
+  if not check_versions() then
+    return
+  end
   check_parsers()
   check_queries()
   check_code_cells()

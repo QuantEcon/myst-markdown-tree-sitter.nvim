@@ -19,9 +19,16 @@ local _setup_done = false
 --- Can be called multiple times safely; autocmds are recreated via augroups.
 ---@param opts table|nil User configuration options
 function M.setup(opts)
-  -- Validate Neovim version
-  if not utils.check_version(0, 8, 0) then
-    utils.error("MyST Markdown plugin requires Neovim >= 0.8.0")
+  -- Stop on Neovim older than 0.11, before changing anything
+  if not utils.check_version(0, 11, 0) then
+    local v = vim.version()
+    utils.error(
+      ("myst-markdown-tree-sitter.nvim needs Neovim 0.11 or later; this is %d.%d.%d"):format(
+        v.major,
+        v.minor,
+        v.patch
+      )
+    )
     return
   end
 

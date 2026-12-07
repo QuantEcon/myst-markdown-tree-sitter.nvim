@@ -38,12 +38,6 @@ local function markdown_settings()
   return settings
 end
 
---- Whether this Neovim ships a Lua markdown ftplugin (0.10+).
----@return boolean
-local function has_markdown_lua()
-  return vim.uv.fs_stat(vim.env.VIMRUNTIME .. "/ftplugin/markdown.lua") ~= nil
-end
-
 describe("myst ftplugin", function()
   before_each(function()
     vim.cmd("bufdo bwipeout!")
@@ -85,12 +79,11 @@ describe("myst ftplugin", function()
     for lhs in pairs(markdown.maps) do
       assert.is_not_nil(maps[lhs], lhs .. " is mapped in markdown buffers but not in myst")
     end
-    if has_markdown_lua() then
-      -- markdown.lua maps gO to a tree-sitter outline and starts tree-sitter
-      assert.is_not_nil(maps.gO, "markdown.lua's gO mapping is missing")
-      assert.is_function(maps.gO.callback)
-      assert.is_not_nil(vim.treesitter.highlighter.active[buf])
-    end
+    -- markdown.lua maps gO to a tree-sitter outline; it (from 0.12) or
+    -- ftplugin/myst.lua (on 0.11) starts tree-sitter
+    assert.is_not_nil(maps.gO, "markdown.lua's gO mapping is missing")
+    assert.is_function(maps.gO.callback)
+    assert.is_not_nil(vim.treesitter.highlighter.active[buf])
   end)
 
   it("runs users' markdown ftplugins, including after/ftplugin/markdown.lua", function()
@@ -132,10 +125,9 @@ describe("myst ftplugin", function()
 
     assert.is_nil(buffer_maps(buf)["]]"])
     assert.is_nil(buffer_maps(buf).gO)
-    if has_markdown_lua() then
-      -- markdown.lua's undo stops tree-sitter
-      assert.is_nil(vim.treesitter.highlighter.active[buf])
-    end
+    -- The undo of whichever started tree-sitter stops it: markdown.lua's from
+    -- 0.12, ftplugin/myst.lua's on 0.11
+    assert.is_nil(vim.treesitter.highlighter.active[buf])
   end)
 
   it("starts one highlighter, which setup()'s autocmd keeps", function()

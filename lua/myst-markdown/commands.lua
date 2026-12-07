@@ -11,7 +11,7 @@ local function treesitter_description()
   if branch then
     return "installed (" .. branch .. " branch)"
   end
-  return "not installed"
+  return "not found (optional)"
 end
 
 --- Describe whether a parser can be loaded
@@ -36,14 +36,14 @@ function M.debug_myst()
     "=== MyST Debug Information ===",
     "Current filetype: " .. filetype,
     "nvim-treesitter: " .. treesitter_description(),
-    "Parser for filetype: " .. parser_description(utils.ts_lang_for_filetype(filetype)),
+    "Parser for filetype: " .. parser_description(vim.treesitter.language.get_lang(filetype)),
     "Active highlighter: " .. (active and (active_lang or "unknown language") or "none"),
   }
 
-  local markdown_highlights = utils.ts_get_query("markdown", "highlights")
+  local ok, markdown_highlights = pcall(vim.treesitter.query.get, "markdown", "highlights")
   table.insert(
     lines_out,
-    "Markdown highlight queries loaded: " .. tostring(markdown_highlights ~= nil)
+    "Markdown highlight queries loaded: " .. tostring(ok and markdown_highlights ~= nil)
   )
   table.insert(lines_out, "MyST injection queries loaded: " .. tostring(myst_injections))
 
