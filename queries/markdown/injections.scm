@@ -10,19 +10,23 @@
 ;; not repeat its rules (fenced code blocks, inline content, pipe table cells):
 ;; a repeated rule injects every region twice.
 
-;; MyST code cells: ```{code-cell} <language>
-;; The word after {code-cell} names the injected language. Neovim resolves it
-;; as a parser name, then as a filetype (vim.treesitter.language.register), then
-;; as a file extension: `js` and `ts` resolve by extension, `sh` by filetype,
-;; and `python3`, `ipython` and `ipython3` by the registration in
-;; plugin/myst-markdown.lua. A word that resolves to no installed parser gets no
-;; injection, so `json` never gets JavaScript and `tsx` never gets TypeScript.
+;; MyST code directives: ```{code-cell} <language>, and likewise
+;; {code-block}, {code} and {sourcecode}.
+;; The word after the directive names the injected language. Neovim resolves it
+;; as a parser name, or as a filetype registered with
+;; vim.treesitter.language.register(): `python3`, `ipython`, `ipython3`, `js`,
+;; `ts` and `sh` are registered in lua/myst-markdown/languages.lua. A word that
+;; resolves to no installed parser gets no injection, so `json` never gets
+;; JavaScript and `tsx` never gets TypeScript. The parser gives the directive
+;; name without braces as the info string's (language) node.
 ;; Option lines (`:tags:`, `---` blocks) stay part of the injected content.
 ((fenced_code_block
-  (info_string) @injection.language
+  (info_string
+    (language) @_directive) @injection.language
   (code_fence_content) @injection.content)
-  (#lua-match? @injection.language "^{code%-cell}%s+%S")
-  (#gsub! @injection.language "^{code%-cell}%s+(%S+).*$" "%1"))
+  (#any-of? @_directive "code-cell" "code-block" "code" "sourcecode")
+  (#lua-match? @injection.language "^{[%w-]+}%s+%S")
+  (#gsub! @injection.language "^{[%w-]+}%s+(%S+).*$" "%1"))
 
 ;; MyST math directive: ```{math}
 ;; Inject LaTeX, as the markdown parser does for $$ blocks.
