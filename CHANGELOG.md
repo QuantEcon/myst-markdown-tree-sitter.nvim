@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-07
+
+### Added
+- **`{code-block}`, `{code}` and `{sourcecode}` blocks highlight like `{code-cell}`** — the word
+  after the directive picks the injected language, with the same aliases (#93).
+- **A code cell is injected with any installed parser its language names** — for example
+  `{code-cell} haskell` when the haskell parser is installed. One injection rule now takes the
+  word after the directive as the language, instead of one rule per documented language (#86).
+
+### Fixed
+- **`{code-cell} r`, `c` and `go` are highlighted** — the old per-language rules used a Vim regex
+  `\b`, which matched a backspace rather than a word boundary, so these three never injected (#86).
+- **`json` and `tsx` cells are no longer highlighted as JavaScript and TypeScript** — the old
+  rules were not anchored (#86).
+- **Each paragraph and fenced code block is injected once** — the query repeated the base
+  markdown injection rules that `;; extends` already merges in, so every region was injected
+  twice (#86).
+- **`python3`, `ipython`, `ipython3`, `js`, `ts` and `sh` cells resolve without
+  nvim-treesitter** — the plugin registers these aliases with
+  `vim.treesitter.language.register()` at startup (#86).
+- **MyST buffers are highlighted without calling `setup()`** — `plugin/myst-markdown.lua`
+  registers the `myst` filetype with the markdown parser at startup, and `ftplugin/myst.lua`
+  starts tree-sitter when markdown's ftplugin has not (#87).
+- **MyST buffers edit like markdown** — `ftplugin/myst.lua` runs markdown's filetype plugins
+  (`comments`, `formatoptions`, `gO`, `]]`/`[[`, and users' `after/ftplugin/markdown.lua`)
+  instead of setting its own `comments` and `commentstring` (#87).
+- **`vim.filetype.match({ filename = "x.md" })` returns `markdown` again** — the detection
+  function no longer throws when there is no buffer (#87).
+- **`:MystStatus`, `:MystInfo` and `:MystDebug` report what is running** — they read
+  `vim.treesitter.highlighter.active` instead of creating a parser, recognise nvim-treesitter's
+  `main` branch, and `has_parser()` is false for a parser that is not installed (#87).
+
 ### Changed
 - **Docs, examples and website describe the plugin as it is** — they no longer document the
   unused `highlighting.enabled` option or the `MystDirective`/`MystCodeCell` highlight groups,
@@ -19,10 +51,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deployed, and has no `og:image` tag pointing to a missing file.
 - **Agent instructions** live in `AGENTS.md`; `CONTRIBUTING.md` describes the current
   architecture and test layout.
+- **CI installs every parser the tests use and fails when a test cannot run**, on Neovim
+  stable and nightly with nvim-treesitter's `main` branch (#85).
 
 ### Removed
 - **`test/legacy/`** — 47 ad-hoc scripts that no test target ran. `VISUAL_TEST.md` moved to
   `test/`.
+- **The `c++` code-cell alias from the help file** — no rule matched it; `cpp` is the
+  alias (#86).
 
 ## [0.5.2] - 2026-06-17
 
@@ -312,7 +348,15 @@ This release represents a complete overhaul of the plugin architecture, testing 
 - MystRefresh activation enhancement (Issue #54)
 - Various highlighting and injection query fixes
 
-[Unreleased]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.2...v0.5.3
+[0.5.2]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.1...v0.5.2
+[0.5.1]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.4...v0.5.0
+[0.4.4]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.3...v0.4.4
+[0.4.3]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.2...v0.4.3
+[0.4.2]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.1...v0.4.2
+[0.4.1]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.3.0...v0.3.1
