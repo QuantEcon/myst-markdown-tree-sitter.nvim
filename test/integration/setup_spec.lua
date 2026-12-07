@@ -1,5 +1,32 @@
 -- Integration tests for plugin setup and configuration
 
+--- Run `probe` (Lua source returning a table) in a new Neovim with this plugin
+--- on 'runtimepath', opening `file` if given, and return the table.
+---@param probe string
+---@param file string|nil
+---@return table
+local function in_new_neovim(probe, file)
+  local script = vim.fn.tempname() .. ".lua"
+  vim.fn.writefile(vim.split(probe, "\n"), script)
+  local cmd = { vim.v.progpath, "--headless", "--clean", "-n" }
+  vim.list_extend(cmd, { "--cmd", "set rtp^=" .. vim.fn.fnameescape(vim.fn.getcwd()) })
+  if file then
+    table.insert(cmd, file)
+  end
+  vim.list_extend(cmd, {
+    "-c",
+    string.format("lua io.stdout:write(vim.json.encode(dofile(%q)))", script),
+    "-c",
+    "qa!",
+  })
+  local result = vim.system(cmd, { text = true }):wait(30000)
+  vim.fn.delete(script)
+  assert.equals(0, result.code, "child Neovim failed: " .. (result.stderr or ""))
+  local ok, decoded = pcall(vim.json.decode, result.stdout)
+  assert.is_true(ok, "unexpected child output: " .. result.stdout .. (result.stderr or ""))
+  return decoded
+end
+
 describe("plugin setup", function()
   describe("module loading", function()
     it("should load all core modules without error", function()
@@ -55,9 +82,7 @@ describe("plugin setup", function()
       assert.is_not_nil(defaults.detection)
       assert.is_not_nil(defaults.detection.scan_lines)
       assert.is_number(defaults.detection.scan_lines)
-      assert.is_not_nil(defaults.highlighting)
-      assert.is_not_nil(defaults.highlighting.enabled)
-      assert.is_boolean(defaults.highlighting.enabled)
+      assert.is_nil(defaults.highlighting)
     end)
 
     it("should not expose unused language config", function()
@@ -182,10 +207,106 @@ describe("plugin setup", function()
       local hl = require("myst-markdown.highlighting")
       assert.is_function(hl.setup_treesitter)
     end)
+  end)
 
-    it("should provide setup_highlight_groups", function()
-      local hl = require("myst-markdown.highlighting")
-      assert.is_function(hl.setup_highlight_groups)
+  describe("highlighting.enabled", function()
+    it("warns once per session when set, and setup() still succeeds", function()
+      local state = in_new_neovim([[
+local notes = {}
+vim.notify = function(msg, level)
+  table.insert(notes, { msg = msg, level = level })
+end
+local myst = require("myst-markdown")
+myst.setup({ highlighting = { enabled = false }, detection = { scan_lines = 7 } })
+local scan_lines = require("myst-markdown.config").get_value("detection.scan_lines")
+myst.setup({ highlighting = { enabled = true } })
+myst.setup({ highlighting = { enabled = false } })
+vim.cmd("edit " .. vim.fn.fnameescape(vim.fn.getcwd() .. "/test/fixtures/basic_myst.md"))
+local buf = vim.api.nvim_get_current_buf()
+return {
+  notes = notes,
+  scan_lines = scan_lines,
+  is_setup = myst.is_setup(),
+  filetype = vim.bo[buf].filetype,
+  highlighter = vim.treesitter.highlighter.active[buf] ~= nil,
+}
+]])
+      assert.equals(1, #state.notes, vim.inspect(state.notes))
+      assert.equals(vim.log.levels.WARN, state.notes[1].level)
+      assert.is_truthy(
+        state.notes[1].msg:find("highlighting.enabled has been removed", 1, true),
+        state.notes[1].msg
+      )
+      assert.equals(7, state.scan_lines)
+      assert.is_true(state.is_setup)
+      -- It never turned highlighting off
+      assert.equals("myst", state.filetype)
+      assert.is_true(state.highlighter, "no tree-sitter highlighter in the MyST buffer")
+    end)
+
+    it("is not warned about when not set", function()
+      local state = in_new_neovim([[
+local notes = {}
+vim.notify = function(msg, level)
+  table.insert(notes, { msg = msg, level = level })
+end
+local myst = require("myst-markdown")
+myst.setup()
+myst.setup({ highlighting = {} })
+return { notes = notes }
+]])
+      assert.same({}, state.notes)
+    end)
+  end)
+
+  describe("@myst.* highlight groups", function()
+    it("are not defined: no query captures them", function()
+      for _, kind in ipairs({ "highlights", "injections" }) do
+        for _, path in
+          ipairs(vim.api.nvim_get_runtime_file("queries/markdown/" .. kind .. ".scm", true))
+        do
+          local text = table.concat(vim.fn.readfile(path), "\n")
+          assert.is_falsy(text:find("@myst", 1, true), path .. " captures @myst")
+        end
+      end
+      local state = in_new_neovim(
+        [[
+require("myst-markdown").setup()
+local buf = vim.api.nvim_get_current_buf()
+return {
+  filetype = vim.bo[buf].filetype,
+  directive = vim.api.nvim_get_hl(0, { name = "@myst.directive" }),
+  code_cell = vim.api.nvim_get_hl(0, { name = "@myst.code_cell.directive" }),
+}
+]],
+        vim.fn.getcwd() .. "/test/fixtures/basic_myst.md"
+      )
+      assert.equals("myst", state.filetype)
+      assert.same({}, state.directive)
+      assert.same({}, state.code_cell)
+      assert.is_nil(require("myst-markdown.highlighting").setup_highlight_groups)
+    end)
+  end)
+
+  describe("plugin/myst-markdown.lua", function()
+    it("has no load guard, and sourcing it again changes nothing", function()
+      local state = in_new_neovim([[
+local before = vim.treesitter.language.get_lang("myst")
+local ok, err = pcall(vim.cmd, "runtime plugin/myst-markdown.lua")
+return {
+  loaded_var = vim.g.loaded_myst_markdown ~= nil,
+  before = before,
+  ok = ok,
+  err = tostring(err),
+  after = vim.treesitter.language.get_lang("myst"),
+  ipython3 = vim.treesitter.language.get_lang("ipython3"),
+}
+]])
+      assert.is_false(state.loaded_var)
+      assert.is_true(state.ok, state.err)
+      assert.equals("markdown", state.before)
+      assert.equals("markdown", state.after)
+      assert.equals("python", state.ipython3)
     end)
   end)
 end)

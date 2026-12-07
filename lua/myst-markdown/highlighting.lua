@@ -1,5 +1,6 @@
 --- Highlighting module for MyST Markdown
---- Manages tree-sitter parser registration and highlight group creation.
+--- Maps the myst filetype to the markdown parser and starts tree-sitter
+--- highlighting in myst buffers.
 local M = {}
 local utils = require("myst-markdown.utils")
 
@@ -10,13 +11,6 @@ local AUGROUP = "MystMarkdownHighlighting"
 local function register_parser_mapping()
   vim.treesitter.language.register("markdown", "myst")
   utils.debug("Registered myst -> markdown parser")
-end
-
---- Setup highlight groups for MyST elements
-function M.setup_highlight_groups()
-  vim.api.nvim_set_hl(0, "@myst.code_cell.directive", { link = "Special" })
-  vim.api.nvim_set_hl(0, "@myst.directive", { link = "Special" })
-  utils.debug("MyST highlight groups configured")
 end
 
 --- Setup tree-sitter highlighting for a single buffer
@@ -59,7 +53,6 @@ function M.setup_filetype_autocmd()
     pattern = "myst",
     callback = function(args)
       M.setup_treesitter(args.buf)
-      M.setup_highlight_groups()
     end,
     desc = "Setup MyST tree-sitter highlighting on FileType event",
   })
@@ -67,7 +60,6 @@ function M.setup_filetype_autocmd()
   -- Also register the parser mapping eagerly so queries resolve before any
   -- FileType event fires (e.g. when ftdetect sets the filetype).
   register_parser_mapping()
-  M.setup_highlight_groups()
 end
 
 return M

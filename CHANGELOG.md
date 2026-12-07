@@ -50,6 +50,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file opens, so there is nothing worth caching; `setup()` warns once if the option is set.
   `filetype.clear_cache()`, `filetype.clear_all_caches()` and `filetype.setup()` (in
   `require("myst-markdown.filetype")`) are removed (#91).
+- **`highlighting.enabled`** — it never turned highlighting off: MyST buffers are highlighted
+  whatever its value. `setup()` warns once if it is set and applies the other options; before, a
+  value that wasn't a boolean was an error (#90).
+- **The `@myst.code_cell.directive` and `@myst.directive` highlight groups** — no query captures
+  them, so they never coloured anything. `require("myst-markdown.highlighting")` no longer has
+  `setup_highlight_groups()` (#90).
+- **The `g:loaded_myst_markdown` guard in `plugin/myst-markdown.lua`** — what that file does can
+  run again without harm, and setting the variable never turned the plugin off: ftdetect,
+  ftplugin and `setup()` still ran (#90).
 - **The fallbacks for Neovim 0.8–0.10**: the parser registration through nvim-treesitter's
   `filetype_to_parsername`, the `syntax` highlighting fallback, the health check's
   `vim.health.report_*` and `get_query_files` fallbacks, and `utils.ts_get_query()` and
