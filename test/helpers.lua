@@ -22,6 +22,30 @@ M.parsers = {
   "latex",
 }
 
+--- Documented code-cell language aliases and the parser each must inject.
+--- README.md and doc/myst-markdown.txt list exactly these aliases.
+M.code_cell_aliases = {
+  { "python", "python" },
+  { "python3", "python" },
+  { "ipython", "python" },
+  { "ipython3", "python" },
+  { "javascript", "javascript" },
+  { "js", "javascript" },
+  { "typescript", "typescript" },
+  { "ts", "typescript" },
+  { "bash", "bash" },
+  { "sh", "bash" },
+  { "r", "r" },
+  { "julia", "julia" },
+  { "c", "c" },
+  { "cpp", "cpp" },
+  { "rust", "rust" },
+  { "go", "go" },
+}
+
+--- MyST directives whose argument names the injected language.
+M.code_directives = { "code-cell", "code-block", "code", "sourcecode" }
+
 --- Return true if the tree-sitter parser for `lang` loads.
 ---@param lang string
 ---@return boolean

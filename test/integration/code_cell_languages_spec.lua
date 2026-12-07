@@ -4,29 +4,8 @@
 
 local helpers = require("helpers")
 
---- Documented code-cell aliases and the parser each must inject.
---- README.md and doc/myst-markdown.txt list exactly these aliases.
-local ALIASES = {
-  { "python", "python" },
-  { "python3", "python" },
-  { "ipython", "python" },
-  { "ipython3", "python" },
-  { "javascript", "javascript" },
-  { "js", "javascript" },
-  { "typescript", "typescript" },
-  { "ts", "typescript" },
-  { "bash", "bash" },
-  { "sh", "bash" },
-  { "r", "r" },
-  { "julia", "julia" },
-  { "c", "c" },
-  { "cpp", "cpp" },
-  { "rust", "rust" },
-  { "go", "go" },
-}
-
---- MyST directives whose argument names the block's language.
-local DIRECTIVES = { "code-cell", "code-block", "code", "sourcecode" }
+local ALIASES = helpers.code_cell_aliases
+local DIRECTIVES = helpers.code_directives
 
 --- Create a myst buffer with `lines`, parse it with injections, and return the
 --- buffer and its markdown language tree.
