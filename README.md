@@ -18,13 +18,14 @@ This plugin provides syntax highlighting and filetype detection for [MyST (Marke
 
 ## Installation
 
+**nvim-treesitter is optional.** Neovim 0.11 and later ship the markdown parsers this plugin needs; you need [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter), or another way to install parsers, only for code-cell languages Neovim doesn't ship, such as `python`, and for `latex` in `{math}` blocks.
+
 ### Using [lazy.nvim](https://github.com/folke/lazy.nvim)
 
 ```lua
 {
   "QuantEcon/myst-markdown-tree-sitter.nvim",
   version = "*", -- latest release
-  dependencies = { "nvim-treesitter/nvim-treesitter" },
   ft = { "markdown", "myst" },
   config = function()
     require("myst-markdown").setup()
@@ -41,7 +42,6 @@ This plugin provides syntax highlighting and filetype detection for [MyST (Marke
 ```lua
 use {
   'QuantEcon/myst-markdown-tree-sitter.nvim',
-  requires = {'nvim-treesitter/nvim-treesitter'},
   config = function()
     require('myst-markdown').setup()
   end
@@ -58,7 +58,6 @@ To test unreleased changes from a specific branch (useful for testing fixes befo
 {
   'QuantEcon/myst-markdown-tree-sitter.nvim',
   branch = 'branch-name',  -- Replace with the actual branch name
-  dependencies = {'nvim-treesitter/nvim-treesitter'},
   ft = {"markdown", "myst"},
   config = function()
     -- Your MyST setup here
@@ -70,12 +69,12 @@ To test unreleased changes from a specific branch (useful for testing fixes befo
 **Note:** After changing branches or updating the plugin, you may need to:
 1. Restart Neovim
 2. Run `:PackerSync` (for packer) or `:Lazy sync` (for lazy.nvim)
-3. Run `:TSUpdate` to ensure tree-sitter parsers are up to date
+3. If you install parsers with nvim-treesitter, run `:TSUpdate` to keep them up to date
 
 ## Requirements
 
 - Neovim 0.11 or later. It ships the markdown and markdown_inline parsers this plugin uses, and the C parser. On older versions the plugin does nothing, and `setup()` reports an error
-- Parsers for the other languages you use in code cells, and `latex` for `{math}` blocks. [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) installs them (its `master` branch on Neovim 0.11): **recommended:** `:TSInstall python latex`. The plugin itself doesn't need nvim-treesitter
+- Optional: parsers for the code-cell languages you use that Neovim doesn't ship, and `latex` for `{math}` blocks. With [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) (its `master` branch on Neovim 0.11), **recommended:** `:TSInstall python latex`
 
 ## Configuration
 

@@ -22,7 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **nvim-treesitter is optional.** Nothing in the plugin requires it: Neovim 0.11 ships the
   markdown, markdown_inline and C parsers, and nvim-treesitter only installs parsers for other
   code-cell languages and LaTeX. `:checkhealth myst-markdown` finds it from its files instead of
-  loading it, and says `not found (optional)` without it.
+  loading it, and says `not found (optional)` without it. The install snippets in the README,
+  help, website and `examples/lazy-nvim.lua` no longer list it as a dependency, and a note next to
+  them says when you need it.
 - **CI also tests Neovim 0.11, without nvim-treesitter.** `make build-parsers` builds the test
   parsers there, at the revisions the pinned nvim-treesitter commit gives.
 - **Docs, examples and website describe the plugin as it is** — they no longer document the
