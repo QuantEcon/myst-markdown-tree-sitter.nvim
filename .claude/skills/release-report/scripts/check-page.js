@@ -6,8 +6,9 @@
 // first screen and the full page to OUT_DIR/page-<width>-{top,full}.png, then
 // reports: content that sticks out past the viewport (outside any scrolling or
 // clipping box), images that didn't load, page errors and console errors.
-// Requests that fail (e.g. web fonts offline) are listed but don't fail the check.
-// Exits 1 if anything but failed requests was found.
+// Requests that fail (e.g. web fonts offline) are listed but don't fail the check,
+// and neither does the console error Chromium logs for each of them; an image that
+// fails still does, as a broken image. Exits 1 if anything else was found.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -27,7 +28,12 @@ if (!pagePath || !outDir) {
     const errors = [];
     const failed = [];
     page.on('pageerror', (e) => errors.push('page error: ' + e.message));
-    page.on('console', (m) => m.type() === 'error' && errors.push('console: ' + m.text()));
+    page.on('console', (m) => {
+      // Chromium logs "Failed to load resource: net::…" for every failed request
+      if (m.type() === 'error' && !m.text().startsWith('Failed to load resource:')) {
+        errors.push('console: ' + m.text());
+      }
+    });
     page.on('requestfailed', (r) => failed.push(r.url()));
     await page.goto('file://' + path.resolve(pagePath), { waitUntil: 'load' });
     await page.waitForTimeout(500);

@@ -6,7 +6,8 @@
 // prints how many pixels differ and the box (in image pixels) they fall in, and
 // writes DIR/diff/<case>.png: the after image dimmed, with every differing pixel
 // in red, to show where to look when a change is subtle. Exits 1 if any pair is
-// identical, so a change that renders the same can't reach the page as a change.
+// identical, so a change that renders the same can't reach the page as a change,
+// or if the two images of a pair differ in size, since then nothing was compared.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -34,7 +35,7 @@ const dataUrl = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('b
   const browser = await chromium.launch();
   const page = await browser.newPage();
   fs.mkdirSync(path.join(dir, 'diff'), { recursive: true });
-  let identical = 0;
+  let bad = 0;
   for (const c of cases) {
     const r = await page.evaluate(
       async ([a, b]) => {
@@ -87,11 +88,12 @@ const dataUrl = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('b
       [dataUrl(path.join(dir, `${c}-${before}.png`)), dataUrl(path.join(dir, `${c}-${after}.png`))]
     );
     if (r.sizes) {
-      console.log(`${c}: sizes differ (${r.sizes.join(' vs ')}); run shoot.js on both so the group is padded`);
+      bad++;
+      console.log(`${c}: SIZES DIFFER (${r.sizes.join(' vs ')}); run shoot.js on both so the group is padded`);
       continue;
     }
     if (r.n === 0) {
-      identical++;
+      bad++;
       console.log(`${c}: IDENTICAL, no pixel differs`);
       continue;
     }
@@ -102,7 +104,7 @@ const dataUrl = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('b
     console.log(`${c}: ${r.n} px differ (${pct}%) in x ${x0}-${x1}, y ${y0}-${y1} of ${r.w}x${r.h} -> ${out}`);
   }
   await browser.close();
-  process.exit(identical ? 1 : 0);
+  process.exit(bad ? 1 : 0);
 })().catch((e) => {
   console.error(e);
   process.exit(1);

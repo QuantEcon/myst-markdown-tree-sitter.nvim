@@ -126,11 +126,18 @@ node $S/pairdiff.js "$W/png" <old-label> <new-label>
 `shoot.js` screenshots each rendering at 2x, cropped to its text, and gives both images of a
 pair the same size so the panes line up. Run it again on its own directory with
 `--max-height 400` for a tall rendering such as `:checkhealth`, so the image shows its first
-screen rather than the whole report. It needs Node and Playwright. Cloud sessions have both;
-locally, run `npm i playwright` and `npx playwright install chromium` in a scratch directory.
+screen rather than the whole report. It needs Node and Playwright. Cloud sessions have both.
+Locally, install Playwright in a scratch directory and point `NODE_PATH` at it, since Node
+looks for `require('playwright')` next to the script, not in the current directory:
+
+```bash
+(cd <scratch> && npm i playwright && npx playwright install chromium)
+export NODE_PATH=<scratch>/node_modules
+```
 
 `pairdiff.js` reports how many pixels differ in each pair, and where, and writes
-`<png>/diff/<case>.png` with the differing pixels in red. It exits 1 if a pair is identical.
+`<png>/diff/<case>.png` with the differing pixels in red. It exits 1 if a pair is identical,
+or if its two images differ in size, which means they weren't shot together.
 Then look at every pair yourself (open the PNGs):
 
 - An identical pair is not a visible change. Drop it, or describe the change in words under
@@ -146,6 +153,11 @@ Then look at every pair yourself (open the PNGs):
   no before."
 
 ## 7. Write the page
+
+Steps 7 and 8 use the `claude-artifacts` MCP server's tools (`guide`, `publish_files`,
+`list_files`), which claude.ai and Claude Code cloud sessions have. If your session lacks
+them, follow the example's layout, run the check in step 8, and give the user the checked
+`<work>/site/` directory instead of a link.
 
 Before you write it, read the artifact guide's `pages` and `design` topics
 (`mcp__claude-artifacts__guide`). The page must meet their rules, and the example predates
