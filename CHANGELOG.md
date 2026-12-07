@@ -48,6 +48,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its `main` branch lacks (`:TSInstallInfo`). The README has one Configuration and one Commands
   section, a working `{math}` example, `version = "*"` in its install snippet, and a note that the
   queries apply to every markdown buffer.
+- **The docs state the Neovim version and requirements the code has** — Neovim 0.9 or later
+  (0.10 recommended), nvim-treesitter optional on 0.10 and later, what `scan_lines` and the
+  detection cache change, all four code directives, and that a code cell uses any installed
+  parser its language names (#115).
 - **The website shows the version from `lua/myst-markdown/version.lua`**, inserted when it is
   deployed, and has no `og:image` tag pointing to a missing file.
 - **Agent instructions** live in `AGENTS.md`; `CONTRIBUTING.md` describes the current
@@ -61,7 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 - **`:MystDebug`, `:MystStatus` and `:MystInfo`** — each now runs `:checkhealth myst-markdown`
-  and prints a deprecation note. They will be removed in a later release (#92).
+  and prints a deprecation note. They will be removed in v0.7.0 (#92, #98).
 
 ### Removed
 - **`test/legacy/`** — 47 ad-hoc scripts that no test target ran. `VISUAL_TEST.md` moved to
