@@ -21,9 +21,9 @@ myst-markdown-tree-sitter.nvim is a Neovim plugin that provides syntax
 highlighting and filetype detection for MyST (Markedly Structured Text)
 markdown files.
 
-MyST is an extended markdown syntax that adds powerful features like
-directives and roles. This plugin extends standard markdown highlighting
-with MyST-specific features, particularly `{code-cell}` directives.
+MyST is an extended markdown syntax that adds directives and roles. This
+plugin extends standard markdown highlighting to MyST `{code-cell}` and
+`{math}` directives written with backtick fences.
 
 Features:
   • Automatic filetype detection for MyST markdown files
@@ -55,6 +55,7 @@ Using lazy.nvim ~
 >lua
     {
       'QuantEcon/myst-markdown-tree-sitter.nvim',
+      version = "*",  -- latest release
       dependencies = {'nvim-treesitter/nvim-treesitter'},
       ft = {"markdown", "myst"},
       config = function()
@@ -107,10 +108,6 @@ setup({config})
             {cache_enabled} (boolean) Enable detection caching.
                             Default: true
 
-        {highlighting} (table) Highlighting settings
-            {enabled} (boolean) Enable MyST highlighting.
-                      Default: true
-
 Example configuration with defaults: ~
 >lua
     require('myst-markdown').setup({
@@ -120,9 +117,6 @@ Example configuration with defaults: ~
       },
       performance = {
         cache_enabled = true,
-      },
-      highlighting = {
-        enabled = true,
       },
     })
 <
@@ -137,8 +131,9 @@ Minimal configuration (uses all defaults): ~
 
                                                     *:MystInfo*
 :MystInfo
-    Display plugin information including version and configuration
-    settings. Useful for verifying the plugin is loaded correctly.
+    Display the plugin version, the Neovim version, whether nvim-treesitter
+    is detected and whether the markdown parser loads, then list the
+    commands. Useful for verifying the plugin is loaded correctly.
 
                                                     *:MystStatus*
 :MystStatus
@@ -150,13 +145,19 @@ Minimal configuration (uses all defaults): ~
 
                                                     *:MystDebug*
 :MystDebug
-    Comprehensive debugging information including:
-    - Plugin version and configuration
-    - Current buffer filetype and parser
-    - Tree-sitter query availability
-    - Available tree-sitter languages
-    - Detection cache status
-    - Diagnostic suggestions if issues are found
+    Debugging information for the current buffer:
+    - Its filetype, whether nvim-treesitter is detected and, if so, the
+      buffer's parser language
+    - Whether markdown highlight and injection queries are found
+    - Whether the buffer has a tree-sitter parser, and whether
+      nvim-treesitter has registered a highlighter for it
+    - Suggestions if the buffer has no parser
+    - The `myst` filetype's parser mapping, if nvim-treesitter is detected
+    - Directive lines among the first 10 lines
+    - The `scan_lines` and `cache_enabled` settings and the buffer name
+
+    nvim-treesitter is detected only on its `master` branch, so on `main`
+    these lines report it as unavailable.
 
     Use this command when troubleshooting highlighting issues.
 
@@ -199,6 +200,14 @@ contain MyST-specific syntax. Regular markdown files remain as
 The detection scans the first N lines (configurable via `scan_lines`)
 looking for MyST patterns. Detection results are cached for performance.
 
+Which buffers are affected ~
+                                                    *myst-markdown-scope*
+The query files live in `queries/markdown/`, so Neovim loads them for every
+buffer that uses the markdown parser, MyST or not. A `{code-cell}` or
+`{math}` block in a plain markdown buffer is highlighted the same way, and
+every fenced code block tagged `latex` gets the math styling
+(`@markup.math`) that `{math}` and `$$` blocks have.
+
 ==============================================================================
 7. SUPPORTED LANGUAGES                             *myst-markdown-languages*
 
@@ -221,9 +230,9 @@ installed:
     :TSInstall <language>
 <
 
-To see all available parsers:
+To see every parser Neovim can load:
 >
-    :TSInstallInfo
+    :checkhealth vim.treesitter
 <
 
 ==============================================================================
@@ -234,8 +243,9 @@ MyST highlighting not working ~
 1. Run |:MystStatus| for a quick health check
 2. Run |:MystDebug| for detailed diagnostics
 3. Verify the file contains MyST directives like `{code-cell}`
-4. Ensure nvim-treesitter is installed and configured
-5. Check markdown parser is installed: `:TSInstall markdown`
+4. Run `:checkhealth vim.treesitter` and check that the markdown and
+   markdown_inline parsers are listed; if not, install them with
+   `:TSInstall markdown markdown_inline`
 
 Performance issues ~
 
@@ -260,8 +270,10 @@ No syntax highlighting in code cells ~
     :TSInstall python  -- or your language
 <
 
-2. Check available parsers: `:TSInstallInfo`
-3. Ensure the language is specified correctly in the directive:
+2. Check available parsers: `:checkhealth vim.treesitter`
+3. Put the cursor on code in the cell and run `:Inspect`: each capture
+   names the language that highlights it (e.g. `language: python`)
+4. Ensure the language is specified correctly in the directive:
 >markdown
     ```{code-cell} python
     # code here
@@ -304,7 +316,7 @@ Getting help ~
 ==============================================================================
 9. CONTRIBUTING                                 *myst-markdown-contributing*
 
-Contributions are welcome! Please see:
+Contributions are welcome! See CONTRIBUTING.md in the repository:
 https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim
 
 Before contributing:
