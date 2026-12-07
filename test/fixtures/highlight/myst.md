@@ -120,6 +120,24 @@ $$
 \frac{a}{b}
 ```
 
+```{math}
+:label: concise-label
+\sqrt{\pi}
+```
+
+```{math}
+---
+label: system
+nowrap: true
+---
+$$
+\begin{aligned}
+  y &= a x + b \\
+  \mathbf{A} &= \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}
+\end{aligned}
+$$
+```
+
 ## Not code
 
 ```{note}

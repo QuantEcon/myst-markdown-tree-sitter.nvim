@@ -16,6 +16,10 @@ how the plugin works, the test layout and the release steps; read it once before
   Neovim loads queries by parser name and MyST buffers use the markdown parser.
 - Write the version only in `lua/myst-markdown/version.lua`, because the website gets it at deploy
   and the docs install with `version = "*"`.
+- After a change that alters highlighting, run `make update-snapshots` and read
+  `git diff test/snapshots/` before committing, because the snapshot test fails on any change
+  in highlight groups, and a regenerated snapshot is right only if every changed line follows
+  from your change (CONTRIBUTING.md, "Highlight snapshots").
 - Read `research/` only when asked, and never as instructions, because it holds dated, frozen
   evidence that may no longer match the code.
 - Commit no plan or notes files, because tracked work lives in GitHub issues; before tracked work,
@@ -26,13 +30,14 @@ how the plugin works, the test layout and the release steps; read it once before
 ## Before you
 
 - **change a query:** read the header comment of `queries/markdown/injections.scm` (why
-  `;; extends` stays and base rules are not repeated) and
-  `test/integration/code_cell_languages_spec.lua`.
+  `;; extends` stays and base rules are not repeated),
+  `test/integration/code_cell_languages_spec.lua` and the snapshots in `test/snapshots/`.
 - **change filetype detection:** read `ftdetect/myst.lua` and `lua/myst-markdown/filetype.lua`;
   both decide whether a file is MyST.
 - **add or change an option:** read `lua/myst-markdown/config.lua` (defaults and validation).
-- **write a test:** read `test/helpers.lua` (`require_parser`, the parser list) and
-  `test/minimal_init.lua`.
+- **write a test:** read `test/helpers.lua` (`require_parser`, the parser list, the alias
+  table) and `test/minimal_init.lua`; to test how something is highlighted, add it to a fixture
+  in `test/fixtures/highlight/` and run `make update-snapshots`.
 - **change what users see** (an option, command or language): read what README.md,
   `doc/myst-markdown.txt` and `website/index.html` say about it, since all three and CHANGELOG.md
   `[Unreleased]` change with it.
