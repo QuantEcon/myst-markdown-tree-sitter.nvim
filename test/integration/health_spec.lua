@@ -232,7 +232,9 @@ describe("health check", function()
         local rel = "queries/markdown/" .. kind .. ".scm"
         expect(r, "Query files", "ok", "This plugin's " .. rel .. " is loaded")
         local list = expect(r, "Query files", "info", "markdown " .. kind .. ":")
-        assert.is_truthy(list.msg:find(health.root .. "/" .. rel, 1, true), list.msg)
+        -- Listed paths use ~ for the home directory, as CI's checkout is under it
+        local ours = vim.fn.fnamemodify(health.root .. "/" .. rel, ":~")
+        assert.is_truthy(list.msg:find(ours, 1, true), list.msg)
       end
       assert.equals(0, count(r, "Query files", "error"))
     end)
@@ -324,7 +326,7 @@ describe("health check", function()
       assert.is_truthy(w.msg:find(dir .. "/ftplugin/myst.vim", 1, true), w.msg)
       assert.is_truthy(w.msg:find(dir .. "/ftdetect/mystmd.vim", 1, true), w.msg)
       assert.is_falsy(w.msg:find("other.vim", 1, true), w.msg)
-      assert.is_falsy(w.msg:find(health.root, 1, true), w.msg)
+      assert.is_falsy(w.msg:find(vim.fn.fnamemodify(health.root, ":~"), 1, true), w.msg)
     end)
 
     it("are info, not warnings, when they are in the user's config", function()
