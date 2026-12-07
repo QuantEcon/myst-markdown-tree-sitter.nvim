@@ -722,6 +722,12 @@ ul {
   margin-bottom: var(--space-2xl);
 }
 
+/* A grid item is at least as wide as its content by default, so a long code
+   line would widen the page on a phone; this lets the code block scroll. */
+.config-block {
+  min-width: 0;
+}
+
 .config-block h3 {
   font-size: 0.95rem;
   font-weight: 600;
@@ -776,6 +782,9 @@ ul {
 }
 
 .lang-card {
+  /* Lets two cards share a row on screens just over 340px, where they would
+     otherwise widen the page (below 340px they stack); see .config-block */
+  min-width: 0;
   background: var(--bg-secondary);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -1099,6 +1108,13 @@ ul {
 
   .lang-grid {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Two cards side by side leave the "Recommended" badge no room */
+@media (max-width: 340px) {
+  .lang-grid {
+    grid-template-columns: 1fr;
   }
 }
 
