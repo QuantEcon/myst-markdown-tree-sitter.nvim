@@ -7,7 +7,7 @@ This plugin provides syntax highlighting and filetype detection for [MyST (Marke
 ## Features
 
 - **Automatic filetype detection** for MyST markdown files
-- **Code-cell directive highlighting** with language-specific syntax highlighting for `{code-cell}` directives
+- **Code directive highlighting** with language-specific syntax highlighting for `{code-cell}`, `{code-block}`, `{code}` and `{sourcecode}` directives
 - **Math directive highlighting** with LaTeX syntax highlighting for `{math}` directives
 - **Tree-sitter integration** for robust parsing
 - **Markdown compatibility** - works alongside existing markdown features
@@ -157,11 +157,17 @@ print(df)
 ```
 ````
 
-Will be highlighted with language-specific syntax highlighting, similar to standard markdown code blocks.
+Will be highlighted with language-specific syntax highlighting, similar to standard markdown code blocks. The same goes for the `{code-block}`, `{code}` and `{sourcecode}` directives:
+
+````markdown
+```{code-block} python
+x = 42
+```
+````
 
 ### Supported Languages
 
-The plugin provides injection queries for the following languages in `{code-cell}` directives:
+The plugin provides injection queries for the following languages in `{code-cell}`, `{code-block}`, `{code}` and `{sourcecode}` directives:
 
 **Commonly Available:**
 - Python (`python`, `python3`, `ipython`, `ipython3`) - Usually pre-installed ✅
@@ -187,7 +193,7 @@ The plugin provides injection queries for the following languages in `{code-cell
 
 ### MyST Code-Cell Directives
 
-The plugin provides syntax highlighting for MyST `{code-cell}` directives with language-specific syntax highlighting support.
+The plugin provides syntax highlighting for MyST `{code-cell}`, `{code-block}`, `{code}` and `{sourcecode}` directives with language-specific syntax highlighting support.
 
 ### MyST Math Directives
 

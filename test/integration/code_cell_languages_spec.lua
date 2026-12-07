@@ -1,5 +1,6 @@
--- Every documented {code-cell} language alias is injected with its own parser,
--- nothing else is, and each region is injected once.
+-- Every documented code-cell language alias is injected with its own parser in
+-- {code-cell}, {code-block}, {code} and {sourcecode} blocks, nothing else is,
+-- and each region is injected once.
 
 local helpers = require("helpers")
 
@@ -23,6 +24,9 @@ local ALIASES = {
   { "rust", "rust" },
   { "go", "go" },
 }
+
+--- MyST directives whose argument names the block's language.
+local DIRECTIVES = { "code-cell", "code-block", "code", "sourcecode" }
 
 --- Create a myst buffer with `lines`, parse it with injections, and return the
 --- buffer and its markdown language tree.
@@ -86,35 +90,50 @@ describe("code-cell languages", function()
     vim.cmd("silent! bufdo bwipeout!")
   end)
 
-  for _, case in ipairs(ALIASES) do
-    local alias, lang = case[1], case[2]
-    it(("injects %s for {code-cell} %s"):format(lang, alias), function()
-      if not helpers.require_parser(lang) then
-        return
-      end
-      local _, parser = parse_myst({ "```{code-cell} " .. alias, "x = 1", "```" })
+  for _, directive in ipairs(DIRECTIVES) do
+    describe("{" .. directive .. "}", function()
+      for _, case in ipairs(ALIASES) do
+        local alias, lang = case[1], case[2]
+        it(("injects %s for {%s} %s"):format(lang, directive, alias), function()
+          if not helpers.require_parser(lang) then
+            return
+          end
+          local _, parser = parse_myst({ "```{" .. directive .. "} " .. alias, "x = 1", "```" })
 
-      assert.same({ lang }, code_languages(parser))
-      assert.equals(lang, parser:language_for_range({ 1, 0, 1, 1 }):lang())
+          assert.same({ lang }, code_languages(parser))
+          assert.equals(lang, parser:language_for_range({ 1, 0, 1, 1 }):lang())
+        end)
+      end
+
+      it("injects nothing for a block whose language has no parser", function()
+        local _, parser =
+          parse_myst({ "```{" .. directive .. "} no_such_language", "x = 1", "```" })
+        assert.same({}, code_languages(parser))
+      end)
+
+      for _, case in ipairs({ { "json", "javascript" }, { "tsx", "typescript" } }) do
+        local word, wrong = case[1], case[2]
+        it(("does not inject %s for {%s} %s"):format(wrong, directive, word), function()
+          if not helpers.require_parser(wrong) then
+            return
+          end
+          local _, parser = parse_myst({ "```{" .. directive .. "} " .. word, "{}", "```" })
+          assert.is_false(vim.tbl_contains(code_languages(parser), wrong))
+          assert.are_not.equals(wrong, parser:language_for_range({ 1, 0, 1, 1 }):lang())
+        end)
+      end
     end)
   end
 
-  it("injects nothing for a cell whose language has no parser", function()
-    local _, parser = parse_myst({ "```{code-cell} no_such_language", "x = 1", "```" })
-    assert.same({}, code_languages(parser))
+  it("injects nothing for other directives with a language-like argument", function()
+    if not helpers.require_parser("python") then
+      return
+    end
+    for _, directive in ipairs({ "note", "code-cellx", "math-block" }) do
+      local _, parser = parse_myst({ "```{" .. directive .. "} python", "x = 1", "```" })
+      assert.same({}, code_languages(parser), directive)
+    end
   end)
-
-  for _, case in ipairs({ { "json", "javascript" }, { "tsx", "typescript" } }) do
-    local word, wrong = case[1], case[2]
-    it(("does not inject %s for {code-cell} %s"):format(wrong, word), function()
-      if not helpers.require_parser(wrong) then
-        return
-      end
-      local _, parser = parse_myst({ "```{code-cell} " .. word, "{}", "```" })
-      assert.is_false(vim.tbl_contains(code_languages(parser), wrong))
-      assert.are_not.equals(wrong, parser:language_for_range({ 1, 0, 1, 1 }):lang())
-    end)
-  end
 
   it("injects each paragraph and each fenced code block exactly once", function()
     if not helpers.require_parser("python") then

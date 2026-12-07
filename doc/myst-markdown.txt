@@ -202,7 +202,8 @@ looking for MyST patterns. Detection results are cached for performance.
 ==============================================================================
 7. SUPPORTED LANGUAGES                             *myst-markdown-languages*
 
-The following languages are supported in `{code-cell}` directives:
+The following languages are supported in `{code-cell}`, `{code-block}`,
+`{code}` and `{sourcecode}` directives:
 
   • Python (python, python3, ipython, ipython3)
   • JavaScript (javascript, js)
