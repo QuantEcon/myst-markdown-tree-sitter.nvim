@@ -89,31 +89,112 @@ function M.get_buf_lines(buf, start, end_line)
   return lines
 end
 
---- Check if tree-sitter is available
+--- Which branch of nvim-treesitter is installed.
+--- Both branches provide the "nvim-treesitter" module; only master has
+--- "nvim-treesitter.configs" (main has no configs, highlight module or
+--- parsers.get_buf_lang).
+---@return string|nil "main", "master", or nil when nvim-treesitter isn't installed
+function M.treesitter_branch()
+  if not pcall(require, "nvim-treesitter") then
+    return nil
+  end
+  if pcall(require, "nvim-treesitter.configs") then
+    return "master"
+  end
+  return "main"
+end
+
+--- Check if nvim-treesitter is installed (either branch)
 ---@return boolean Whether nvim-treesitter is available
 function M.has_treesitter()
-  return pcall(require, "nvim-treesitter.configs")
+  return M.treesitter_branch() ~= nil
 end
 
 --- Check if a specific tree-sitter parser is available
 ---@param lang string Parser language
 ---@return boolean Whether parser is available
 function M.has_parser(lang)
-  -- Try the modern vim.treesitter API first (Neovim >= 0.9)
-  if vim.treesitter.language and vim.treesitter.language.get_lang then
-    local ok = pcall(vim.treesitter.language.add, lang)
-    return ok
+  local language = vim.treesitter.language
+  -- Neovim >= 0.9: inspect() throws when the parser can't be loaded. Not add():
+  -- from 0.11 it returns nil for a missing parser instead of throwing.
+  if language and language.inspect then
+    return (pcall(language.inspect, lang))
   end
 
-  -- Fall back to nvim-treesitter
-  if not M.has_treesitter() then
-    return false
+  -- Neovim 0.8
+  if language and language.require_language then
+    local ok, loaded = pcall(language.require_language, lang)
+    return ok and loaded ~= false
   end
+
+  return false
+end
+
+--- Check whether a tree-sitter highlighter is attached to a buffer.
+--- Reads vim.treesitter.highlighter.active, so unlike vim.treesitter.get_parser()
+--- it never creates a parser just to look.
+---@param buf number Buffer handle (0 = current buffer)
+---@return boolean active Whether a highlighter is attached
+---@return string|nil lang Language of the highlighter's parser, when known
+function M.ts_highlighter(buf)
+  buf = M.resolve_buf(buf)
+  local highlighter = vim.treesitter.highlighter.active[buf]
+  if not highlighter then
+    return false, nil
+  end
+  local ok, lang = pcall(function()
+    return highlighter.tree:lang()
+  end)
+  return true, ok and lang or nil
+end
+
+--- Parser language a filetype maps to, without loading the parser
+---@param filetype string
+---@return string|nil
+function M.ts_lang_for_filetype(filetype)
+  local language = vim.treesitter.language
+  -- Neovim >= 0.9
+  if language and language.get_lang then
+    return language.get_lang(filetype)
+  end
+  -- Neovim 0.8: setup() maps myst through nvim-treesitter (master)
   local ok, parsers = pcall(require, "nvim-treesitter.parsers")
-  if not ok then
+  if ok and type(parsers) == "table" and type(parsers.filetype_to_parsername) == "table" then
+    return parsers.filetype_to_parsername[filetype] or filetype
+  end
+  return filetype
+end
+
+--- Root directory of this plugin (the one holding lua/, queries/, ...)
+---@return string
+local function plugin_root()
+  local source = debug.getinfo(1, "S").source:gsub("^@", "")
+  return vim.fn.fnamemodify(source, ":p:h:h:h")
+end
+
+--- Check whether this plugin's query file is among the files Neovim combines
+--- into a markdown query, and the combined query parses. Neovim ships its own
+--- markdown queries, so whether *a* query loads says nothing about this plugin.
+---@param query_name string Query name (e.g. "injections", "highlights")
+---@return boolean
+function M.myst_query_loaded(query_name)
+  local query = vim.treesitter.query
+  local get_files = query.get_files or query.get_query_files
+  if not get_files then
     return false
   end
-  return parsers.has_parser(lang)
+  local ok, files = pcall(get_files, "markdown", query_name)
+  if not ok or type(files) ~= "table" then
+    return false
+  end
+
+  local own = vim.fn.resolve(plugin_root() .. "/queries/markdown/" .. query_name .. ".scm")
+  for _, file in ipairs(files) do
+    if vim.fn.resolve(vim.fn.fnamemodify(file, ":p")) == own then
+      return M.ts_get_query("markdown", query_name) ~= nil
+    end
+  end
+  return false
 end
 
 --- Get a tree-sitter query safely across Neovim versions

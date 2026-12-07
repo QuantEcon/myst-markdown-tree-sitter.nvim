@@ -55,6 +55,27 @@ describe("filetype detection", function()
     end)
   end)
 
+  describe("vim.filetype.match", function()
+    local myst_lines = { "```{code-cell} python", "x = 1", "```" }
+
+    it("returns markdown for a .md filename alone", function()
+      assert.equals("markdown", vim.filetype.match({ filename = "x.md" }))
+    end)
+
+    it("returns markdown for a .md filename with contents", function()
+      -- Neovim passes the detection function no buffer and no contents
+      assert.equals("markdown", vim.filetype.match({ filename = "x.md", contents = myst_lines }))
+    end)
+
+    it("still detects MyST from a buffer", function()
+      local buf = vim.api.nvim_create_buf(false, true)
+      vim.api.nvim_buf_set_name(buf, vim.fn.tempname() .. ".md")
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, myst_lines)
+      assert.equals("myst", vim.filetype.match({ buf = buf }))
+      vim.api.nvim_buf_delete(buf, { force = true })
+    end)
+  end)
+
   describe("tree-sitter integration", function()
     it("should load markdown parser for myst files", function()
       local filepath = fixtures_dir .. "/basic_myst.md"

@@ -60,6 +60,105 @@ describe("user commands", function()
     end)
   end)
 
+  describe("reports", function()
+    local helpers = require("helpers")
+
+    --- Run an Ex command and return what it printed. The test harness replaces
+    --- print(), so execute() can't capture it.
+    ---@param command string
+    ---@return string
+    local function output_of(command)
+      local real_print = _G.print
+      local out = {}
+      _G.print = function(...)
+        local parts = {}
+        for i = 1, select("#", ...) do
+          table.insert(parts, tostring(select(i, ...)))
+        end
+        table.insert(out, table.concat(parts, "\t"))
+      end
+      local ok, err = pcall(vim.cmd, command)
+      _G.print = real_print
+      if not ok then
+        error(err, 0)
+      end
+      return table.concat(out, "\n")
+    end
+
+    --- Edit a fixture, wait for its filetype, and return the buffer.
+    local function edit_fixture(name)
+      vim.cmd("edit " .. fixtures_dir .. "/" .. name)
+      vim.wait(100, function()
+        return vim.bo.filetype ~= ""
+      end)
+      return vim.api.nvim_get_current_buf()
+    end
+
+    it(":MystStatus reports an active highlighter", function()
+      edit_fixture("basic_myst.md")
+      local out = output_of("MystStatus")
+      assert.matches("✓ Tree%-sitter highlighting active %(markdown%)", out)
+      assert.matches("✓ MyST injection queries loaded", out)
+    end)
+
+    it(":MystStatus reports no highlighter once it is stopped", function()
+      local buf = edit_fixture("basic_myst.md")
+      vim.treesitter.stop(buf)
+      -- A parser can still be created, which the old check took as working
+      assert.is_not_nil(vim.treesitter.get_parser(buf))
+      local out = output_of("MystStatus")
+      assert.matches("✗ Tree%-sitter highlighting not active", out)
+    end)
+
+    it(":MystStatus and :MystDebug read the highlighter without creating a parser", function()
+      local buf = edit_fixture("basic_myst.md")
+      vim.treesitter.stop(buf)
+      local real_get_parser = vim.treesitter.get_parser
+      local calls = 0
+      vim.treesitter.get_parser = function(...)
+        calls = calls + 1
+        return real_get_parser(...)
+      end
+      local ok, err = pcall(function()
+        output_of("MystStatus")
+        output_of("MystDebug")
+      end)
+      vim.treesitter.get_parser = real_get_parser
+      assert.is_true(ok, tostring(err))
+      assert.equals(0, calls)
+    end)
+
+    for _, case in ipairs({
+      { label = "main", branch = "main", text = "installed %(main branch%)" },
+      { label = "master", branch = "master", text = "installed %(master branch%)" },
+      { label = "absent", branch = nil, text = "not installed" },
+    }) do
+      it("all three report nvim-treesitter " .. case.label, function()
+        edit_fixture("basic_myst.md")
+        helpers.with_treesitter_branch(case.branch, function()
+          for _, command in ipairs({ "MystInfo", "MystStatus", "MystDebug" }) do
+            local out = output_of(command)
+            assert.is_truthy(out:match("nvim%-treesitter: " .. case.text), command .. ":\n" .. out)
+          end
+        end)
+      end)
+    end
+
+    it(":MystInfo reports whether the markdown parsers load", function()
+      local out = output_of("MystInfo")
+      assert.matches("Markdown parser available: true", out)
+      assert.matches("Markdown inline parser available: true", out)
+    end)
+
+    it(":MystDebug names the parser and the active highlighter", function()
+      edit_fixture("basic_myst.md")
+      local out = output_of("MystDebug")
+      assert.matches("Parser for filetype: markdown %(installed%)", out)
+      assert.matches("Active highlighter: markdown", out)
+      assert.matches("MyST injection queries loaded: true", out)
+    end)
+  end)
+
   describe(":MystDebug", function()
     it("should be available after setup", function()
       local commands = vim.api.nvim_get_commands({})
