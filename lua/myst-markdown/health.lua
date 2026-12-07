@@ -151,7 +151,10 @@ local function check_versions()
   report("start", "Versions")
   report("info", "myst-markdown-tree-sitter.nvim " .. require("myst-markdown.version"))
   local branch = utils.treesitter_branch()
-  report("info", "nvim-treesitter: " .. (branch and (branch .. " branch") or "not found (optional)"))
+  report(
+    "info",
+    "nvim-treesitter: " .. (branch and (branch .. " branch") or "not found (optional)")
+  )
 
   local v = vim.version()
   local name =
