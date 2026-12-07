@@ -24,7 +24,9 @@ markdown files.
 MyST is an extended markdown syntax that adds directives and roles. This
 plugin extends standard markdown highlighting to the MyST code directives
 `{code-cell}`, `{code-block}`, `{code}` and `{sourcecode}`, and to `{math}`,
-written with backtick fences.
+written with backtick or tilde fences. Colon fences (`:::{note}`) and roles
+make a file MyST (|myst-markdown-detection|), but aren't highlighted: the
+markdown parser doesn't recognize colon fences.
 
 Features:
   • Automatic filetype detection for MyST markdown files
@@ -186,16 +188,18 @@ Minimal configuration (uses all defaults): ~
                                                     *myst-markdown-health*
 :checkhealth myst-markdown
     Check what MyST highlighting depends on (see |:checkhealth|). Reports:
-    - the Neovim version (an error below 0.11) and the plugin version
+    - the plugin version, whether nvim-treesitter is installed and which
+      branch, and the Neovim version (an error below 0.11)
     - the markdown and markdown_inline parsers
-    - the `myst` -> `markdown` parser mapping
+    - the `myst` -> `markdown` parser mapping, and which filetype MyST
+      files get (|myst-markdown-filetype|)
     - whether this plugin's queries/markdown/injections.scm and
       highlights.scm are among the query files Neovim loads
     - which code-cell languages have parsers, and the latex parser for
       `{math}` blocks, which nvim-treesitter generates with the tree-sitter
       CLI
     - other plugins' ftdetect, ftplugin, syntax or indent files for the
-      `myst` filetype
+      `myst` filetype, and your config's
 
     Use this command when troubleshooting highlighting issues.
 
