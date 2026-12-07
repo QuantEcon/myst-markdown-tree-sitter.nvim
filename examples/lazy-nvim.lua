@@ -26,13 +26,9 @@ return {
       },
     })
     
-    -- Optional: Add keymaps
-    vim.keymap.set('n', '<leader>mi', ':MystInfo<CR>', 
-      { desc = 'MyST: Show info', silent = true })
-    vim.keymap.set('n', '<leader>ms', ':MystStatus<CR>', 
-      { desc = 'MyST: Check status', silent = true })
-    vim.keymap.set('n', '<leader>md', ':MystDebug<CR>', 
-      { desc = 'MyST: Debug info', silent = true })
+    -- Optional: Add a keymap for the health check
+    vim.keymap.set('n', '<leader>mh', ':checkhealth myst-markdown<CR>',
+      { desc = 'MyST: Health check', silent = true })
   end,
   
   -- Optional: Test unreleased changes from a branch (remove `version` above)
