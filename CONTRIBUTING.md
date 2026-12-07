@@ -58,24 +58,34 @@ Some details that matter when you change things:
 ## Setting up
 
 You need Neovim, [plenary.nvim](https://github.com/nvim-lua/plenary.nvim) and
-[nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) (`main` branch).
+[nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) at the commit in
+`test/nvim-treesitter.rev` (on its `main` branch). The tests pin that commit because the
+highlight snapshots record its highlight queries and the parser revisions it pins; CI checks
+out exactly that commit.
+
 `test/minimal_init.lua` looks for plenary.nvim and nvim-treesitter in
 `~/.local/share/nvim/lazy/` (lazy.nvim) and `~/.local/share/nvim/site/pack/packer/{start,opt}/`.
-CI clones both into the packer `start` directory:
+CI puts both in the packer `start` directory. From the repository root:
 
 ```bash
-mkdir -p ~/.local/share/nvim/site/pack/packer/start
-cd ~/.local/share/nvim/site/pack/packer/start
-git clone --depth=1 https://github.com/nvim-lua/plenary.nvim.git
-git clone --depth=1 --branch main https://github.com/nvim-treesitter/nvim-treesitter.git
+start=~/.local/share/nvim/site/pack/packer/start
+mkdir -p "$start"
+git clone --depth=1 https://github.com/nvim-lua/plenary.nvim.git "$start/plenary.nvim"
+git clone https://github.com/nvim-treesitter/nvim-treesitter.git "$start/nvim-treesitter"
+git -C "$start/nvim-treesitter" checkout "$(cat test/nvim-treesitter.rev)"
 ```
 
-Then install the parsers the tests need and check that they load:
+Then install the parsers the tests need and check them:
 
 ```bash
-make install-parsers   # needs the tree-sitter CLI (0.26.1 or later) and a C compiler
-make check-parsers     # fails unless every parser in test/helpers.lua loads
+make install-parsers   # installs missing parsers, updates any not at the pinned revision;
+                       # needs the tree-sitter CLI (0.26.1 or later) and a C compiler
+make check-parsers     # fails unless every parser in test/helpers.lua loads, and
+                       # nvim-treesitter and the parsers are at the pinned revisions
 ```
+
+If lazy.nvim manages your nvim-treesitter, the tests use that copy: `make check-parsers` says
+when it is at another commit than the pin.
 
 ## Tests
 
@@ -94,10 +104,12 @@ Layout:
 ```
 test/
 ├── minimal_init.lua      test environment: puts the plugin and dependencies on 'rtp', calls setup()
-├── helpers.lua           parser list, require_parser(lang), the code-cell alias and directive table
+├── helpers.lua           parser list, require_parser(lang), the code-cell alias and directive table,
+│                         pin_mismatches()
+├── nvim-treesitter.rev   the nvim-treesitter commit the tests and CI use
 ├── snapshot.lua          the highlight snapshot dump; make update-snapshots
 ├── install_parsers.lua   make install-parsers
-├── check_parsers.lua     make check-parsers
+├── check_parsers.lua     make check-parsers: parsers load, at the pinned revisions
 ├── unit/                 functions and queries in isolation (detection, config, utils, injections)
 ├── integration/          setup, filetype, commands, health check, version, highlighting, code-cell languages
 ├── fixtures/             markdown files the specs open
@@ -140,11 +152,12 @@ Run `make update-snapshots` when a change to how MyST files are highlighted is i
   language aliases in a way that changes highlighting;
 - after adding or editing a fixture (each fixture needs its snapshot; the spec checks
   there is exactly one per fixture);
-- when a new nvim-treesitter or parser version changes capture names or parse trees, which
-  fails the test with no change in this plugin.
+- after bumping nvim-treesitter (below), when its queries or parsers change capture names or
+  parse trees.
 
-It needs every parser in `test/helpers.lua` (it refuses to run otherwise), rewrites every
-snapshot and deletes snapshots whose fixture is gone. Then review `git diff test/snapshots/`
+It needs every parser in `test/helpers.lua`, with nvim-treesitter and the parsers at the
+pinned revisions (it refuses to run otherwise), rewrites every snapshot and deletes snapshots
+whose fixture is gone. Then review `git diff test/snapshots/`
 before committing: every changed line should follow from your change. For example, a
 lost `@keyword.python` means a cell stopped being injected, and a lost
 `@markup.math.markdown(95)` means a block lost its math styling. A change on lines your
@@ -153,6 +166,21 @@ request why the snapshots changed.
 
 `test/VISUAL_TEST.md` lists what the snapshots can't check (colours, concealment, a user's
 own setup) and how to check it by hand.
+
+### Bumping nvim-treesitter
+
+`test/nvim-treesitter.rev` holds the full hash of the nvim-treesitter commit the tests and CI
+use. Change it on purpose, in a pull request of its own:
+
+1. Write the new commit's full hash in `test/nvim-treesitter.rev`.
+   `git ls-remote https://github.com/nvim-treesitter/nvim-treesitter.git refs/heads/main`
+   prints the hash of `main`.
+2. Check that commit out in your nvim-treesitter, then run `make install-parsers` (it updates
+   every parser whose pinned revision changed) and `make check-parsers`.
+3. Run `make update-snapshots` and review `git diff test/snapshots/`. Every change comes from
+   upstream queries or parsers; say in the pull request which. A lost injection or a lost
+   `@markup.math` is a regression in this plugin to fix or report, not a snapshot to accept.
+4. Run `CI=true make test`.
 
 ## Code style
 

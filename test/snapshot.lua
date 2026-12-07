@@ -134,10 +134,19 @@ end
 function M.update_all()
   local ok, err = pcall(function()
     -- A snapshot taken without a parser would record its code as unhighlighted.
-    for _, lang in ipairs(require("helpers").parsers) do
-      if not require("helpers").has_parser(lang) then
+    local helpers = require("helpers")
+    for _, lang in ipairs(helpers.parsers) do
+      if not helpers.has_parser(lang) then
         error(lang .. " parser not installed: run `make install-parsers` first")
       end
+    end
+    -- CI compares the snapshots at the pinned nvim-treesitter and parsers.
+    local mismatches = helpers.pin_mismatches()
+    if #mismatches > 0 then
+      error(
+        "not at the pinned revisions (test/nvim-treesitter.rev):\n"
+          .. table.concat(mismatches, "\n")
+      )
     end
     local keep = {}
     for _, name in ipairs(M.fixtures()) do
