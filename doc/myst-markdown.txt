@@ -130,8 +130,10 @@ setup({config})
     An invalid option is an error: setup() reports it and applies none
     of the options.
 
-    `performance.cache_enabled` has been removed, because detection no
-    longer caches its results; setup() warns once if it is set.
+    `performance.cache_enabled` and `highlighting.enabled` have been
+    removed: detection no longer caches its results, and
+    `highlighting.enabled` never turned highlighting off. setup() warns
+    once for each that is set.
 
 Example configuration with defaults: ~
 >lua

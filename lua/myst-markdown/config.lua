@@ -36,16 +36,12 @@ M.defaults = {
       jupytext = "^%s*format_name:%s*myst%s*$",
     },
   },
-
-  -- Highlighting settings
-  highlighting = {
-    enabled = true,
-  },
 }
 
 --- Options that no longer do anything, with why. setup() warns once per
 --- session when one is set.
 M.removed = {
+  ["highlighting.enabled"] = "it never turned highlighting off",
   ["performance.cache_enabled"] = "detection no longer caches its results",
 }
 
@@ -297,13 +293,6 @@ function M.validate(user_config)
           return false, err
         end
       end
-    end
-  end
-
-  -- Validate highlighting.enabled
-  if user_config.highlighting and user_config.highlighting.enabled ~= nil then
-    if type(user_config.highlighting.enabled) ~= "boolean" then
-      return false, "highlighting.enabled must be a boolean"
     end
   end
 

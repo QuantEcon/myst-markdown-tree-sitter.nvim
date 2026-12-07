@@ -128,7 +128,7 @@ When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd` or `.m
 - A pattern that is empty, malformed, or matches an empty line (such as `"^"`, `".*"` or `"^%s*$"`, which would make nearly every markdown file MyST) is an error: `setup()` reports it, naming the pattern, and applies none of the options.
 - The filetype is decided once, when the file opens. A filetype you set yourself, for example with `:set filetype=markdown`, stays.
 
-`performance.cache_enabled` has been removed, because detection no longer caches its results; `setup()` warns once if it is set.
+`performance.cache_enabled` and `highlighting.enabled` have been removed: detection no longer caches its results, and `highlighting.enabled` never turned highlighting off. `setup()` warns once for each that is set.
 
 See `:help myst-markdown-configuration` for details.
 
