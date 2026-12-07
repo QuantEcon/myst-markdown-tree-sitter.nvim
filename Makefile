@@ -1,4 +1,4 @@
-.PHONY: test test-unit test-integration install-parsers check-parsers format lint clean install-dev-tools
+.PHONY: test test-unit test-integration install-parsers check-parsers format lint check-format clean install-dev-tools help
 
 # Development tools installation
 install-dev-tools:

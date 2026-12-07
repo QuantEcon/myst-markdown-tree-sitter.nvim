@@ -4,102 +4,78 @@ local utils = require("myst-markdown.utils")
 local config = require("myst-markdown.config")
 local version = require("myst-markdown.version")
 
---- Check if tree-sitter highlighting is actually working for a buffer.
---- Uses multiple methods since nvim-treesitter internal state can be unreliable.
----@param buf number Buffer handle
----@return boolean has_active_parser, boolean nvim_ts_active
-local function check_ts_highlighting_active(buf)
-  buf = utils.resolve_buf(buf)
-
-  -- Method 1: Check if vim.treesitter has an active parser
-  local has_active_parser = false
-  local filetype = vim.bo[buf].filetype
-  local lang = filetype == "myst" and "markdown" or filetype
-
-  local parser_ok, parser = pcall(vim.treesitter.get_parser, buf, lang)
-  if parser_ok and parser then
-    has_active_parser = true
+--- Describe the installed nvim-treesitter, recognising both of its branches
+---@return string
+local function treesitter_description()
+  local branch = utils.treesitter_branch()
+  if branch then
+    return "installed (" .. branch .. " branch)"
   end
+  return "not installed"
+end
 
-  -- Method 2: Check nvim-treesitter's internal state (not always reliable)
-  local nvim_ts_active = false
-  local ts_highlight_ok, ts_highlight = pcall(require, "nvim-treesitter.highlight")
-  if ts_highlight_ok and ts_highlight and ts_highlight.active and ts_highlight.active[buf] then
-    nvim_ts_active = true
+--- Describe whether a parser can be loaded
+---@param lang string|nil
+---@return string
+local function parser_description(lang)
+  if not lang then
+    return "none"
   end
-
-  return has_active_parser, nvim_ts_active
+  return lang .. (utils.has_parser(lang) and " (installed)" or " (not installed)")
 end
 
 --- Show comprehensive MyST debugging information
 function M.debug_myst()
   local buf = vim.api.nvim_get_current_buf()
   local filetype = vim.bo[buf].filetype
-  local has_treesitter = utils.has_treesitter()
-  local parser_info = "not available"
-
-  if has_treesitter then
-    local parsers = require("nvim-treesitter.parsers")
-    local lang = parsers.get_buf_lang(buf)
-    parser_info = lang or "no parser found"
-  end
+  -- Whether a highlighter is attached, read without creating a parser
+  local active, active_lang = utils.ts_highlighter(buf)
+  local myst_injections = utils.myst_query_loaded("injections")
 
   local lines_out = {
     "=== MyST Debug Information ===",
     "Current filetype: " .. filetype,
-    "Tree-sitter available: " .. tostring(has_treesitter),
-    "Active parser: " .. parser_info,
+    "nvim-treesitter: " .. treesitter_description(),
+    "Parser for filetype: " .. parser_description(utils.ts_lang_for_filetype(filetype)),
+    "Active highlighter: " .. (active and (active_lang or "unknown language") or "none"),
   }
 
-  -- Check if myst queries exist
-  local myst_highlights = utils.ts_get_query("markdown", "highlights")
-  local myst_injections = utils.ts_get_query("markdown", "injections")
-  table.insert(lines_out, "Markdown highlight queries loaded: " .. tostring(myst_highlights ~= nil))
-  table.insert(lines_out, "Markdown injection queries loaded: " .. tostring(myst_injections ~= nil))
-
-  -- Check tree-sitter highlighting status
-  local has_active_parser, nvim_ts_active = check_ts_highlighting_active(buf)
+  local markdown_highlights = utils.ts_get_query("markdown", "highlights")
+  table.insert(
+    lines_out,
+    "Markdown highlight queries loaded: " .. tostring(markdown_highlights ~= nil)
+  )
+  table.insert(lines_out, "MyST injection queries loaded: " .. tostring(myst_injections))
 
   table.insert(lines_out, "")
   table.insert(lines_out, "Highlighting Status:")
-  if has_active_parser then
-    table.insert(lines_out, "  ✓ Tree-sitter parser active for buffer")
+  if active then
+    table.insert(
+      lines_out,
+      "  ✓ Tree-sitter highlighter active (" .. (active_lang or "unknown language") .. ")"
+    )
   else
-    table.insert(lines_out, "  ✗ No tree-sitter parser for buffer")
-  end
-
-  if nvim_ts_active then
-    table.insert(lines_out, "  ✓ nvim-treesitter highlighter registered")
-  else
-    table.insert(lines_out, "  ⚠ nvim-treesitter internal state shows inactive")
-    table.insert(lines_out, "    (This is often a false negative — highlighting may still work)")
+    table.insert(lines_out, "  ✗ No tree-sitter highlighter attached to this buffer")
   end
 
   -- Overall assessment
-  if has_active_parser and myst_injections then
+  if active and myst_injections then
     table.insert(lines_out, "")
     table.insert(
       lines_out,
-      "✓ Highlighting should be working (parser + injection queries loaded)"
+      "✓ Highlighting should be working (highlighter + MyST injection queries loaded)"
     )
-  elseif not has_active_parser then
+  elseif not active then
     table.insert(lines_out, "")
-    table.insert(lines_out, "✗ Highlighting NOT working — no active parser")
+    table.insert(lines_out, "✗ Highlighting NOT working — no tree-sitter highlighter")
     table.insert(lines_out, "")
     table.insert(lines_out, "Diagnostic suggestions:")
-    table.insert(lines_out, "  - Ensure nvim-treesitter is properly installed")
-    table.insert(lines_out, "  - Ensure markdown parser is installed with :TSInstall markdown")
+    table.insert(lines_out, "  - Check that the markdown parser is installed (:MystInfo)")
     table.insert(lines_out, "  - Try reopening the file")
-  end
-
-  -- Check parser configs
-  if has_treesitter then
-    local parsers = require("nvim-treesitter.parsers")
-    if parsers.filetype_to_parsername then
-      local myst_parser = parsers.filetype_to_parsername.myst
-      table.insert(lines_out, "")
-      table.insert(lines_out, "MyST filetype mapped to parser: " .. tostring(myst_parser))
-    end
+  else
+    table.insert(lines_out, "")
+    table.insert(lines_out, "⚠ Highlighter active, but MyST injection queries are not loaded")
+    table.insert(lines_out, "  - Check that this plugin is on 'runtimepath'")
   end
 
   -- Check first few lines for MyST patterns
@@ -147,17 +123,24 @@ function M.status_myst()
     table.insert(lines_out, "✗ File not detected as MyST")
   end
 
-  -- Check highlighting using reliable method
-  local has_active_parser, _ = check_ts_highlighting_active(buf)
-  local myst_injections = utils.ts_get_query("markdown", "injections")
-
-  if has_active_parser and myst_injections then
-    table.insert(lines_out, "✓ Tree-sitter highlighting ready")
-  elseif utils.has_treesitter() then
-    table.insert(lines_out, "⚠ Tree-sitter available but parser may not be active")
+  -- Whether a highlighter is attached, read without creating a parser
+  local active, active_lang = utils.ts_highlighter(buf)
+  if active then
+    table.insert(
+      lines_out,
+      "✓ Tree-sitter highlighting active (" .. (active_lang or "unknown language") .. ")"
+    )
   else
-    table.insert(lines_out, "✗ nvim-treesitter not available")
+    table.insert(lines_out, "✗ Tree-sitter highlighting not active")
   end
+
+  if utils.myst_query_loaded("injections") then
+    table.insert(lines_out, "✓ MyST injection queries loaded")
+  else
+    table.insert(lines_out, "✗ MyST injection queries not loaded")
+  end
+
+  table.insert(lines_out, "nvim-treesitter: " .. treesitter_description())
 
   -- Check for MyST content
   local filetype_mod = require("myst-markdown.filetype")
@@ -183,8 +166,9 @@ function M.info()
     "=== MyST Markdown Plugin ===",
     "Version: " .. version,
     "Neovim version: " .. nvim_str,
-    "Tree-sitter available: " .. tostring(utils.has_treesitter()),
+    "nvim-treesitter: " .. treesitter_description(),
     "Markdown parser available: " .. tostring(utils.has_parser("markdown")),
+    "Markdown inline parser available: " .. tostring(utils.has_parser("markdown_inline")),
     "",
     "Commands:",
     "  :MystDebug  — Show detailed debugging information",

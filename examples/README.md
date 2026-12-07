@@ -5,7 +5,7 @@ This directory contains example configurations for various use cases.
 ## Examples
 
 - **[basic.lua](basic.lua)** - Minimal setup (recommended starting point)
-- **[advanced.lua](advanced.lua)** - Full configuration with all options
+- **[advanced.lua](advanced.lua)** - Every documented option, plus keymaps and a highlight override
 - **[performance.lua](performance.lua)** - Optimized for large files
 - **[jupyter.lua](jupyter.lua)** - Jupyter notebook integration
 - **[lazy-nvim.lua](lazy-nvim.lua)** - Complete lazy.nvim plugin spec

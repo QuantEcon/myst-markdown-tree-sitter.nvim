@@ -1,125 +1,151 @@
-# MyST Markdown Tree-sitter Plugin for Neovim
+# Contributing
 
-## Developer Guide
+Thanks for helping. This guide explains how the plugin works, how to run and write the
+tests, and the conventions a pull request should follow. User documentation lives in
+[README.md](README.md) and [`doc/myst-markdown.txt`](doc/myst-markdown.txt).
 
-This guide explains how to contribute to and modify the MyST markdown plugin for Neovim.
+## How the plugin works
 
-### Architecture
-
-The plugin is structured as follows:
+MyST files get their own `myst` filetype, but they are parsed with the **markdown**
+tree-sitter parser. Neovim loads tree-sitter queries by parser name, not by filetype, so
+the plugin's queries live in `queries/markdown/` and apply to **every** markdown buffer,
+MyST or not.
 
 ```
-├── ftdetect/myst.lua          # Filetype detection logic
-├── ftplugin/myst.lua          # Filetype-specific settings
-├── lua/myst-markdown/init.lua # Main plugin logic
-├── plugin/myst-markdown.lua   # Plugin initialization
-├── queries/myst/highlights.scm # Tree-sitter highlight queries
-└── test/                      # Test files and examples
+ftdetect/myst.lua                 .md files: scan the first 50 lines for a directive, set ft=myst
+ftplugin/myst.lua                 sources markdown's Vim ftplugin; sets comment options
+plugin/myst-markdown.lua          load guard; registers code-cell language aliases at startup
+lua/myst-markdown/
+├── init.lua                      setup(): validate and merge options, then set up the modules below
+├── config.lua                    defaults, validation, get_value("a.b")
+├── filetype.lua                  detect_myst() with a cache; FileType markdown -> myst re-check
+├── highlighting.lua              registers the markdown parser for ft=myst; starts tree-sitter
+├── languages.lua                 code-cell aliases (python3, ipython, js, sh, ...) -> parser names
+├── commands.lua                  :MystDebug, :MystStatus, :MystInfo
+├── utils.lua                     logging, buffer helpers, version and parser checks
+└── version.lua                   the version string, written nowhere else
+queries/markdown/
+├── injections.scm                {code-cell} <lang> -> that language; {math} -> LaTeX
+└── highlights.scm                @markup.math on {math} and ```latex block content
+doc/myst-markdown.txt             :help myst-markdown
+examples/                         example configurations
+website/                          GitHub Pages site
 ```
 
-### Key Components
+Some details that matter when you change things:
 
-#### 1. Filetype Detection (`ftdetect/myst.lua`)
+- **Two detection paths.** `ftdetect/myst.lua` decides the filetype when a `.md` file
+  opens, with its own patterns and a fixed 50-line scan. After `setup()`,
+  `filetype.lua` re-checks every buffer that becomes `markdown` using the
+  `detection.scan_lines` and `detection.patterns` options, and switches it to `myst` on
+  a match.
+- **Highlighting.** `setup()` registers the markdown parser for the `myst` filetype and,
+  on `FileType myst`, calls `vim.treesitter.start(buf, "markdown")`.
+- **Code-cell injection.** `injections.scm` has one rule: the word after `{code-cell}`
+  is the injected language. Neovim resolves it as a parser name, a registered filetype
+  or a file extension; `languages.lua` registers the aliases that are none of these.
+  A word that resolves to no installed parser gets no injection.
+- **`;; extends`.** Both query files start with `;; extends`, so Neovim merges them with
+  the base markdown queries (Neovim's own, or nvim-treesitter's). Without it, a
+  higher-priority markdown query replaces the file. Because the base queries are merged
+  in, `injections.scm` must not repeat their rules, or every region is injected twice.
 
-Automatically detects MyST files by scanning for MyST-specific patterns:
-- Code-cell directives: `{code-cell}`
-- MyST roles: `{role}`content``
-- Block directives: `:::{directive}`
-- YAML frontmatter
+## Setting up
 
-#### 2. Main Module (`lua/myst-markdown/init.lua`)
+You need Neovim, [plenary.nvim](https://github.com/nvim-lua/plenary.nvim) and
+[nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) (`main` branch).
+`test/minimal_init.lua` looks for plenary.nvim and nvim-treesitter in
+`~/.local/share/nvim/lazy/` (lazy.nvim) and `~/.local/share/nvim/site/pack/packer/{start,opt}/`.
+CI clones both into the packer `start` directory:
 
-Provides:
-- Plugin setup and configuration
-- Tree-sitter integration with markdown parser
-- Custom highlighting for MyST elements
-- Extmark-based syntax highlighting
+```bash
+mkdir -p ~/.local/share/nvim/site/pack/packer/start
+cd ~/.local/share/nvim/site/pack/packer/start
+git clone --depth=1 https://github.com/nvim-lua/plenary.nvim.git
+git clone --depth=1 --branch main https://github.com/nvim-treesitter/nvim-treesitter.git
+```
 
-#### 3. Tree-sitter Queries (`queries/myst/highlights.scm`)
+Then install the parsers the tests need and check that they load:
 
-Defines highlighting patterns for:
-- MyST directives in fenced code blocks
-- YAML frontmatter
-- Code-cell blocks
+```bash
+make install-parsers   # needs the tree-sitter CLI (0.26.1 or later) and a C compiler
+make check-parsers     # fails unless every parser in test/helpers.lua loads
+```
 
-### Extending the Plugin
+## Tests
 
-#### Adding New MyST Elements
+```bash
+make test              # unit and integration tests
+make test-unit
+make test-integration
+CI=true make test      # as CI runs them: a test whose parser is missing fails
+```
 
-1. **Update the detection pattern** in `ftdetect/myst.lua`
-2. **Add highlighting logic** in `lua/myst-markdown/init.lua`
-3. **Create tree-sitter queries** in `queries/myst/highlights.scm`
-4. **Add highlight groups** as needed
+Without `CI` set, a test whose parser is missing is marked pending, so the suite runs
+on a machine without every parser. CI sets `CI`, and also fails if any test is pending.
 
-#### Example: Adding Support for MyST Admonitions
+Layout:
+
+```
+test/
+├── minimal_init.lua      test environment: puts the plugin and dependencies on 'rtp', calls setup()
+├── helpers.lua           parser list and require_parser(lang), shared by the specs
+├── install_parsers.lua   make install-parsers
+├── check_parsers.lua     make check-parsers
+├── unit/                 functions and queries in isolation (detection, config, utils, injections)
+├── integration/          setup, filetype, commands, version, highlighting, code-cell languages
+├── fixtures/             markdown files the specs open
+└── VISUAL_TEST.md        a file to open by hand to look at the highlighting
+```
+
+Specs are plenary busted files named `*_spec.lua`. A test that needs a parser starts
+with:
 
 ```lua
--- In highlight_myst_elements() function
-local admonition = line:match("^:::{(note|warning|tip|caution|important)}")
-if admonition then
-  vim.api.nvim_buf_set_extmark(0, ns_id, i-1, 0, {
-    end_col = #line,
-    hl_group = "MystAdmonition"
-  })
+if not helpers.require_parser("python") then
+  return
 end
 ```
 
-### Testing
+If a test needs a parser that is not yet in `helpers.parsers`, add it there: CI
+installs and checks exactly that list. To test highlighting, assert on
+`vim.treesitter.get_captures_at_pos()` or on the injected language trees, as
+`test/integration/highlight_positions_spec.lua` and
+`test/integration/code_cell_languages_spec.lua` do.
 
-#### Manual Testing
+CI (`.github/workflows/tests.yml`) runs the tests on Neovim stable and nightly, and a
+lint job.
 
-1. Open `test/sample.md` in Neovim with the plugin installed
-2. Check that filetype is detected as `myst`
-3. Verify that MyST elements are highlighted appropriately
+## Code style
 
-#### Automated Testing
+- Format with [StyLua](https://github.com/JohnnyMorganz/StyLua) 2.6.0, the version CI
+  pins (`cargo install stylua --version 2.6.0`); other versions may format differently.
+  Settings are in `.stylua.toml` (2 spaces, 100 columns).
+- Lint with [Luacheck](https://github.com/lunarmodules/luacheck) (`.luacheckrc`).
 
-The `test/test_basic.lua` script provides basic validation of plugin structure.
-
-### Development Workflow
-
-1. Make changes to plugin files
-2. Test with sample MyST files
-3. Verify compatibility with various Neovim configurations
-4. Update documentation as needed
-
-### Troubleshooting
-
-#### Tree-sitter Issues
-
-- Ensure `markdown` and `markdown_inline` parsers are installed
-- Check `:TSInstall markdown markdown_inline`
-- Verify tree-sitter is working: `:checkhealth nvim-treesitter`
-
-#### Highlighting Not Working
-
-- Check if filetype is detected: `:set filetype?`
-- Verify plugin is loaded: `:lua print(vim.g.loaded_myst_markdown)`
-- Check for errors: `:messages`
-
-### Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes with tests
-4. Update documentation
-5. Submit a pull request
-
-### Plugin API
-
-#### Setup Options
-
-```lua
-require('myst-markdown').setup({
-  -- Future configuration options will be added here
-})
+```bash
+make format         # format lua/ plugin/ ftdetect/ ftplugin/ test/
+make check-format   # what CI checks
+make lint
 ```
 
-#### Highlight Groups
+`make install-dev-tools` installs Luacheck and the latest StyLua.
 
-- `MystDirective` - MyST directive blocks
-- `MystDirectiveName` - Directive names
-- `MystDirectiveArg` - Directive arguments
-- `MystRole` - MyST roles
-- `MystCodeCell` - Code-cell directives
-- `MystBlockDirective` - Block directives (:::)
+## Pull requests
+
+- Add or update tests for the behaviour you change.
+- If you change something users see (an option, a command, a supported language), update
+  README.md, `doc/myst-markdown.txt`, `website/index.html` and the `[Unreleased]` section
+  of CHANGELOG.md ([Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format).
+- Use [Conventional Commits](https://www.conventionalcommits.org/) (`fix:`, `feat:`,
+  `docs:`, `test:`, `chore:`, `ci:`).
+
+## Releasing
+
+1. Set the new version in `lua/myst-markdown/version.lua`, the only place it is written.
+2. Move the `[Unreleased]` entries in CHANGELOG.md under a heading for the new version.
+3. Merge to `main`. The website workflow (`.github/workflows/deploy-website.yml`) redeploys
+   when `version.lua` changes and replaces the `{{VERSION}}` placeholder in
+   `website/index.html` with the new version.
+4. Tag the merge commit `vX.Y.Z` and publish a GitHub release. The README's
+   `version = "*"` snippets then install it.
