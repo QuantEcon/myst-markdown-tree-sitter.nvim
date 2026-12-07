@@ -1,6 +1,8 @@
-# Visual Test for Code-Cell Configuration Fix
+# Visual test: code cells and math
 
-Open this file in Neovim with the myst-markdown plugin to verify syntax highlighting.
+A manual check of what the automated tests can't show: how highlighting looks.
+Open this file in Neovim with the plugin installed and `setup()` called. It
+contains `{code-cell}` directives, so it opens with `filetype=myst`.
 
 ## ✅ Test 1: Python with concise config syntax
 
@@ -103,37 +105,18 @@ Both formats should work without breaking syntax highlighting.
 
 ## 📦 Required Tree-sitter Parsers
 
-Syntax highlighting requires the corresponding tree-sitter parsers to be installed:
+Each block is highlighted only if its parser is installed (for example with
+nvim-treesitter's `:TSInstall <language>`):
 
-- **Python** (Tests 1-3, 5-7): `:TSInstall python` ✅ (commonly pre-installed)
-- **Rust** (Test 4): `:TSInstall rust` ✅ (used in this test file)
-- **LaTeX** (Math tests 8-12): `:TSInstall latex` (required for math directives)
-
-**Other Supported Languages** (install as needed):
-```vim
-:TSInstall javascript bash r julia c cpp go typescript
-```
-
-**Note:** The plugin supports these languages via injection queries, but highlighting only works if you've installed the corresponding parser. If you don't see highlighting for a code-cell, install its parser with `:TSInstall <language>`.
+- **Python** (Tests 1-3, 5-7): `python`
+- **Rust** (Test 4): `rust`
+- **LaTeX** (Tests 8-13): `latex`; nvim-treesitter builds it with the tree-sitter CLI
 
 ## 📊 How to Test
 
-1. Save this file
-2. Open in Neovim
-3. Set filetype to myst: `:set filetype=myst`
-4. Verify syntax highlighting appears in all code blocks
-5. Compare with a regular markdown file to see the difference
-
-## 🐛 What Was Fixed
-
-**Before:** Code-cell directives with YAML configuration (`:tags:`, `:linenos:`, etc.) would not get syntax highlighting because the tree-sitter query used exact string matching.
-
-**After:** Updated injection queries use regex patterns to match the language portion while ignoring configuration, so highlighting works regardless of config presence.
-
-**Technical Details:**
-- Changed from `(#eq? @_lang "{code-cell} python")` 
-- To `(#match? @_lang "^\\{code-cell\\}\\s+(python|ipython|ipython3)")`
-- This allows the `info_string` to contain additional content (config) after the language specifier
+1. Open this file in Neovim and check `:set filetype?` shows `myst`
+2. Verify syntax highlighting appears in all code blocks
+3. Put the cursor in a block and run `:Inspect` to see which language's captures apply
 
 ## ✅ Math Directives (LaTeX Support)
 
@@ -149,7 +132,7 @@ Syntax highlighting requires the corresponding tree-sitter parsers to be install
 \int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
 ```
 
-**Comparison - Standard $$ delimiters (may have less highlighting):**
+**Comparison - Standard $$ delimiters:**
 
 $$
 \int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
@@ -260,17 +243,12 @@ $$
 - Math environments (`\begin{bmatrix}`, `\begin{aligned}`, etc.) should be styled
 - Greek letters (`\pi`, `\nabla`, etc.) should be highlighted
 - Subscripts and superscripts should be properly styled
-- The configuration lines (`label:`, `nowrap:`, etc.) are part of the YAML block and won't be highlighted as LaTeX
+- Option lines (`label:`, `nowrap:`, `:label:` etc.) are passed to the LaTeX parser along with the math
 
 **Comparison Test:** 
 The `{math}` directive should inject LaTeX syntax highlighting similar to a standard ```` ```latex ```` code block.
 
-**Important Note About `$$` Delimiters:**
-Standard `$$` math blocks in markdown don't automatically get LaTeX syntax highlighting from tree-sitter - they're treated as inline math by the markdown parser. The comparison here shows the difference between MyST's `{math}` directive (which uses LaTeX injection) and standard markdown math delimiters.
+**About `$$` delimiters:** Neovim's own markdown_inline queries inject LaTeX into
+`$$` blocks, so they get LaTeX highlighting without this plugin.
 
-**To verify LaTeX highlighting is working:**
-1. Check if a regular ```` ```latex ```` code block shows LaTeX highlighting
-2. The `{math}` directive should show similar highlighting to ```` ```latex ````
-3. Standard `$$` blocks may show less/different highlighting (this is expected)
-
-**Note:** LaTeX highlighting requires the tree-sitter latex parser to be installed: `:TSInstall latex`
+**Note:** LaTeX highlighting requires the `latex` parser.

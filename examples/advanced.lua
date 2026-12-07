@@ -1,7 +1,10 @@
 -- Advanced MyST Markdown Configuration
--- Full configuration showing all available options
+-- Configuration with every documented option set to its default
 
 require('myst-markdown').setup({
+  -- Show verbose debug messages
+  debug = false,  -- Default: false
+
   -- Filetype detection settings
   detection = {
     -- Number of lines from the beginning of file to scan for MyST patterns
@@ -16,13 +19,6 @@ require('myst-markdown').setup({
     -- Prevents re-scanning files unnecessarily
     cache_enabled = true,  -- Default: true
   },
-
-  -- Highlighting control
-  highlighting = {
-    -- Enable or disable MyST-specific highlighting
-    -- Set to false to temporarily disable without uninstalling
-    enabled = true,  -- Default: true
-  },
 })
 
 -- Optional: Add custom keymaps for MyST commands
@@ -30,6 +26,6 @@ vim.keymap.set('n', '<leader>mi', ':MystInfo<CR>', { desc = 'MyST: Show info' })
 vim.keymap.set('n', '<leader>ms', ':MystStatus<CR>', { desc = 'MyST: Check status' })
 vim.keymap.set('n', '<leader>md', ':MystDebug<CR>', { desc = 'MyST: Debug info' })
 
--- Optional: Custom highlight groups (if you want to override colors)
-vim.api.nvim_set_hl(0, 'MystDirective', { link = 'Special' })
-vim.api.nvim_set_hl(0, 'MystCodeCell', { link = 'Function' })
+-- Optional: Restyle math. {math}, $$ and ```latex blocks share @markup.math,
+-- so one highlight group changes all three
+vim.api.nvim_set_hl(0, '@markup.math', { link = 'Special' })

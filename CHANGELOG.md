@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Docs, examples and website describe the plugin as it is** — they no longer document the
+  unused `highlighting.enabled` option or the `MystDirective`/`MystCodeCell` highlight groups,
+  claim role support or a pre-installed Python parser, or suggest nvim-treesitter commands that
+  its `main` branch lacks (`:TSInstallInfo`). The README has one Configuration and one Commands
+  section, a working `{math}` example, `version = "*"` in its install snippet, and a note that the
+  queries apply to every markdown buffer. `:MystDebug` and `:MystInfo` are described by what they
+  print.
+- **The website shows the version from `lua/myst-markdown/version.lua`**, inserted when it is
+  deployed, and has no `og:image` tag pointing to a missing file.
+- **Agent instructions** live in `AGENTS.md`; `CONTRIBUTING.md` describes the current
+  architecture and test layout.
+
+### Removed
+- **`test/legacy/`** — 47 ad-hoc scripts that no test target ran. `VISUAL_TEST.md` moved to
+  `test/`.
+
 ## [0.5.2] - 2026-06-17
 
 ### Changed

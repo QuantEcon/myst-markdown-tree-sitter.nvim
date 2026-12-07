@@ -3,7 +3,10 @@
 
 return {
   'QuantEcon/myst-markdown-tree-sitter.nvim',
-  
+
+  -- Install the latest release
+  version = "*",
+
   -- Dependencies
   dependencies = {
     'nvim-treesitter/nvim-treesitter',
@@ -21,9 +24,6 @@ return {
       performance = {
         cache_enabled = true,
       },
-      highlighting = {
-        enabled = true,
-      },
     })
     
     -- Optional: Add keymaps
@@ -35,14 +35,11 @@ return {
       { desc = 'MyST: Debug info', silent = true })
   end,
   
-  -- Optional: Install specific git branch for testing
-  -- branch = 'develop',
-  
-  -- Optional: Pin to specific commit
+  -- Optional: Test unreleased changes from a branch (remove `version` above)
+  -- branch = 'branch-name',
+
+  -- Optional: Pin to a specific commit (remove `version` above)
   -- commit = 'abc123',
-  
-  -- Optional: Install from specific tag
-  -- tag = 'v1.0.0',
 }
 
 -- If you prefer inline plugin specs, add this to your lazy.nvim setup:
@@ -51,6 +48,7 @@ return {
 --   -- ... other plugins ...
 --   {
 --     'QuantEcon/myst-markdown-tree-sitter.nvim',
+--     version = "*",
 --     dependencies = { 'nvim-treesitter/nvim-treesitter' },
 --     ft = { "markdown", "myst" },
 --     config = function()
