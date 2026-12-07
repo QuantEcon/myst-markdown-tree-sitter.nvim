@@ -191,9 +191,8 @@
       <div class="install-requirements">
         <h3>Requirements</h3>
         <ul>
-          <li><strong>Neovim</strong> &ge; 0.8.0</li>
-          <li><a href="https://github.com/nvim-treesitter/nvim-treesitter" target="_blank" rel="noopener">nvim-treesitter</a></li>
-          <li>Tree-sitter parsers: <code>:TSInstall markdown markdown_inline</code></li>
+          <li><strong>Neovim</strong> 0.11 or later, which ships the markdown, markdown_inline and C parsers</li>
+          <li>Parsers for your other code-cell languages, and <code>latex</code> for <code>{math}</code>: <a href="https://github.com/nvim-treesitter/nvim-treesitter" target="_blank" rel="noopener">nvim-treesitter</a> installs them (its <code>master</code> branch on Neovim 0.11); the plugin itself doesn't need it</li>
           <li>Recommended: <code>:TSInstall python latex</code></li>
         </ul>
       </div>
@@ -321,7 +320,7 @@
         </div>
       </div>
 
-      <p class="lang-install-hint">Install parsers with <code>:TSInstall &lt;language&gt;</code></p>
+      <p class="lang-install-hint">Install parsers with <code>:TSInstall &lt;language&gt;</code>; C's ships with Neovim</p>
     </div>
   </section>
 
@@ -334,7 +333,7 @@
       <div class="commands-grid">
         <div class="command-card">
           <div class="command-name"><code>:checkhealth myst-markdown</code></div>
-          <p>Checks the Neovim version, the markdown parsers, the <code>myst</code> → <code>markdown</code> mapping, this plugin's query files, the code-cell parsers and other plugins' <code>myst</code> files.</p>
+          <p>Checks the Neovim version (an error below 0.11), the markdown parsers, the <code>myst</code> → <code>markdown</code> mapping, this plugin's query files, the code-cell parsers and other plugins' <code>myst</code> files.</p>
         </div>
         <div class="command-card">
           <div class="command-name"><code>:MystStatus</code> <code>:MystDebug</code> <code>:MystInfo</code></div>

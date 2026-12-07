@@ -39,13 +39,17 @@ MyST Documentation: https://mystmd.org/
 ==============================================================================
 2. REQUIREMENTS                                 *myst-markdown-requirements*
 
-- Neovim >= 0.8.0
-- nvim-treesitter (https://github.com/nvim-treesitter/nvim-treesitter)
-- Tree-sitter markdown parser
+- Neovim 0.11 or later. It ships the markdown and markdown_inline parsers
+  this plugin uses, and the C parser. On older versions the plugin does
+  nothing, and `setup()` reports an error.
+- Parsers for the other languages you use in code cells, and `latex` for
+  `{math}` blocks (|myst-markdown-languages|).
 
-To install the markdown parser:
+The plugin itself doesn't need nvim-treesitter
+(https://github.com/nvim-treesitter/nvim-treesitter), but it installs those
+parsers (its `master` branch on Neovim 0.11):
 >
-    :TSInstall markdown markdown_inline
+    :TSInstall python latex
 <
 
 ==============================================================================
@@ -132,7 +136,7 @@ Minimal configuration (uses all defaults): ~
                                                     *myst-markdown-health*
 :checkhealth myst-markdown
     Check what MyST highlighting depends on (see |:checkhealth|). Reports:
-    - the Neovim version and the plugin version
+    - the Neovim version (an error below 0.11) and the plugin version
     - the markdown and markdown_inline parsers
     - the `myst` -> `markdown` parser mapping
     - whether this plugin's queries/markdown/injections.scm and
@@ -216,7 +220,7 @@ The following languages are supported in `{code-cell}`, `{code-block}`,
   • Bash (bash, sh)
   • R (r)
   • Julia (julia)
-  • C (c)
+  • C (c), whose parser ships with Neovim
   • C++ (cpp)
   • Rust (rust)
   • Go (go)

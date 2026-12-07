@@ -62,7 +62,6 @@ To test unreleased changes from a specific branch (useful for testing fixes befo
   ft = {"markdown", "myst"},
   config = function()
     -- Your MyST setup here
-    -- Ensure this runs after treesitter is loaded
     require('myst-markdown').setup()
   end,
 }
@@ -75,10 +74,8 @@ To test unreleased changes from a specific branch (useful for testing fixes befo
 
 ## Requirements
 
-- Neovim >= 0.8.0
-- [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter)
-- Tree-sitter markdown parser: `:TSInstall markdown markdown_inline`
-- **Recommended:** `:TSInstall python latex` (for code-cell and math directive highlighting)
+- Neovim 0.11 or later. It ships the markdown and markdown_inline parsers this plugin uses, and the C parser. On older versions the plugin does nothing, and `setup()` reports an error
+- Parsers for the other languages you use in code cells, and `latex` for `{math}` blocks. [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) installs them (its `master` branch on Neovim 0.11): **recommended:** `:TSInstall python latex`. The plugin itself doesn't need nvim-treesitter
 
 ## Configuration
 
@@ -105,7 +102,7 @@ See `:help myst-markdown-configuration` for details.
 
 ## Commands
 
-Run `:checkhealth myst-markdown` to check what MyST highlighting depends on: the Neovim version, the markdown and markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's `injections.scm` and `highlights.scm` are among the query files Neovim loads, which code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime files for the `myst` filetype.
+Run `:checkhealth myst-markdown` to check what MyST highlighting depends on: the Neovim version (an error below 0.11), the markdown and markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's `injections.scm` and `highlights.scm` are among the query files Neovim loads, which code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime files for the `myst` filetype.
 
 `:MystDebug`, `:MystStatus` and `:MystInfo` are deprecated: each now runs `:checkhealth myst-markdown` and prints a deprecation note.
 
@@ -149,7 +146,7 @@ The plugin provides injection queries for the following languages in `{code-cell
 - Bash (`bash`, `sh`) - `:TSInstall bash`
 - R (`r`) - `:TSInstall r`
 - Julia (`julia`) - `:TSInstall julia`
-- C (`c`) - `:TSInstall c`
+- C (`c`) - ships with Neovim
 - C++ (`cpp`) - `:TSInstall cpp`
 - Rust (`rust`) - `:TSInstall rust`
 - Go (`go`) - `:TSInstall go`

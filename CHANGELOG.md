@@ -15,6 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   files for the `myst` filetype.
 
 ### Changed
+- **Breaking: Neovim 0.11 or later is required.** On older versions `setup()` stops with an
+  error naming 0.11, and the plugin's ftdetect, ftplugin and plugin scripts do nothing, so `.md`
+  files stay `markdown`. `:checkhealth myst-markdown` reports an error below 0.11 (before, an
+  error below 0.9 and a warning on 0.9) and skips its other checks there.
+- **nvim-treesitter is optional.** Nothing in the plugin requires it: Neovim 0.11 ships the
+  markdown, markdown_inline and C parsers, and nvim-treesitter only installs parsers for other
+  code-cell languages and LaTeX. `:checkhealth myst-markdown` finds it from its files instead of
+  loading it, and says `not found (optional)` without it.
+- **CI also tests Neovim 0.11, without nvim-treesitter.** `make build-parsers` builds the test
+  parsers there, at the revisions the pinned nvim-treesitter commit gives.
 - **Docs, examples and website describe the plugin as it is** — they no longer document the
   unused `highlighting.enabled` option or the `MystDirective`/`MystCodeCell` highlight groups,
   claim role support or a pre-installed Python parser, or suggest nvim-treesitter commands that
@@ -31,9 +41,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`:MystDebug`, `:MystStatus` and `:MystInfo`** — each now runs `:checkhealth myst-markdown`
   and prints a deprecation note. They will be removed in a later release.
 
+### Fixed
+- **On Neovim 0.11, changing a MyST buffer's filetype stops its tree-sitter highlighting**, as
+  markdown's ftplugin does from 0.12. Before, the highlighter `ftplugin/myst.lua` started stayed.
+
 ### Removed
 - **`test/legacy/`** — 47 ad-hoc scripts that no test target ran. `VISUAL_TEST.md` moved to
   `test/`.
+- **The fallbacks for Neovim 0.8–0.10**: the parser registration through nvim-treesitter's
+  `filetype_to_parsername`, the `syntax` highlighting fallback, the health check's
+  `vim.health.report_*` and `get_query_files` fallbacks, and `utils.ts_get_query()` and
+  `utils.ts_lang_for_filetype()` (use `vim.treesitter.query.get()` and
+  `vim.treesitter.language.get_lang()`).
 
 ## [0.5.2] - 2026-06-17
 
