@@ -1,3 +1,3 @@
 --- Single source of truth for plugin version
 --- Update ONLY this file when releasing a new version
-return "0.6.0"
+return "0.7.0"
