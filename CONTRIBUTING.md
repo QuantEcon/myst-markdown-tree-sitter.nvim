@@ -13,8 +13,8 @@ MyST or not.
 
 ```
 ftdetect/myst.lua                 .md files: scan the first 50 lines for a directive, set ft=myst
-ftplugin/myst.lua                 sources markdown's Vim ftplugin; sets comment options
-plugin/myst-markdown.lua          load guard; registers code-cell language aliases at startup
+ftplugin/myst.lua                 runs markdown's ftplugins; starts tree-sitter if they didn't
+plugin/myst-markdown.lua          at startup: maps myst to the markdown parser, registers code-cell aliases
 lua/myst-markdown/
 ├── init.lua                      setup(): validate and merge options, then set up the modules below
 ├── config.lua                    defaults, validation, get_value("a.b")
@@ -26,7 +26,7 @@ lua/myst-markdown/
 ├── utils.lua                     logging, buffer helpers, version and parser checks
 └── version.lua                   the version string, written nowhere else
 queries/markdown/
-├── injections.scm                {code-cell} <lang> -> that language; {math} -> LaTeX
+├── injections.scm                {code-cell}/{code-block}/{code}/{sourcecode} <lang> -> that language; {math} -> LaTeX
 └── highlights.scm                @markup.math on {math} and ```latex block content
 doc/myst-markdown.txt             :help myst-markdown
 examples/                         example configurations
@@ -40,12 +40,16 @@ Some details that matter when you change things:
   `filetype.lua` re-checks every buffer that becomes `markdown` using the
   `detection.scan_lines` and `detection.patterns` options, and switches it to `myst` on
   a match.
-- **Highlighting.** `setup()` registers the markdown parser for the `myst` filetype and,
-  on `FileType myst`, calls `vim.treesitter.start(buf, "markdown")`.
-- **Code-cell injection.** `injections.scm` has one rule: the word after `{code-cell}`
-  is the injected language. Neovim resolves it as a parser name, a registered filetype
-  or a file extension; `languages.lua` registers the aliases that are none of these.
-  A word that resolves to no installed parser gets no injection.
+- **Highlighting.** `plugin/myst-markdown.lua` maps the `myst` filetype to the markdown
+  parser at startup, and `ftplugin/myst.lua` runs markdown's ftplugins, which start
+  tree-sitter; it starts it itself where they don't. So a MyST buffer is highlighted
+  without `setup()`. `setup()`'s `FileType myst` autocmd skips a buffer that already has
+  a highlighter.
+- **Code-cell injection.** `injections.scm` has one rule: the word after `{code-cell}`,
+  `{code-block}`, `{code}` or `{sourcecode}` is the injected language. Neovim resolves
+  it as a parser name or as a filetype registered with
+  `vim.treesitter.language.register()`; `languages.lua` registers the aliases that are
+  not parser names. A word that resolves to no installed parser gets no injection.
 - **`;; extends`.** Both query files start with `;; extends`, so Neovim merges them with
   the base markdown queries (Neovim's own, or nvim-treesitter's). Without it, a
   higher-priority markdown query replaces the file. Because the base queries are merged
@@ -90,13 +94,16 @@ Layout:
 ```
 test/
 ├── minimal_init.lua      test environment: puts the plugin and dependencies on 'rtp', calls setup()
-├── helpers.lua           parser list and require_parser(lang), shared by the specs
+├── helpers.lua           parser list, require_parser(lang), the code-cell alias and directive table
+├── snapshot.lua          the highlight snapshot dump; make update-snapshots
 ├── install_parsers.lua   make install-parsers
 ├── check_parsers.lua     make check-parsers
 ├── unit/                 functions and queries in isolation (detection, config, utils, injections)
 ├── integration/          setup, filetype, commands, health check, version, highlighting, code-cell languages
 ├── fixtures/             markdown files the specs open
-└── VISUAL_TEST.md        a file to open by hand to look at the highlighting
+│   └── highlight/        the fixtures the highlight snapshots record
+├── snapshots/            one highlight snapshot per fixture in fixtures/highlight/
+└── VISUAL_TEST.md        what to check by hand: what the snapshots can't show
 ```
 
 Specs are plenary busted files named `*_spec.lua`. A test that needs a parser starts
@@ -116,6 +123,36 @@ installs and checks exactly that list. To test highlighting, assert on
 
 CI (`.github/workflows/tests.yml`) runs the tests on Neovim stable and nightly, and a
 lint job.
+
+### Highlight snapshots
+
+`test/integration/highlight_snapshot_spec.lua` opens each fixture in
+`test/fixtures/highlight/` as a user would, and compares the tree-sitter captures at every
+byte with `test/snapshots/<fixture>.txt`. A snapshot lists, under each line of the fixture,
+byte ranges and their highlight groups (`@<capture>.<lang>`, with the query's priority in
+brackets when it sets one). Any change in how a fixture is highlighted fails the test, even
+when the injected language stays the same. One snapshot set serves every Neovim version CI
+tests.
+
+Run `make update-snapshots` when a change to how MyST files are highlighted is intended:
+
+- after changing `queries/markdown/`, `ftplugin/myst.lua`, `ftdetect/myst.lua` or the
+  language aliases in a way that changes highlighting;
+- after adding or editing a fixture (each fixture needs its snapshot; the spec checks
+  there is exactly one per fixture);
+- when a new nvim-treesitter or parser version changes capture names or parse trees, which
+  fails the test with no change in this plugin.
+
+It needs every parser in `test/helpers.lua` (it refuses to run otherwise), rewrites every
+snapshot and deletes snapshots whose fixture is gone. Then review `git diff test/snapshots/`
+before committing: every changed line should follow from your change. For example, a
+lost `@keyword.python` means a cell stopped being injected, and a lost
+`@markup.math.markdown(95)` means a block lost its math styling. A change on lines your
+change shouldn't touch is a regression to fix, not a snapshot to update. Say in the pull
+request why the snapshots changed.
+
+`test/VISUAL_TEST.md` lists what the snapshots can't check (colours, concealment, a user's
+own setup) and how to check it by hand.
 
 ## Code style
 
