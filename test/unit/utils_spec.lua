@@ -150,4 +150,92 @@ describe("utils module", function()
       utils._debug_enabled = false
     end)
   end)
+
+  -- ----------------------------------------------------------------
+  -- has_parser
+  -- ----------------------------------------------------------------
+  describe("has_parser", function()
+    it("should return true for an installed parser", function()
+      assert.is_true(utils.has_parser("markdown"))
+    end)
+
+    it("should return false for a parser that doesn't exist", function()
+      assert.is_false(utils.has_parser("myst_test_no_such_parser"))
+    end)
+  end)
+
+  -- ----------------------------------------------------------------
+  -- treesitter_branch / has_treesitter
+  -- ----------------------------------------------------------------
+  describe("treesitter_branch", function()
+    local helpers = require("helpers")
+
+    it("should recognise nvim-treesitter's main branch", function()
+      helpers.with_treesitter_branch("main", function()
+        assert.equals("main", utils.treesitter_branch())
+        assert.is_true(utils.has_treesitter())
+      end)
+    end)
+
+    it("should recognise nvim-treesitter's master branch", function()
+      helpers.with_treesitter_branch("master", function()
+        assert.equals("master", utils.treesitter_branch())
+        assert.is_true(utils.has_treesitter())
+      end)
+    end)
+
+    it("should return nil when nvim-treesitter isn't installed", function()
+      helpers.with_treesitter_branch(nil, function()
+        assert.is_nil(utils.treesitter_branch())
+        assert.is_false(utils.has_treesitter())
+      end)
+    end)
+  end)
+
+  -- ----------------------------------------------------------------
+  -- ts_highlighter
+  -- ----------------------------------------------------------------
+  describe("ts_highlighter", function()
+    it("should report the language of an active highlighter", function()
+      local buf = vim.api.nvim_create_buf(false, true)
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "# Title" })
+      vim.treesitter.start(buf, "markdown")
+      local active, lang = utils.ts_highlighter(buf)
+      assert.is_true(active)
+      assert.equals("markdown", lang)
+      vim.api.nvim_buf_delete(buf, { force = true })
+    end)
+
+    it("should report no highlighter without creating a parser", function()
+      local buf = vim.api.nvim_create_buf(false, true)
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "# Title" })
+      local real_get_parser = vim.treesitter.get_parser
+      local calls = 0
+      vim.treesitter.get_parser = function(...)
+        calls = calls + 1
+        return real_get_parser(...)
+      end
+      local active, lang = utils.ts_highlighter(buf)
+      vim.treesitter.get_parser = real_get_parser
+      assert.is_false(active)
+      assert.is_nil(lang)
+      assert.equals(0, calls)
+      vim.api.nvim_buf_delete(buf, { force = true })
+    end)
+  end)
+
+  -- ----------------------------------------------------------------
+  -- myst_query_loaded
+  -- ----------------------------------------------------------------
+  describe("myst_query_loaded", function()
+    it("should find this plugin's markdown injections", function()
+      assert.is_true(utils.myst_query_loaded("injections"))
+    end)
+
+    it("should not count a markdown query only Neovim provides", function()
+      -- Neovim ships a markdown folds query; this plugin doesn't
+      assert.is_not_nil(utils.ts_get_query("markdown", "folds"))
+      assert.is_false(utils.myst_query_loaded("folds"))
+    end)
+  end)
 end)
