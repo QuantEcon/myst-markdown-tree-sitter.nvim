@@ -8,7 +8,8 @@ local M = {}
 local utils = require("myst-markdown.utils")
 local config = require("myst-markdown.config")
 
---- The configured detection patterns, every key's, in key order.
+--- The configured detection patterns, every key's, in key order. A key set to
+--- false is off, so its pattern is left out.
 ---@return string[]
 function M.patterns()
   local patterns = config.get_value("detection.patterns") or {}
@@ -18,7 +19,9 @@ function M.patterns()
   end)
   local list = {}
   for _, key in ipairs(keys) do
-    table.insert(list, patterns[key])
+    if type(patterns[key]) == "string" then
+      table.insert(list, patterns[key])
+    end
   end
   return list
 end

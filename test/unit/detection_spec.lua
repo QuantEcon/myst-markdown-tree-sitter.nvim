@@ -144,12 +144,25 @@ describe("pattern detection", function()
     it("lists every configured pattern, in key order", function()
       config.merge({ detection = { patterns = { a_first = "^A", zz_last = "^Z" } } })
       local patterns = filetype.patterns()
-      assert.equals(5, #patterns)
+      local defaults = vim.tbl_count(config.defaults.detection.patterns)
+      assert.equals(defaults + 2, #patterns)
       assert.equals("^A", patterns[1])
-      assert.equals("^Z", patterns[5])
+      assert.equals("^Z", patterns[#patterns])
       for _, default in pairs(config.defaults.detection.patterns) do
         assert.is_true(vim.tbl_contains(patterns, default), default)
       end
+    end)
+
+    it("leaves out a pattern set to false", function()
+      local buf = make_buf({ ":::{note}", "text", ":::" })
+      assert.is_true(filetype.detect_myst(buf))
+      config.merge({ detection = { patterns = { colon_directive = false } } })
+      local patterns = filetype.patterns()
+      assert.equals(vim.tbl_count(config.defaults.detection.patterns) - 1, #patterns)
+      assert.is_false(
+        vim.tbl_contains(patterns, config.defaults.detection.patterns.colon_directive)
+      )
+      assert.is_false(filetype.detect_myst(buf))
     end)
   end)
 

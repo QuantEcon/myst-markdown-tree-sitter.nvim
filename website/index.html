@@ -229,9 +229,12 @@
   <span class="c-var">detection</span> = {
     <span class="c-var">scan_lines</span> = <span class="c-number">50</span>,
     <span class="c-var">patterns</span> = {
-      <span class="c-var">code_cell</span> = <span class="c-string">"^```{code%-cell}"</span>,
-      <span class="c-var">myst_directive</span> = <span class="c-string">"^```{[%w%-_:]+}"</span>,
-      <span class="c-var">standalone_directive</span> = <span class="c-string">"^{[%w%-_:]+}"</span>,
+      <span class="c-var">code_cell</span> = <span class="c-string">"^ ? ? ?```+{code%-cell}"</span>,
+      <span class="c-var">myst_directive</span> = <span class="c-string">"^ ? ? ?```+{[%w%-_:]+}"</span>,
+      <span class="c-var">tilde_directive</span> = <span class="c-string">"^ ? ? ?~~~+{[%w%-_:]+}"</span>,
+      <span class="c-var">colon_directive</span> = <span class="c-string">"^ ? ? ?:::+{[%w%-_:]+}"</span>,
+      <span class="c-var">standalone_directive</span> = <span class="c-string">"^{[%w%-_:]+}`"</span>,
+      <span class="c-var">jupytext</span> = <span class="c-string">"^%s*format_name:%s*myst%s*$"</span>,
     },
   },
 })</code></pre>
@@ -261,8 +264,8 @@
             </tr>
             <tr>
               <td><code>detection.patterns</code></td>
-              <td>three patterns</td>
-              <td>Lua patterns matched against each scanned line; a match under any key makes the file MyST. A key you set replaces that default; a key of your own adds a pattern. A pattern that is empty, malformed, or matches an empty line is an error.</td>
+              <td>six patterns</td>
+              <td>Lua patterns matched against each scanned line; a match under any key makes the file MyST. The defaults match a directive in a fence of backticks, tildes or colons, indented by up to three spaces; a role at the start of a line followed by its backtick; and jupytext's <code>format_name: myst</code>. A key you set replaces that default, a key set to <code>false</code> turns it off, and a key of your own adds a pattern. A pattern that is empty, malformed, or matches an empty line is an error.</td>
             </tr>
           </tbody>
         </table>

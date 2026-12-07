@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A `detection.patterns` key set to `false` turns that default pattern off**, for example
+  `colon_directive = false`. `true` or another value that isn't a string is still an error
+  (#91).
+
 ### Changed
+- **Wider MyST detection** — a directive in a fence of four or more backticks, in a `~~~` or
+  `:::` fence, or in a fence indented by up to three spaces now makes a file MyST, and so does
+  jupytext's `format_name: myst` in the front matter. The new defaults are `tilde_directive`,
+  `colon_directive` and `jupytext` under `detection.patterns`. A role at the start of a line
+  counts only when a backtick follows it (`` {math}`x^2` ``), so a line such as `{foo} bar` no
+  longer makes a file MyST (#91).
 - **Breaking: Neovim 0.11 or later is required.** On older versions `setup()` stops with an
   error naming 0.11, and the plugin's ftdetect, ftplugin and plugin scripts do nothing, so `.md`
   files stay `markdown`. `:checkhealth myst-markdown` reports an error below 0.11 (before, an

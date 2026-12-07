@@ -116,14 +116,16 @@ setup({config})
             {patterns}   (table) Lua patterns (|lua-pattern|)
                          matched against each scanned line; a match
                          under any key makes the file MyST. A key
-                         you set replaces that default pattern; a
-                         key of your own adds one. Each pattern must
+                         you set replaces that default pattern, a
+                         key set to `false` turns it off, and a key
+                         of your own adds one. Each pattern must
                          be a non-empty, valid Lua pattern that does
                          not match an empty line (`"^"`, `".*"` and
                          `"^%s*$"` would make nearly every markdown
                          file MyST).
-                         Default: the three patterns in the example
-                         below.
+                         Default: the six patterns in the example
+                         below (|myst-markdown-detection| says what
+                         they match).
 
     An invalid option is an error: setup() reports it and applies none
     of the options.
@@ -138,21 +140,26 @@ Example configuration with defaults: ~
       detection = {
         scan_lines = 50,
         patterns = {
-          code_cell = "^```{code%-cell}",
-          myst_directive = "^```{[%w%-_:]+}",
-          standalone_directive = "^{[%w%-_:]+}",
+          code_cell = "^ ? ? ?```+{code%-cell}",
+          myst_directive = "^ ? ? ?```+{[%w%-_:]+}",
+          tilde_directive = "^ ? ? ?~~~+{[%w%-_:]+}",
+          colon_directive = "^ ? ? ?:::+{[%w%-_:]+}",
+          standalone_directive = "^{[%w%-_:]+}`",
+          jupytext = "^%s*format_name:%s*myst%s*$",
         },
       },
     })
 <
 
-Narrower and extra patterns: ~
+Narrower, turned-off and extra patterns: ~
 >lua
     require('myst-markdown').setup({
       detection = {
         patterns = {
           -- Of the backtick fences other than {code-cell}, only {math}
           myst_directive = "^```{math}",
+          -- Colon fences don't count
+          colon_directive = false,
           -- A `kernelspec:` key in the front matter counts too
           kernelspec = "^kernelspec:",
         },
@@ -243,6 +250,19 @@ When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd`
 or `.mkdn`), the plugin scans its first `detection.scan_lines` lines. If
 a line matches one of the `detection.patterns`, the file gets
 `filetype=myst`; otherwise it stays `filetype=markdown`.
+
+The default patterns match:
+- a directive in a fence of three or more backticks, tildes or colons,
+  indented by up to three spaces, such as these lines:
+>
+    ```{note}
+    ````{figure} plot.png
+    ~~~{note}
+    :::{note}
+<
+- a role at the start of a line, followed by its backtick, such as
+  "{math}`x^2`"; a line such as "{foo} bar" doesn't count
+- jupytext's "format_name: myst" in the front matter
 
 The options are read each time a file opens, whether or not setup() has
 run, so they apply to files opened after setup() changes them. Lowering

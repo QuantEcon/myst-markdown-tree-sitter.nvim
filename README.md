@@ -91,9 +91,12 @@ require('myst-markdown').setup({
     scan_lines = 50,
     -- Lua patterns matched against each scanned line; a match under any key makes the file MyST
     patterns = {
-      code_cell = "^```{code%-cell}",
-      myst_directive = "^```{[%w%-_:]+}",
-      standalone_directive = "^{[%w%-_:]+}",
+      code_cell = "^ ? ? ?```+{code%-cell}",
+      myst_directive = "^ ? ? ?```+{[%w%-_:]+}",
+      tilde_directive = "^ ? ? ?~~~+{[%w%-_:]+}",
+      colon_directive = "^ ? ? ?:::+{[%w%-_:]+}",
+      standalone_directive = "^{[%w%-_:]+}`",
+      jupytext = "^%s*format_name:%s*myst%s*$",
     },
   },
 })
@@ -103,8 +106,9 @@ require('myst-markdown').setup({
 
 When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd` or `.mkdn`), the plugin scans its first `detection.scan_lines` lines. If a line matches one of the `detection.patterns`, the file gets the `myst` filetype; otherwise it stays `markdown`. The options are read each time a file opens, so they apply to files opened after `setup()` changes them.
 
+- The default patterns match a directive in a fence of three or more backticks (`` ```{note} ``, `` ````{figure} ``), tildes (`~~~{note}`) or colons (`:::{note}`), indented by up to three spaces; a role at the start of a line, followed by its backtick (`` {math}`x^2` ``); and jupytext's `format_name: myst` in the front matter. A line such as `{foo} bar`, with no backtick after the braces, doesn't count.
 - Lowering `scan_lines` makes fewer files MyST, and raising it makes more.
-- `patterns` are [Lua patterns](https://www.lua.org/manual/5.1/manual.html#5.4.1). A key you set replaces that default pattern, so a narrower pattern detects fewer files, and a key of your own adds a pattern:
+- `patterns` are [Lua patterns](https://www.lua.org/manual/5.1/manual.html#5.4.1). A key you set replaces that default pattern, so a narrower pattern detects fewer files; a key set to `false` turns that default off; and a key of your own adds a pattern:
 
   ```lua
   require('myst-markdown').setup({
@@ -112,6 +116,8 @@ When a markdown file opens (`.md`, `.markdown`, `.mdown`, `.mdwn`, `.mkd` or `.m
       patterns = {
         -- Of the backtick fences other than {code-cell}, only {math} counts
         myst_directive = "^```{math}",
+        -- Colon fences don't count
+        colon_directive = false,
         -- A `kernelspec:` key in the front matter counts too
         kernelspec = "^kernelspec:",
       },
