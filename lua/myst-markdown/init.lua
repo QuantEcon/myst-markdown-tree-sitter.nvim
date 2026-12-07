@@ -46,6 +46,10 @@ function M.setup(opts)
   -- Setup highlighting autocmd for myst filetype (idempotent via augroup)
   highlighting.setup_filetype_autocmd()
 
+  -- Code-cell language aliases; plugin/ registers them too, but setup() may run
+  -- where plugin/ scripts were not loaded.
+  require("myst-markdown.languages").register()
+
   -- Setup user commands (idempotent — nvim_create_user_command overwrites)
   commands.setup()
 

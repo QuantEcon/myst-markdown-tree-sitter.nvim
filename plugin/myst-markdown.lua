@@ -10,3 +10,7 @@ if vim.g.loaded_myst_markdown then
   return
 end
 vim.g.loaded_myst_markdown = 1
+
+-- Code-cell language aliases (ipython3, js, sh, ...) resolve to their parsers
+-- whether or not setup() is called.
+require("myst-markdown.languages").register()
