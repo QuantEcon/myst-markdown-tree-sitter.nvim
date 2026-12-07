@@ -187,7 +187,8 @@ end
 --- commands with the same name.
 function M.setup()
   -- :MystDebug, :MystStatus and :MystInfo are deprecated in favour of
-  -- :checkhealth myst-markdown: each runs it and prints a deprecation note.
+  -- :checkhealth myst-markdown, and will be removed in v0.7.0 (#98): each runs
+  -- it and prints a deprecation note.
   local function deprecated(name)
     vim.api.nvim_create_user_command(name, function()
       local ok, err = pcall(vim.cmd, "checkhealth myst-markdown")
@@ -201,11 +202,11 @@ function M.setup()
       end
       -- The note follows the report because :checkhealth's progress messages
       -- would replace a note printed before it. Short enough for one line.
-      utils.warn(":" .. name .. " is deprecated: use :checkhealth myst-markdown")
+      utils.warn(":" .. name .. " will be removed in v0.7.0: use :checkhealth myst-markdown")
       if not ok then
         error(err, 0)
       end
-    end, { desc = "Deprecated: runs :checkhealth myst-markdown" })
+    end, { desc = "Deprecated, will be removed in v0.7.0: runs :checkhealth myst-markdown" })
   end
 
   deprecated("MystDebug")

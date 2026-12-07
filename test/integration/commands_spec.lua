@@ -85,8 +85,10 @@ describe("user commands", function()
 
         assert.equals(1, #notes)
         assert.equals(vim.log.levels.WARN, notes[1].level)
-        assert.is_truthy(notes[1].msg:find(":" .. name .. " is deprecated", 1, true))
-        assert.is_truthy(notes[1].msg:find(":checkhealth myst-markdown", 1, true))
+        local note = "[myst-markdown] :"
+          .. name
+          .. " will be removed in v0.7.0: use :checkhealth myst-markdown"
+        assert.equals(note, notes[1].msg)
       end)
     end
   end)

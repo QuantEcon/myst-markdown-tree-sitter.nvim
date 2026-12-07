@@ -7,13 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- **`:checkhealth myst-markdown`** — reports the Neovim version, the markdown and
-  markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's
-  `injections.scm` and `highlights.scm` are among the query files Neovim combines, which
-  code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime
-  files for the `myst` filetype.
-
 ### Changed
 - **Breaking: Neovim 0.11 or later is required.** On older versions `setup()` stops with an
   error naming 0.11, and the plugin's ftdetect, ftplugin and plugin scripts do nothing, so `.md`
@@ -27,34 +20,83 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   them says when you need it.
 - **CI also tests Neovim 0.11, without nvim-treesitter.** `make build-parsers` builds the test
   parsers there, at the revisions the pinned nvim-treesitter commit gives.
-- **Docs, examples and website describe the plugin as it is** — they no longer document the
-  unused `highlighting.enabled` option or the `MystDirective`/`MystCodeCell` highlight groups,
-  claim role support or a pre-installed Python parser, or suggest nvim-treesitter commands that
-  its `main` branch lacks (`:TSInstallInfo`). The README has one Configuration and one Commands
-  section, a working `{math}` example, `version = "*"` in its install snippet, and a note that the
-  queries apply to every markdown buffer. `:MystDebug` and `:MystInfo` are described by what they
-  print.
-- **The website shows the version from `lua/myst-markdown/version.lua`**, inserted when it is
-  deployed, and has no `og:image` tag pointing to a missing file.
-- **Agent instructions** live in `AGENTS.md`; `CONTRIBUTING.md` describes the current
-  architecture and test layout.
-
-### Deprecated
-- **`:MystDebug`, `:MystStatus` and `:MystInfo`** — each now runs `:checkhealth myst-markdown`
-  and prints a deprecation note. They will be removed in a later release.
 
 ### Fixed
 - **On Neovim 0.11, changing a MyST buffer's filetype stops its tree-sitter highlighting**, as
   markdown's ftplugin does from 0.12. Before, the highlighter `ftplugin/myst.lua` started stayed.
 
 ### Removed
-- **`test/legacy/`** — 47 ad-hoc scripts that no test target ran. `VISUAL_TEST.md` moved to
-  `test/`.
 - **The fallbacks for Neovim 0.8–0.10**: the parser registration through nvim-treesitter's
   `filetype_to_parsername`, the `syntax` highlighting fallback, the health check's
   `vim.health.report_*` and `get_query_files` fallbacks, and `utils.ts_get_query()` and
   `utils.ts_lang_for_filetype()` (use `vim.treesitter.query.get()` and
   `vim.treesitter.language.get_lang()`).
+
+## [0.6.0] - 2026-12-07
+
+### Added
+- **`{code-block}`, `{code}` and `{sourcecode}` blocks highlight like `{code-cell}`** — the word
+  after the directive picks the injected language, with the same aliases (#93).
+- **A code cell is injected with any installed parser its language names** — for example
+  `{code-cell} haskell` when the haskell parser is installed. One injection rule now takes the
+  word after the directive as the language, instead of one rule per documented language (#86).
+- **`:checkhealth myst-markdown`** — reports the Neovim version, the markdown and
+  markdown_inline parsers, the `myst` → `markdown` parser mapping, whether this plugin's
+  `injections.scm` and `highlights.scm` are among the query files Neovim combines, which
+  code-cell languages have parsers (LaTeX needs the tree-sitter CLI), and other plugins' runtime
+  files for the `myst` filetype (#92).
+
+### Fixed
+- **`{code-cell} r`, `c` and `go` are highlighted** — the old per-language rules used a Vim regex
+  `\b`, which matched a backspace rather than a word boundary, so these three never injected (#86).
+- **`json` and `tsx` cells are no longer highlighted as JavaScript and TypeScript** — the old
+  rules were not anchored (#86).
+- **Each paragraph and fenced code block is injected once** — the query repeated the base
+  markdown injection rules that `;; extends` already merges in, so every region was injected
+  twice (#86).
+- **`python3`, `ipython`, `ipython3`, `js`, `ts` and `sh` cells resolve without
+  nvim-treesitter** — the plugin registers these aliases with
+  `vim.treesitter.language.register()` at startup (#86).
+- **MyST buffers are highlighted without calling `setup()`** — `plugin/myst-markdown.lua`
+  registers the `myst` filetype with the markdown parser at startup, and `ftplugin/myst.lua`
+  starts tree-sitter when markdown's ftplugin has not (#87).
+- **MyST buffers edit like markdown** — `ftplugin/myst.lua` runs markdown's filetype plugins
+  (`comments`, `formatoptions`, `gO`, `]]`/`[[`, and users' `after/ftplugin/markdown.lua`)
+  instead of setting its own `comments` and `commentstring` (#87).
+- **`vim.filetype.match({ filename = "x.md" })` returns `markdown` again** — the detection
+  function no longer throws when there is no buffer (#87).
+
+### Changed
+- **Docs, examples and website describe the plugin as it is** — they no longer document the
+  unused `highlighting.enabled` option or the `MystDirective`/`MystCodeCell` highlight groups,
+  claim role support or a pre-installed Python parser, or suggest nvim-treesitter commands that
+  its `main` branch lacks (`:TSInstallInfo`). The README has one Configuration and one Commands
+  section, a working `{math}` example, `version = "*"` in its install snippet, and a note that the
+  queries apply to every markdown buffer.
+- **The docs state the Neovim version and requirements the code has** — Neovim 0.9 or later
+  (0.10 recommended), nvim-treesitter optional on 0.10 and later, what `scan_lines` and the
+  detection cache change, all four code directives, and that a code cell uses any installed
+  parser its language names (#115).
+- **The website shows the version from `lua/myst-markdown/version.lua`**, inserted when it is
+  deployed, and has no `og:image` tag pointing to a missing file.
+- **Agent instructions** live in `AGENTS.md`; `CONTRIBUTING.md` describes the current
+  architecture and test layout.
+- **CI installs every parser the tests use and fails when a test cannot run**, on Neovim
+  stable and nightly, with nvim-treesitter pinned to the commit in `test/nvim-treesitter.rev`
+  (#85, #111).
+- **Highlight snapshot tests** — CI compares the highlight groups of every position in MyST
+  fixtures with committed snapshots, so a change to how a MyST file looks fails a test even when
+  the injected language stays the same; `make update-snapshots` regenerates them (#108).
+
+### Deprecated
+- **`:MystDebug`, `:MystStatus` and `:MystInfo`** — each now runs `:checkhealth myst-markdown`
+  and prints a deprecation note. They will be removed in v0.7.0 (#92, #98).
+
+### Removed
+- **`test/legacy/`** — 47 ad-hoc scripts that no test target ran. `VISUAL_TEST.md` moved to
+  `test/`.
+- **The `c++` code-cell alias from the help file** — no rule matched it; `cpp` is the
+  alias (#86).
 
 ## [0.5.2] - 2026-06-17
 
@@ -344,7 +386,15 @@ This release represents a complete overhaul of the plugin architecture, testing 
 - MystRefresh activation enhancement (Issue #54)
 - Various highlighting and injection query fixes
 
-[Unreleased]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.2...v0.6.0
+[0.5.2]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.1...v0.5.2
+[0.5.1]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.4...v0.5.0
+[0.4.4]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.3...v0.4.4
+[0.4.3]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.2...v0.4.3
+[0.4.2]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.1...v0.4.2
+[0.4.1]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/QuantEcon/myst-markdown-tree-sitter.nvim/compare/v0.3.0...v0.3.1

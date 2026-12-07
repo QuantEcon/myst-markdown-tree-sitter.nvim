@@ -22,12 +22,14 @@ highlighting and filetype detection for MyST (Markedly Structured Text)
 markdown files.
 
 MyST is an extended markdown syntax that adds directives and roles. This
-plugin extends standard markdown highlighting to MyST `{code-cell}` and
-`{math}` directives written with backtick fences.
+plugin extends standard markdown highlighting to the MyST code directives
+`{code-cell}`, `{code-block}`, `{code}` and `{sourcecode}`, and to `{math}`,
+written with backtick fences.
 
 Features:
   • Automatic filetype detection for MyST markdown files
-  • Code-cell directive highlighting with language-specific syntax
+  • Language-specific highlighting in `{code-cell}`, `{code-block}`,
+    `{code}` and `{sourcecode}` blocks
   • Math directive highlighting with LaTeX syntax for `{math}` blocks
   • Tree-sitter integration for robust parsing
   • Markdown compatibility - works alongside existing markdown features
@@ -44,7 +46,8 @@ MyST Documentation: https://mystmd.org/
   nothing, and `setup()` reports an error.
 - Optional: parsers for the code-cell languages you use that Neovim doesn't
   ship, and `latex` for `{math}` blocks (|myst-markdown-languages|). With
-  nvim-treesitter (its `master` branch on Neovim 0.11), recommended:
+  nvim-treesitter (its `master` branch on Neovim 0.11), recommended (the
+  latex parser needs the tree-sitter CLI):
 >
     :TSInstall python latex
 <
@@ -104,13 +107,14 @@ setup({config})
         {debug} (boolean) Enable debug logging. Shows verbose
                 initialization messages. Default: false
 
-        {detection} (table) Filetype detection settings
-            {scan_lines} (number) Number of lines to scan for MyST
-                         patterns. Default: 50
+        {detection} (table) Settings for the filetype re-check that
+                    setup() adds (see |myst-markdown-detection|)
+            {scan_lines} (number) Number of lines the re-check reads.
+                         Default: 50
 
         {performance} (table) Performance settings
-            {cache_enabled} (boolean) Enable detection caching.
-                            Default: true
+            {cache_enabled} (boolean) Cache the re-check's result per
+                            buffer. Default: true
 
 Example configuration with defaults: ~
 >lua
@@ -149,6 +153,9 @@ Minimal configuration (uses all defaults): ~
 
     Use this command when troubleshooting highlighting issues.
 
+|myst-markdown.setup()| defines the three commands below. They are
+deprecated and will be removed in v0.7.0.
+
                                                     *:MystInfo*
 :MystInfo
     Deprecated: runs |myst-markdown-health| and prints a deprecation note.
@@ -167,7 +174,7 @@ Minimal configuration (uses all defaults): ~
 The plugin automatically detects MyST markdown files based on content
 patterns and applies appropriate syntax highlighting.
 
-MyST Code-Cell Directives ~
+MyST Code Directives ~
 
 MyST code-cell directives provide executable code blocks:
 
@@ -180,25 +187,37 @@ MyST code-cell directives provide executable code blocks:
 <
 
 The language specified in the directive (e.g., `python`) determines the
-syntax highlighting applied to the code block content.
+syntax highlighting applied to the code block content. The `{code-block}`,
+`{code}` and `{sourcecode}` directives work the same way:
+
+>markdown
+    ```{code-block} python
+    x = 42
+    ```
+<
 
 Other MyST Directives ~
 
 The plugin detects various MyST directives:
 - `{code-cell}` - Executable code cells
+- `{code-block}`, `{code}`, `{sourcecode}` - Code blocks
 - `{math}` - LaTeX math blocks with syntax highlighting
 - `{note}` - Note admonitions
 - `{warning}` - Warning admonitions
 - And other MyST-specific syntax
 
 Filetype Detection ~
-
+                                                *myst-markdown-detection*
 Files are automatically detected as MyST (`filetype=myst`) when they
 contain MyST-specific syntax. Regular markdown files remain as
 `filetype=markdown`.
 
-The detection scans the first N lines (configurable via `scan_lines`)
-looking for MyST patterns. Detection results are cached for performance.
+When a `.md` file opens, the plugin reads its first 50 lines for a MyST
+directive, whatever the options say. |myst-markdown.setup()| adds a
+re-check: when a buffer's filetype becomes `markdown` (for example because
+another plugin set it), it reads the first `scan_lines` lines and switches
+the buffer to `myst` on a match. Only this re-check uses `scan_lines` and
+`cache_enabled`.
 
 Which buffers are affected ~
                                                     *myst-markdown-scope*
@@ -211,8 +230,10 @@ every fenced code block tagged `latex` gets the math styling
 ==============================================================================
 7. SUPPORTED LANGUAGES                             *myst-markdown-languages*
 
-The following languages are supported in `{code-cell}`, `{code-block}`,
-`{code}` and `{sourcecode}` directives:
+A `{code-cell}`, `{code-block}`, `{code}` or `{sourcecode}` block is
+highlighted with any installed tree-sitter parser its language names:
+`{code-cell} haskell` works once the haskell parser is installed. These are
+the documented languages and their aliases:
 
   • Python (python, python3, ipython, ipython3)
   • JavaScript (javascript, js)
@@ -225,11 +246,16 @@ The following languages are supported in `{code-cell}`, `{code-block}`,
   • Rust (rust)
   • Go (go)
 
-For other languages, ensure the corresponding tree-sitter parser is
-installed:
+`{math}` blocks use the latex parser.
+
+A block is highlighted only if its parser is installed. Neovim ships the
+markdown parsers and the c parser; install the others, e.g. with
+nvim-treesitter (the latex parser needs the tree-sitter CLI):
 >
     :TSInstall <language>
 <
+
+|myst-markdown-health| lists which documented languages have parsers.
 
 To see every parser Neovim can load:
 >
@@ -248,27 +274,11 @@ MyST highlighting not working ~
    distribution packages leave them out: then install them, e.g. with
    nvim-treesitter's `:TSInstall markdown markdown_inline`
 
-Performance issues ~
-
-If experiencing slow file opening or editing:
-
-1. Reduce `scan_lines` in configuration:
->lua
-    require('myst-markdown').setup({
-      detection = {
-        scan_lines = 25,  -- Scan fewer lines
-      },
-    })
-<
-
-2. Ensure `cache_enabled = true` (default)
-3. Run `:checkhealth myst-markdown` to check for issues
-
 No syntax highlighting in code cells ~
 
-1. Verify the language parser is installed:
+1. Install the language's parser if it is missing, e.g. for Python:
 >
-    :TSInstall python  -- or your language
+    :TSInstall python
 <
 
 2. Check available parsers: `:checkhealth vim.treesitter`
@@ -330,9 +340,8 @@ Before contributing:
 ==============================================================================
 10. LICENSE                                         *myst-markdown-license*
 
-MIT License
-
-Copyright (c) 2024-2025 QuantEcon
+Copyright QuantEcon. MIT License: see the LICENSE file in the repository for
+the full text.
 
 ==============================================================================
 vim:tw=78:ts=8:ft=help:norl:
