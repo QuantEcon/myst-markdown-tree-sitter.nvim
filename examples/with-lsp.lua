@@ -8,9 +8,6 @@ require('myst-markdown').setup({
   performance = {
     cache_enabled = true,
   },
-  highlighting = {
-    enabled = true,
-  },
 })
 
 -- Optional: Configure marksman LSP for MyST markdown
@@ -65,6 +62,3 @@ require('myst-markdown').setup({
 -- With markdown-preview.nvim:
 -- vim.keymap.set('n', '<leader>mp', ':MarkdownPreview<CR>', 
 --   { desc = 'Markdown: Preview' })
-
--- Optional: Integrate with vim-markdown for additional features
--- Note: Ensure myst-markdown loads AFTER vim-markdown (priority setting)

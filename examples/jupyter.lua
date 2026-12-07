@@ -11,10 +11,6 @@ require('myst-markdown').setup({
   performance = {
     cache_enabled = true,
   },
-
-  highlighting = {
-    enabled = true,
-  },
 })
 
 -- Recommended: Install additional parsers for common notebook languages

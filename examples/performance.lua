@@ -12,15 +12,8 @@ require('myst-markdown').setup({
     -- Keep caching enabled (critical for performance)
     cache_enabled = true,
   },
-
-  highlighting = {
-    enabled = true,
-  },
 })
 
 -- Optional: Lazy load the plugin only for markdown files
 -- This is configured in your plugin manager, not here
 -- See examples/lazy-nvim.lua for details
-
--- Performance tip: Ensure tree-sitter parsers are compiled
--- Run: :TSInstall! markdown markdown_inline python javascript
