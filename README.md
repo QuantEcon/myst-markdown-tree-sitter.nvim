@@ -250,7 +250,6 @@ The `examples/` directory contains ready-to-use configurations for common scenar
 
 - **[basic.lua](examples/basic.lua)** - Minimal setup (recommended starting point)
 - **[advanced.lua](examples/advanced.lua)** - Every documented option, plus keymaps and a highlight override
-- **[performance.lua](examples/performance.lua)** - What detection reads, and the cache setting
 - **[jupyter.lua](examples/jupyter.lua)** - A longer detection scan for notebooks with long front matter, and commented-out pointers to molten.nvim (running cells) and jupytext (pairing with `.ipynb` files)
 - **[lazy-nvim.lua](examples/lazy-nvim.lua)** - Complete lazy.nvim plugin specification
 - **[with-lsp.lua](examples/with-lsp.lua)** - Integration with LSP, linters, and formatters
