@@ -2,9 +2,10 @@
 -- MyST Markdown plugin for Neovim with Tree-sitter support
 --
 -- This file is sourced automatically by Neovim. It maps the myst filetype to
--- the markdown parser, so MyST buffers get tree-sitter highlighting (started
--- by ftplugin/myst.lua) whether or not setup() is called. setup() adds the
--- configurable parts: the filetype autocmds and the user commands.
+-- the markdown parser and registers the code-cell language aliases, so MyST
+-- buffers get tree-sitter highlighting (started by ftplugin/myst.lua) whether
+-- or not setup() is called. setup() adds the configurable parts: the filetype
+-- autocmds and the user commands.
 
 if vim.g.loaded_myst_markdown then
   return
