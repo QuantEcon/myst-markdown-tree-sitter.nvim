@@ -1,30 +1,34 @@
--- Filetype detection for MyST markdown files
--- This file is loaded automatically by Neovim before plugins.
--- We use vim.filetype.add() for early detection, then the main plugin
--- setup() adds additional autocmds with caching support.
+-- Filetype detection for MyST markdown files.
+-- Neovim sources this file at startup (lazy.nvim does for a plugin with `ft`),
+-- before setup() runs. Each markdown file that opens then goes to
+-- lua/myst-markdown/filetype.lua, which reads the `detection` options as the
+-- file opens. The module is required only then, so sourcing this file loads
+-- nothing else.
 
-vim.filetype.add({
-  extension = {
-    md = function(path, bufnr)
-      -- vim.filetype.match() without a buffer (a filename alone, or a
-      -- filename with contents) passes bufnr -1 and drops the result if this
-      -- function errors. With no lines to read, a .md file is markdown.
-      if not bufnr or bufnr < 0 or not vim.api.nvim_buf_is_valid(bufnr) then
-        return "markdown"
-      end
+--- vim.filetype.add() function: "myst" or "markdown"
+---@param path string
+---@param bufnr integer
+---@return string
+local function myst_or_markdown(path, bufnr)
+  -- A lookup without a buffer, such as vim.filetype.match({ filename = "x.md" }),
+  -- has no lines to read, so it is markdown. Answer it before the require: with a
+  -- module loader such as lazy.nvim's, requiring the module loads the plugin.
+  if not bufnr or bufnr < 0 or not vim.api.nvim_buf_is_valid(bufnr) then
+    return "markdown"
+  end
+  -- Without the module (a plugin manager that sources ftdetect/ before putting
+  -- the plugin on 'runtimepath'), a markdown file is markdown.
+  local ok, filetype = pcall(require, "myst-markdown.filetype")
+  if not ok then
+    return "markdown"
+  end
+  return filetype.match(path, bufnr)
+end
 
-      -- Check first 50 lines for MyST patterns
-      local lines = vim.api.nvim_buf_get_lines(bufnr, 0, 50, false)
-      for _, line in ipairs(lines) do
-        if
-          line:match("^```{code%-cell}")
-          or line:match("^```{[%w%-_]+}")
-          or line:match("^{[%w%-_]+}")
-        then
-          return "myst"
-        end
-      end
-      return "markdown"
-    end,
-  },
-})
+-- The extensions Neovim gives the markdown filetype
+local extension = {}
+for _, ext in ipairs({ "md", "markdown", "mdown", "mdwn", "mkd", "mkdn" }) do
+  extension[ext] = myst_or_markdown
+end
+
+vim.filetype.add({ extension = extension })

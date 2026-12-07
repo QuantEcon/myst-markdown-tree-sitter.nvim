@@ -5,9 +5,6 @@ require('myst-markdown').setup({
   detection = {
     scan_lines = 50,
   },
-  performance = {
-    cache_enabled = true,
-  },
 })
 
 -- Optional: Configure marksman LSP for MyST markdown

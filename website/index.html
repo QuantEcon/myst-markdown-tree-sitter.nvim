@@ -230,9 +230,11 @@
   <span class="c-var">debug</span> = <span class="c-keyword">false</span>,
   <span class="c-var">detection</span> = {
     <span class="c-var">scan_lines</span> = <span class="c-number">50</span>,
-  },
-  <span class="c-var">performance</span> = {
-    <span class="c-var">cache_enabled</span> = <span class="c-keyword">true</span>,
+    <span class="c-var">patterns</span> = {
+      <span class="c-var">code_cell</span> = <span class="c-string">"^```{code%-cell}"</span>,
+      <span class="c-var">myst_directive</span> = <span class="c-string">"^```{[%w%-_:]+}"</span>,
+      <span class="c-var">standalone_directive</span> = <span class="c-string">"^{[%w%-_:]+}"</span>,
+    },
   },
 })</code></pre>
           </div>
@@ -257,12 +259,12 @@
             <tr>
               <td><code>detection.scan_lines</code></td>
               <td><code>50</code></td>
-              <td>Lines read by the re-check <code>setup()</code> adds when a buffer becomes markdown. Opening a <code>.md</code> file always reads its first 50 lines.</td>
+              <td>Lines to scan, from the top of a markdown file, for MyST patterns</td>
             </tr>
             <tr>
-              <td><code>performance.cache_enabled</code></td>
-              <td><code>true</code></td>
-              <td>Cache the re-check's result per buffer</td>
+              <td><code>detection.patterns</code></td>
+              <td>three patterns</td>
+              <td>Lua patterns matched against each scanned line; a match under any key makes the file MyST. A key you set replaces that default; a key of your own adds a pattern. A pattern that is empty, malformed, or matches an empty line is an error.</td>
             </tr>
           </tbody>
         </table>

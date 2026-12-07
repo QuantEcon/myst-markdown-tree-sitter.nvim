@@ -3,13 +3,9 @@
 
 require('myst-markdown').setup({
   detection = {
-    -- Let setup()'s re-check read more lines, since Jupyter notebooks may
-    -- have frontmatter or metadata at the top (opening a file reads 50)
+    -- Scan more lines, since Jupyter notebooks may have frontmatter or
+    -- metadata at the top
     scan_lines = 100,
-  },
-
-  performance = {
-    cache_enabled = true,
   },
 })
 
